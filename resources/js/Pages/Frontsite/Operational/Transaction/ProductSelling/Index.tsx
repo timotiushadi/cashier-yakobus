@@ -1,0 +1,441 @@
+import InputError from "@/Components/InputError";
+import InputLabel from "@/Components/InputLabel";
+import TextInput from "@/Components/TextInput";
+import { Button } from "@/Components/ui/button";
+import SellingLayout from "@/Layouts/SellingLayout";
+import { useEffect, useRef, useState } from "react";
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
+} from "@/Components/ui/select";
+import PaymentMethod from "@/Data/Json/PaymentMethod.json";
+import axios from "axios";
+import { Head } from "@inertiajs/react";
+import { useToast } from "@/hooks/use-toast";
+
+export default function Index({ auth }) {
+    const barcodeInputRef = useRef(null);
+    const { toast } = useToast();
+    const [optionPayment, setOptionPayment] = useState([]);
+    const [selectedPayment, setSelectedPayment] = useState("");
+    const [cart, setCart] = useState([]);
+    const [totalPayment, setTotalPayment] = useState(0);
+    const [amountReceived, setAmountReceived] = useState(0);
+    const [refund, setRefund] = useState(0);
+    const [temp, setTemp] = useState({
+        barcode: "",
+    });
+    const [errors, setErrors] = useState({
+        cart: "",
+        barcode: "",
+        quantity: "",
+        amount_received: "",
+        payment_method: "",
+    });
+
+    const handleBarcodeChange = (e) => {
+        // Set the value from field to temp barcode
+        setTemp({ barcode: e.target.value });
+    };
+
+    // Call fetchProductDetails when barcode is entered or scanned
+    const handleBarcodeSubmit = async (e) => {
+        if (e.key === "Enter") {
+            await fetchProductDetails();
+        }
+    };
+
+    const handleQuantityChange = (index: number, quantity: number) => {
+        // Update the quantity of the product in the cart
+        setCart((prevCart) => {
+            const updatedCart = [...prevCart];
+            updatedCart[index].quantity = quantity;
+            updatedCart[index].total_price =
+                updatedCart[index].quantity * updatedCart[index].selling_price;
+            return updatedCart;
+        });
+        calculateTotalPayment();
+    };
+
+    const handleDelete = (index: number) => {
+        // Remove the product from the cart
+        setCart((prevCart) => {
+            const updatedCart = [...prevCart];
+            updatedCart.splice(index, 1);
+            return updatedCart;
+        });
+        calculateTotalPayment();
+    };
+
+    // Function to handle amount received from buyer
+    const handleAmountReceived = (e) => {
+        const receivedAmount =
+            parseFloat(e.target.value.replace(/Rp\s?|,/g, "")) || 0;
+        setAmountReceived(receivedAmount);
+        setRefund(receivedAmount - totalPayment);
+    };
+
+    // Functio to total amount buyer have to pay
+    const calculateTotalPayment = () => {
+        const total = cart.reduce(
+            (total, product) => total + parseFloat(product.total_price),
+            0,
+        );
+        setTotalPayment(total); // Update state with the new total
+    };
+
+    // function to handle payment method
+    const handlePaymentMethodChange = (value) => {
+        setSelectedPayment(value);
+    };
+
+    const handleSendTransaction = async (event) => {
+        event.preventDefault();
+        console.log("Start sending transaction...");
+        if (!cart || !selectedPayment) {
+            console.error("Cart or payment method is null!");
+            setErrors((prevErrors) => ({
+                ...prevErrors,
+                cart: "Cart or payment method is null!", // Update the cart field
+            }));
+            return;
+        }
+
+        const data = {
+            items: cart,
+            payment_method: selectedPayment,
+            total_payment: totalPayment,
+            amount_received: amountReceived,
+            refund: refund,
+            created_by: auth.user.id,
+        };
+
+        try {
+            console.log("Final data to be sent:", data);
+            const response = await axios.post(
+                route("frontsite.selling.product.store"),
+                {
+                    data,
+                },
+            );
+
+            if (response.status === 200) {
+                console.log("Success:", response.data);
+                // Handle success (like redirecting to a success page)
+            } else {
+                console.error("Error:", response.data);
+            }
+        } catch (err) {
+            console.error("Error:", err.response.data.errors);
+        }
+    };
+
+    const fetchProductDetails = async () => {
+        console.log("Fetching product details...", temp.barcode);
+        try {
+            const response = await axios.get(
+                route("api.product.item", temp.barcode),
+            );
+            const product = response.data;
+            console.log("Product details:", product);
+
+            // If product quantity = 0, show error message
+            if (product.stock_quantity === 0) {
+                // Show error toast
+                toast({
+                    title: "Error",
+                    description: `Product ${product.name} is out of stock`,
+                    variant: "destructive",
+                    duration: 800,
+                });
+            } else {
+                // Create a product object to add to the cart
+                const newProduct = {
+                    barcode: product.barcode,
+                    product_id: product.id, // assuming `id` is the product identifier
+                    name: product.name,
+                    selling_price: product.selling_price,
+                    quantity: 1, // default quantity
+                    total_price: parseFloat(product.selling_price), // initial total price is price * quantity
+                };
+
+                // Add the new product to the cart using addToCart logic
+                addToCart(newProduct);
+
+                console.log("Cart updated:", cart);
+
+                // Clear barcode field input value
+                setTemp({ barcode: "" });
+                barcodeInputRef.current?.focus();
+            }
+        } catch (error) {
+            console.log("Error fetching product details:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description:
+                    "Failed to fetch product details. Please try again.",
+            });
+        }
+    };
+
+    const addToCart = (product) => {
+        setCart((prevCart) => {
+            const existingProduct = prevCart.find(
+                (item) => item.product_id === product.product_id,
+            );
+
+            if (existingProduct) {
+                // If the product already exists, increase the quantity and update total price
+                return prevCart.map((item) =>
+                    item.product_id === product.product_id
+                        ? {
+                              ...item,
+                              quantity: item.quantity + 1,
+                              total_price:
+                                  (item.quantity + 1) * item.selling_price,
+                          }
+                        : item,
+                );
+            }
+
+            // If it's a new product, add it to the cart
+            return [
+                ...prevCart,
+                { ...product, quantity: 1, total_price: product.selling_price },
+            ];
+        });
+        calculateTotalPayment();
+    };
+
+    const formatRupiah = (value: number) => {
+        return new Intl.NumberFormat("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            minimumFractionDigits: 0,
+        })
+            .format(value)
+            .replace(/,00$/, ",-");
+    };
+
+    useEffect(() => {
+        const methods = PaymentMethod.methods || [];
+        setOptionPayment(methods);
+    }, []);
+
+    useEffect(() => {
+        barcodeInputRef.current?.focus(); // Set focus on the barcode input
+    }, []);
+
+    useEffect(() => {
+        console.log("Cart updated:", cart);
+        calculateTotalPayment();
+    }, [cart]);
+
+    return (
+        <SellingLayout user={auth.user}>
+            <Head title="Product Selling" />
+
+            {/* Barcode Card */}
+            <div className="rounded-lg bg-white border p-4">
+                <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
+                    Barcode
+                </h4>
+                <div>
+                    <TextInput
+                        id="barcode"
+                        type="text"
+                        className="mt-1 block w-full"
+                        value={temp.barcode} // Bind the value to state so it can be cleared
+                        onChange={handleBarcodeChange}
+                        onKeyDown={handleBarcodeSubmit} // Trigger fetch on Enter key press
+                        placeholder="Input the barcode or use scanner..."
+                        ref={barcodeInputRef}
+                    />
+                    <InputError
+                        className="mt-2"
+                        // message={errors.barcode}
+                    />
+                </div>
+            </div>
+            <form onSubmit={handleSendTransaction}>
+                <div className="w-full my-8 gap-4 flex justify-between px-4">
+                    {/* Left Section */}
+                    <div className="w-full lg:w-[75%] rounded-lg bg-white border p-4">
+                        {/* Card Heading */}
+                        <h4 className="font-medium text-2xl text-muted-foreground leading-none mb-2">
+                            Cart
+                        </h4>
+                        {cart.length === 0 ? (
+                            <div className="flex justify-center items-center min-h-full">
+                                <h4 className="text-gray-300 font-medium">
+                                    No item here, please add using scanner or
+                                    input barcode in Barcode Field
+                                </h4>
+                            </div>
+                        ) : (
+                            cart.map((product, index) => (
+                                <div
+                                    key={product.barcode}
+                                    className="flex flex-row w-full border rounded-md p-4 justify-between space-x-4 bg-white shadow-sm mb-4"
+                                >
+                                    {/* Item Properties */}
+                                    <div className="text-lg font-semibold">
+                                        {product.name}
+                                    </div>
+
+                                    {/* Price */}
+                                    <div className="flex flex-col items-center space-y-1">
+                                        <InputLabel
+                                            htmlFor={`price-${index}`}
+                                            value="Unit Price"
+                                        />
+                                        <h4
+                                            id={`price-${index}`}
+                                            className="text-gray-700 font-medium"
+                                        >
+                                            {formatRupiah(
+                                                product.selling_price,
+                                            )}
+                                        </h4>
+                                    </div>
+
+                                    {/* Quantity */}
+                                    <div className="flex flex-col items-center space-y-1">
+                                        <InputLabel
+                                            htmlFor={`quantity-${index}`}
+                                            value="Quantity"
+                                        />
+                                        <TextInput
+                                            id={`quantity-${index}`}
+                                            type="number"
+                                            min={1}
+                                            className="w-20 text-center"
+                                            value={product.quantity}
+                                            onChange={(e) =>
+                                                handleQuantityChange(
+                                                    index,
+                                                    parseInt(e.target.value),
+                                                )
+                                            }
+                                            required
+                                        />
+                                        <InputError
+                                            className="mt-1 text-red-500"
+                                            // message={errors.quantity}
+                                        />
+                                    </div>
+
+                                    {/* Total Price */}
+                                    <div className="flex flex-col items-center space-y-1">
+                                        <InputLabel
+                                            htmlFor={`totalPrice-${index}`}
+                                            value="Total Price"
+                                        />
+                                        <h4
+                                            id={`totalPrice-${index}`}
+                                            className="text-gray-700 font-medium"
+                                        >
+                                            {formatRupiah(product.total_price)}
+                                        </h4>
+                                    </div>
+
+                                    {/* Delete Button */}
+                                    <div className="flex items-center">
+                                        <Button
+                                            variant="destructive"
+                                            className="bg-red-500 text-white px-4 py-2 rounded-md"
+                                            onClick={() => handleDelete(index)}
+                                        >
+                                            Delete
+                                        </Button>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                    {/* Right Section */}
+                    <div className="w-full lg:w-[25%] space-y-4">
+                        {/* Total Payment Card */}
+                        <div className="rounded-lg bg-white border p-4 space-y-4">
+                            <h4 className="font-medium text-xl text-muted-foreground  leading-none mb-2">
+                                Payment
+                            </h4>
+                            {/* Amount to Pay */}
+                            <div className="flex justify-between items-center">
+                                <h5 className="font-semibold">
+                                    Amount to Pay:
+                                </h5>
+                                <span className="font-semibold">
+                                    {formatRupiah(totalPayment)}
+                                </span>
+                            </div>
+                            {/* Amount Received */}
+                            <div className="flex justify-between items-center">
+                                <h5 className="font-semibold">Received:</h5>
+                                <TextInput
+                                    id="amount_received"
+                                    type="text"
+                                    className="w-32"
+                                    onChange={handleAmountReceived}
+                                    value={amountReceived}
+                                    mask={{
+                                        alias: "numeric",
+                                        groupSeparator: ",",
+                                        prefix: "Rp ",
+                                    }}
+                                />
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.amount_received}
+                                />
+                            </div>
+                            {/* Refund */}
+                            <div className="flex justify-between items-center">
+                                <h5 className="font-semibold">Refund:</h5>
+                                <span className="text-red-500 font-semibold">
+                                    {formatRupiah(refund)}
+                                </span>
+                            </div>
+                            {/* Payment Method */}
+                            <div>
+                                <Select
+                                    onValueChange={handlePaymentMethodChange}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a payment method" />
+                                    </SelectTrigger>
+                                    <SelectContent className="overflow-y-hidden max-h-72">
+                                        <SelectGroup>
+                                            <SelectLabel>
+                                                Payment Method
+                                            </SelectLabel>
+                                            {optionPayment.map((method) => (
+                                                <SelectItem
+                                                    key={method.id}
+                                                    value={method.id.toString()}
+                                                >
+                                                    {method.name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div>
+                                <Button type="submit" className="w-full">
+                                    Submit
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </SellingLayout>
+    );
+}

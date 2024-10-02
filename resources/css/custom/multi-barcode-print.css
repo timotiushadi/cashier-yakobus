@@ -1,0 +1,29 @@
+/* General print settings */
+@media print {
+    /* Set paper size and margins */
+    @page {
+        size: A4; /* Change to 'letter' if you prefer letter size */
+        margin-left: 1mm; /* Set margins in mm */
+        margin-right: 1mm; /* Set margins in mm */
+    }
+
+    /* Hide elements that shouldn't appear in print */
+    .no-print {
+        display: none !important;
+    }
+
+    /* Adjust container width for print */
+    .container {
+        width: 100%;
+    }
+
+    /* Adjust print grid layout */
+    .print:grid-cols-4 {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    /* Remove button and other elements not needed in print */
+    button {
+        display: none !important;
+    }
+}

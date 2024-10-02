@@ -1,0 +1,83 @@
+{
+    "Super Admin": [
+        {
+            "name": "Master Data",
+            "items": [
+                {
+                    "name": "Product",
+                    "route": "backsite.product.index",
+                    "description": "Manage, Barcode and Monitor all your product here"
+                },
+                {
+                    "name": "Supplier",
+                    "route": "backsite.supplier.index",
+                    "description": "Manage and Monitor all your supplier here"
+                },
+                {
+                    "name": "Session",
+                    "route": "backsite.session.index",
+                    "description": "Monitor all your session here"
+                }
+            ]
+        },
+        {
+            "name": "Transaction",
+            "items": [
+                {
+                    "name": "Start Selling",
+                    "route": "frontsite.selling.product.index",
+                    "description": "Start selling any product in your cafe!"
+                }
+            ]
+        },
+        {
+            "name": "Report",
+            "items": [
+                {
+                    "name": "Selling Transaction",
+                    "route": "backsite.transaction.selling.product.index",
+                    "description": "Manage and Create any transaction in Cafe"
+                }
+            ]
+        }
+    ],
+    "Kasie Cafe": [
+        {
+            "name": "Master Data",
+            "items": [
+                {
+                    "name": "Product",
+                    "route": "backsite.product.index",
+                    "description": "Manage, Barcode and Monitor all your product here"
+                },
+                {
+                    "name": "Supplier",
+                    "route": "backsite.supplier.index",
+                    "description": "Manage and Monitor all your supplier here"
+                }
+            ]
+        },
+        {
+            "name": "Transaction",
+            "items": [
+                {
+                    "name": "Start Selling",
+                    "route": "backsite.transaction.selling.index",
+                    "description": "Manage and Create any transaction in Cafe"
+                }
+            ]
+        }
+    ],
+    "Operator": [
+        {
+            "name": "Transaction",
+            "items": [
+                {
+                    "name": "Selling Transaction",
+                    "route": "backsite.transaction.selling.index",
+                    "description": "Manage and Create any transaction in Cafe"
+                }
+            ]
+        }
+    ]
+}

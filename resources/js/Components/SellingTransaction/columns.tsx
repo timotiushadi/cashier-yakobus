@@ -1,0 +1,197 @@
+"use client";
+
+import { ColumnDef } from "@tanstack/react-table";
+import { MoreHorizontal } from "lucide-react";
+import { Button } from "@/Components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/Components/ui/dropdown-menu";
+import { Link, useForm } from "@inertiajs/react";
+import TextInput from "../TextInput";
+import InputError from "../InputError";
+import React from "react";
+
+// Define the shape of your product data
+export type ProductSellingTransaction = {
+    id: string;
+    session_id: number;
+    created_by: number;
+    created_at: number;
+    updated_at: string;
+    product: {
+        id: number;
+        name: string;
+    };
+    user: {
+        id: number;
+        name: string;
+    };
+    selling_session: {
+        id: number;
+        name: string;
+    };
+    selling_payment: {
+        selling_transaction_id: number;
+        amount: number;
+        amount_received: number;
+        payment_method: string;
+        refund: number;
+    };
+    product_selling_transaction: {
+        product_id: number;
+        transaction_id: number;
+        quantity: number;
+    }[];
+};
+
+const formatRupiah = (value: number) => {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+    })
+        .format(value)
+        .replace(/,00$/, ",-");
+};
+
+export const columns: ColumnDef<ProductSellingTransaction>[] = [
+    {
+        accessorKey: "id",
+        header: "ID",
+    },
+    {
+        accessorKey: "user.name",
+        header: "Operator",
+    },
+    {
+        accessorKey: "selling_session.name",
+        header: "Sesi",
+    },
+    {
+        accessorKey: "selling_payment.payment_method",
+        header: "Pembayaran",
+    },
+    {
+        accessorKey: "selling_payment.amount",
+        header: "Nominal",
+        cell: ({ row }) => {
+            const { amount } = row.original.selling_payment;
+            return formatRupiah(amount);
+        },
+    },
+    {
+        accessorKey: "product_selling_transaction",
+        header: "Produk",
+        cell: ({ row }) => {
+            const { product_selling_transaction, product } = row.original;
+
+            // Check if product_selling_transaction and product are arrays
+            if (
+                Array.isArray(product_selling_transaction) &&
+                Array.isArray(product)
+            ) {
+                if (
+                    product_selling_transaction.length > 0 &&
+                    product.length > 0
+                ) {
+                    return (
+                        <>
+                            {product_selling_transaction.map(
+                                (transaction, index) => {
+                                    const relatedProduct = product.find(
+                                        (prod) =>
+                                            prod.id === transaction.product_id,
+                                    );
+
+                                    return relatedProduct ? (
+                                        <React.Fragment key={index}>
+                                            {relatedProduct.name}, Qty:{" "}
+                                            {transaction.quantity}
+                                            <br />
+                                        </React.Fragment>
+                                    ) : (
+                                        <React.Fragment key={index}>
+                                            Product ID: {transaction.product_id}
+                                            , Qty: {transaction.quantity}
+                                            <br />
+                                        </React.Fragment>
+                                    );
+                                },
+                            )}
+                        </>
+                    );
+                }
+            }
+
+            return "No Products";
+        },
+        filterFn: (row, columnId, filterValue) => {
+            const { product_selling_transaction, product } = row.original;
+
+            // Check if product_selling_transaction and product are arrays
+            if (
+                Array.isArray(product_selling_transaction) &&
+                Array.isArray(product)
+            ) {
+                // Find if any product name contains the filter value
+                return product.some((prod) =>
+                    prod.name.toLowerCase().includes(filterValue.toLowerCase()),
+                );
+            }
+            return false;
+        },
+    },
+    {
+        accessorKey: "created_at",
+        header: "Created At",
+    },
+    {
+        id: "actions",
+        header: "Actions",
+        cell: ({ row }) => {
+            const product = row.original;
+
+            return (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                            <span className="sr-only">Open menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Print</DropdownMenuLabel>
+                        <Link as="button" className="w-full" href="#">
+                            <DropdownMenuItem>Invoice</DropdownMenuItem>
+                        </Link>
+                        <DropdownMenuSeparator />
+                        <Link
+                            href={route("backsite.product.delete", product.id)}
+                            method="delete"
+                            className="w-full"
+                            as="button"
+                            onClick={(e) => {
+                                if (
+                                    !confirm(
+                                        "Are you sure you want to delete this product?",
+                                    )
+                                ) {
+                                    e.preventDefault();
+                                }
+                            }}
+                        >
+                            <DropdownMenuItem className="text-red-500">
+                                Delete
+                            </DropdownMenuItem>
+                        </Link>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            );
+        },
+    },
+];

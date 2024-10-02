@@ -1,0 +1,16 @@
+{
+    "methods": [
+        {
+            "id": 1,
+            "name": "Tf via BCA"
+        },
+        {
+            "id": 2,
+            "name": "Cash/Tunai"
+        },
+        {
+            "id": 3,
+            "name": "QRIS"
+        }
+    ]
+}
