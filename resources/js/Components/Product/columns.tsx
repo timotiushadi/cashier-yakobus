@@ -44,7 +44,7 @@ export const columns: ColumnDef<Product>[] = [
         header: "Name",
     },
     {
-        accessorKey: "category_id",
+        accessorKey: "product_category.name",
         header: "Category",
     },
     {

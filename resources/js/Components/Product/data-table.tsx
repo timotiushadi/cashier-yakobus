@@ -16,10 +16,9 @@ import {
     TableHeader,
     TableRow,
 } from "@/Components/ui/table";
-
-import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import React from "react";
+import { Button } from "@/Components/ui/button";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
@@ -105,32 +104,35 @@ export function DataTable<TData, TValue>({
                                         row.getIsSelected() && "selected"
                                     }
                                 >
-                                    {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id}>
-                                            {cell.column.columnDef.header ===
-                                                "Selling Price" ||
-                                            cell.column.columnDef.header ===
-                                                "Cost Price" ||
-                                            cell.column.columnDef.header ===
-                                                "Return Price"
-                                                ? formatRupiah(
-                                                      cell.getValue() as number,
-                                                  )
-                                                : cell.column.columnDef
-                                                        .header === "Category"
-                                                  ? cell.row.original
-                                                        .product_category.name
-                                                  : cell.column.columnDef
-                                                          .header === "Supplier"
-                                                    ? cell.row.original.supplier
-                                                          .name
-                                                    : flexRender(
-                                                          cell.column.columnDef
-                                                              .cell,
-                                                          cell.getContext(),
-                                                      )}
-                                        </TableCell>
-                                    ))}
+                                    {row
+                                        .getVisibleCells()
+                                        .map(
+                                            (cell) => (
+                                                console.log(cell),
+                                                (
+                                                    <TableCell key={cell.id}>
+                                                        {cell.column.columnDef
+                                                            .header ===
+                                                            "Selling Price" ||
+                                                        cell.column.columnDef
+                                                            .header ===
+                                                            "Cost Price" ||
+                                                        cell.column.columnDef
+                                                            .header ===
+                                                            "Return Price"
+                                                            ? formatRupiah(
+                                                                  cell.getValue() as number,
+                                                              )
+                                                            : flexRender(
+                                                                  cell.column
+                                                                      .columnDef
+                                                                      .cell,
+                                                                  cell.getContext(),
+                                                              )}
+                                                    </TableCell>
+                                                )
+                                            ),
+                                        )}
                                 </TableRow>
                             ))
                         ) : (

@@ -1,6 +1,6 @@
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
-import { Button } from "@/Components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
     Card,
     CardContent,
@@ -89,7 +89,7 @@ export default function SellingSessionCard({ sessions }) {
 
                             <InputError
                                 className="mt-2"
-                                message={errors.session}
+                                // message={errors.session}
                             />
                         </div>
                     </form>

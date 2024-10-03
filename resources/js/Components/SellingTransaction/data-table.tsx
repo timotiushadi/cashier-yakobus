@@ -20,8 +20,6 @@ import {
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import React from "react";
-import { Link } from "@inertiajs/react";
-import ButtonWithAlert from "../Atom/ButtonWithAlert";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
@@ -80,16 +78,6 @@ export function DataTable<TData, TValue>({
                     }
                     className="max-w-sm"
                 />
-                {/* <Link href="#"> */}
-                <ButtonWithAlert
-                    variant={"default"}
-                    textButton={"Summary"}
-                    alertTitle={"Are you sure?"}
-                    alertDescription={"This will summary all transaction today"}
-                    alertCancelText={"Cancel"}
-                    alertConfirmText={"Confirm"}
-                />
-                {/* </Link> */}
             </div>
 
             {/* Table */}
