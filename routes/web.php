@@ -31,12 +31,7 @@ use Mike42\Escpos\PrintConnectors\WindowsPrintConnector;
 */
 
 Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
+    return Inertia::render('Auth/Login');
 });
 
 Route::get('/dashboard', function () {
@@ -87,7 +82,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::prefix('/selling')->name('selling.')->group(function () {
             Route::prefix('/product')->name('product.')->group(function () {
                 Route::get('/index', [SellingTransactionController::class, 'index'])->name('index');
-                Route::get('/print', [SellingTransactionController::class, 'print'])->name('print');
+                Route::get('/print/{id}', [SellingTransactionController::class, 'print'])->name('print');
             });
         });
     });

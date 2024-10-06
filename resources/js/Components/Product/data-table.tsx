@@ -1,13 +1,15 @@
 import {
     ColumnDef,
+    ColumnFiltersState,
     flexRender,
     getCoreRowModel,
+    getFilteredRowModel,
     getPaginationRowModel,
     useReactTable,
-    ColumnFiltersState,
-    getFilteredRowModel,
 } from "@tanstack/react-table";
 
+import { Button } from "@/Components/ui/button";
+import { Input } from "@/Components/ui/input";
 import {
     Table,
     TableBody,
@@ -16,9 +18,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/Components/ui/table";
-import { Input } from "@/Components/ui/input";
 import React from "react";
-import { Button } from "@/Components/ui/button";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
@@ -104,35 +104,24 @@ export function DataTable<TData, TValue>({
                                         row.getIsSelected() && "selected"
                                     }
                                 >
-                                    {row
-                                        .getVisibleCells()
-                                        .map(
-                                            (cell) => (
-                                                console.log(cell),
-                                                (
-                                                    <TableCell key={cell.id}>
-                                                        {cell.column.columnDef
-                                                            .header ===
-                                                            "Selling Price" ||
-                                                        cell.column.columnDef
-                                                            .header ===
-                                                            "Cost Price" ||
-                                                        cell.column.columnDef
-                                                            .header ===
-                                                            "Return Price"
-                                                            ? formatRupiah(
-                                                                  cell.getValue() as number,
-                                                              )
-                                                            : flexRender(
-                                                                  cell.column
-                                                                      .columnDef
-                                                                      .cell,
-                                                                  cell.getContext(),
-                                                              )}
-                                                    </TableCell>
-                                                )
-                                            ),
-                                        )}
+                                    {row.getVisibleCells().map((cell) => (
+                                        <TableCell key={cell.id}>
+                                            {cell.column.columnDef.header ===
+                                                "Selling Price" ||
+                                            cell.column.columnDef.header ===
+                                                "Cost Price" ||
+                                            cell.column.columnDef.header ===
+                                                "Return Price"
+                                                ? formatRupiah(
+                                                      cell.getValue() as number,
+                                                  )
+                                                : flexRender(
+                                                      cell.column.columnDef
+                                                          .cell,
+                                                      cell.getContext(),
+                                                  )}
+                                        </TableCell>
+                                    ))}
                                 </TableRow>
                             ))
                         ) : (

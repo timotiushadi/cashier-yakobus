@@ -1,7 +1,3 @@
-"use client";
-
-import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/Components/ui/button";
 import {
     DropdownMenu,
@@ -11,9 +7,9 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/Components/ui/dropdown-menu";
-import { Link, useForm } from "@inertiajs/react";
-import TextInput from "../TextInput";
-import InputError from "../InputError";
+import { Link } from "@inertiajs/react";
+import { ColumnDef } from "@tanstack/react-table";
+import { MoreHorizontal } from "lucide-react";
 import React from "react";
 
 // Define the shape of your product data
@@ -154,7 +150,7 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
         id: "actions",
         header: "Actions",
         cell: ({ row }) => {
-            const product = row.original;
+            const transaction = row.original;
 
             return (
                 <DropdownMenu>
@@ -166,12 +162,22 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Print</DropdownMenuLabel>
-                        <Link as="button" className="w-full" href="#">
+                        <Link
+                            as="button"
+                            className="w-full"
+                            href={route(
+                                "backsite.transaction.selling.product.print",
+                                transaction.id,
+                            )}
+                        >
                             <DropdownMenuItem>Invoice</DropdownMenuItem>
                         </Link>
                         <DropdownMenuSeparator />
                         <Link
-                            href={route("backsite.product.delete", product.id)}
+                            href={route(
+                                "backsite.product.delete",
+                                transaction.id,
+                            )}
                             method="delete"
                             className="w-full"
                             as="button"

@@ -21,22 +21,22 @@
             ]
         },
         {
-            "name": "Transaction",
-            "items": [
-                {
-                    "name": "Start Selling",
-                    "route": "frontsite.selling.product.index",
-                    "description": "Start selling any product in your cafe!"
-                }
-            ]
-        },
-        {
             "name": "Report",
             "items": [
                 {
                     "name": "Selling Transaction",
                     "route": "backsite.transaction.selling.product.index",
                     "description": "Manage and Create any transaction in Cafe"
+                }
+            ]
+        },
+        {
+            "name": "Transaction",
+            "items": [
+                {
+                    "name": "Start Selling",
+                    "route": "frontsite.selling.product.index",
+                    "description": "Start selling any product in your cafe!"
                 }
             ]
         }
@@ -58,12 +58,22 @@
             ]
         },
         {
+            "name": "Report",
+            "items": [
+                {
+                    "name": "Selling Transaction",
+                    "route": "backsite.transaction.selling.product.index",
+                    "description": "Manage and Create any transaction in Cafe"
+                }
+            ]
+        },
+        {
             "name": "Transaction",
             "items": [
                 {
                     "name": "Start Selling",
-                    "route": "backsite.transaction.selling.index",
-                    "description": "Manage and Create any transaction in Cafe"
+                    "route": "frontsite.selling.product.index",
+                    "description": "Start selling any product in your cafe!"
                 }
             ]
         }
@@ -74,8 +84,8 @@
             "items": [
                 {
                     "name": "Selling Transaction",
-                    "route": "backsite.transaction.selling.index",
-                    "description": "Manage and Create any transaction in Cafe"
+                    "route": "frontsite.selling.product.index",
+                    "description": "Start selling any product in your cafe!"
                 }
             ]
         }

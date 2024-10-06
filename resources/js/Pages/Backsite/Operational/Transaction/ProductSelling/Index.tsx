@@ -31,12 +31,7 @@ export default function Index({ auth }) {
                                 </Link>
                             </div>
                             <div>
-                                <Link
-                                    href={route(
-                                        "backsite.transaction.selling.product.print",
-                                    )}
-                                    className=""
-                                >
+                                <Link href="#" className="">
                                     <Button>Tes Print</Button>
                                 </Link>
                             </div>

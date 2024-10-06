@@ -20,16 +20,17 @@ class ProductController extends Controller
 {
     public function index(): Response
     {
+        $user = auth()->user();
+
         $product = Product::with('product_category')->paginate(10);
 
         // Add the barcode to each product
         foreach ($product as $item) {
             $item->barcode_image = DNS1DFacade::getBarcodePNG($item->barcode, 'C93');
         }
-        // dd($product);
 
         return Inertia::render('Backsite/MasterData/Product/Index', [
-            'products' => $product
+            'products' => $product,
         ]);
     }
 

@@ -1,0 +1,31 @@
+/* General print settings */
+@media print {
+    /* Hide elements that shouldn't appear in print */
+    .no-print {
+        display: none !important;
+    }
+
+    /* Remove button and other elements not needed in print */
+    button {
+        display: none !important;
+    }
+
+    /* Set print orientation */
+    @page {
+        size: 80mm auto;
+    }
+
+    /* Set print layout */
+    @media print {
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            height: 100% !important;
+            display: flex;
+            flex-direction: column;
+        }
+    }
+}

@@ -1,7 +1,3 @@
-"use client";
-
-import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/Components/ui/button";
 import {
     DropdownMenu,
@@ -12,8 +8,10 @@ import {
     DropdownMenuTrigger,
 } from "@/Components/ui/dropdown-menu";
 import { Link, useForm } from "@inertiajs/react";
-import TextInput from "../TextInput";
+import { ColumnDef } from "@tanstack/react-table";
+import { MoreHorizontal } from "lucide-react";
 import InputError from "../InputError";
+import TextInput from "../TextInput";
 
 // Define the shape of your product data
 export type Product = {

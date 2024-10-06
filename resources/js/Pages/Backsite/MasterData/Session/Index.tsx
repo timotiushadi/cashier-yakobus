@@ -17,15 +17,17 @@ export default function Index({ auth }) {
 
             <div className="max-w-7xl my-4 mx-auto sm:px-6 lg:px-8">
                 <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4">
-                    <div className="">
-                        {/* Create new button */}
-                        <Link
-                            href={route("backsite.session.create")}
-                            className=""
-                        >
-                            <Button>New Session</Button>
-                        </Link>
-                    </div>
+                    {auth.can["session_create"] && (
+                        <div className="">
+                            {/* Create new button */}
+                            <Link
+                                href={route("backsite.session.create")}
+                                className=""
+                            >
+                                <Button>New Session</Button>
+                            </Link>
+                        </div>
+                    )}
                     <div>
                         <SessionPage />
                     </div>

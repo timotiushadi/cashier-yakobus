@@ -13,9 +13,19 @@ class SellingTransactionController extends Controller
         return Inertia::render('Backsite/Operational/Transaction/ProductSelling/Index');
     }
 
-    public function print()
+    public function print(SellingTransaction $id)
     {
-        return Inertia::render('Backsite/Operational/Transaction/ProductSelling/Print');
+        $id->load([
+            'user:id,name',
+            'product_selling_transaction:product_id,selling_transaction_id,quantity',
+            'product:id,name,selling_price',
+            'selling_session:id,name',
+            'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
+        ]);
+
+        return Inertia::render('Backsite/Operational/Transaction/ProductSelling/Print', [
+            'transaction' => $id
+        ]);
     }
 
     public function apiGetList()
