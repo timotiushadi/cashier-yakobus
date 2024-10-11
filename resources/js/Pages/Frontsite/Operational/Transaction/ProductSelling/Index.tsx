@@ -2,8 +2,6 @@ import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import TextInput from "@/Components/TextInput";
 import { Button } from "@/Components/ui/button";
-import SellingLayout from "@/Layouts/SellingLayout";
-import { useEffect, useRef, useState } from "react";
 import {
     Select,
     SelectContent,
@@ -14,9 +12,11 @@ import {
     SelectValue,
 } from "@/Components/ui/select";
 import PaymentMethod from "@/Data/Json/PaymentMethod.json";
-import axios from "axios";
-import { Head } from "@inertiajs/react";
 import { useToast } from "@/hooks/use-toast";
+import SellingLayout from "@/Layouts/SellingLayout";
+import { Head } from "@inertiajs/react";
+import axios from "axios";
+import { useEffect, useRef, useState } from "react";
 
 export default function Index({ auth }) {
     const barcodeInputRef = useRef(null);
@@ -126,12 +126,24 @@ export default function Index({ auth }) {
 
             if (response.status === 200) {
                 console.log("Success:", response.data);
-                // Handle success (like redirecting to a success page)
+                // Show success toast
+                toast({
+                    title: "Success",
+                    description: response.data.message,
+                    duration: 800,
+                });
+
+                // Reset cart
+                setCart([]);
+                setTotalPayment(0);
+                setAmountReceived(0);
+                setRefund(0);
+                setTemp({ barcode: "" });
             } else {
                 console.error("Error:", response.data);
             }
         } catch (err) {
-            console.error("Error:", err.response.data.errors);
+            console.error("Error:", err);
         }
     };
 
@@ -178,8 +190,7 @@ export default function Index({ auth }) {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description:
-                    "Failed to fetch product details. Please try again.",
+                description: error.response.data.error,
             });
         }
     };
@@ -264,9 +275,9 @@ export default function Index({ auth }) {
                 </div>
             </div>
             <form onSubmit={handleSendTransaction}>
-                <div className="w-full my-8 gap-4 flex justify-between px-4">
+                <div className="w-full my-8 gap-4 flex justify-between px-4 flex-col lg:flex-row">
                     {/* Left Section */}
-                    <div className="w-full lg:w-[75%] rounded-lg bg-white border p-4">
+                    <div className="w-full lg:w-[70%] rounded-lg bg-white border p-4">
                         {/* Card Heading */}
                         <h4 className="font-medium text-2xl text-muted-foreground leading-none mb-2">
                             Cart
@@ -282,71 +293,77 @@ export default function Index({ auth }) {
                             cart.map((product, index) => (
                                 <div
                                     key={product.barcode}
-                                    className="flex flex-row w-full border rounded-md p-4 justify-between space-x-4 bg-white shadow-sm mb-4"
+                                    className="flex flex-col lg:flex-row w-full border rounded-md p-4 lg:justify-between space-y-2 lg:space-y-0 lg:space-x-4 bg-white shadow-sm mb-4 items-center"
                                 >
                                     {/* Item Properties */}
-                                    <div className="text-lg font-semibold">
+                                    <div className="text-lg font-semibold lg:w-1/3">
                                         {product.name}
                                     </div>
 
-                                    {/* Price */}
-                                    <div className="flex flex-col items-center space-y-1">
-                                        <InputLabel
-                                            htmlFor={`price-${index}`}
-                                            value="Unit Price"
-                                        />
-                                        <h4
-                                            id={`price-${index}`}
-                                            className="text-gray-700 font-medium"
-                                        >
-                                            {formatRupiah(
-                                                product.selling_price,
-                                            )}
-                                        </h4>
-                                    </div>
+                                    <div className="flex flex-col lg:flex-row justify-between lg:w-2/3 space-y-2 lg:space-y-0">
+                                        {/* Price */}
+                                        <div className="flex flex-col items-center lg:items-start space-y-1 self-center">
+                                            <InputLabel
+                                                htmlFor={`price-${index}`}
+                                                value="Unit Price"
+                                            />
+                                            <h4
+                                                id={`price-${index}`}
+                                                className="text-gray-700 font-medium"
+                                            >
+                                                {formatRupiah(
+                                                    product.selling_price,
+                                                )}
+                                            </h4>
+                                        </div>
 
-                                    {/* Quantity */}
-                                    <div className="flex flex-col items-center space-y-1">
-                                        <InputLabel
-                                            htmlFor={`quantity-${index}`}
-                                            value="Quantity"
-                                        />
-                                        <TextInput
-                                            id={`quantity-${index}`}
-                                            type="number"
-                                            min={1}
-                                            className="w-20 text-center"
-                                            value={product.quantity}
-                                            onChange={(e) =>
-                                                handleQuantityChange(
-                                                    index,
-                                                    parseInt(e.target.value),
-                                                )
-                                            }
-                                            required
-                                        />
-                                        <InputError
-                                            className="mt-1 text-red-500"
-                                            // message={errors.quantity}
-                                        />
-                                    </div>
+                                        {/* Quantity */}
+                                        <div className="flex flex-col items-center space-y-1 self-center">
+                                            <InputLabel
+                                                htmlFor={`quantity-${index}`}
+                                                value="Quantity"
+                                            />
+                                            <TextInput
+                                                id={`quantity-${index}`}
+                                                type="number"
+                                                min={1}
+                                                className="w-20 text-center"
+                                                value={product.quantity}
+                                                onChange={(e) =>
+                                                    handleQuantityChange(
+                                                        index,
+                                                        parseInt(
+                                                            e.target.value,
+                                                        ),
+                                                    )
+                                                }
+                                                required
+                                            />
+                                            <InputError
+                                                className="mt-1 text-red-500"
+                                                // message={errors.quantity}
+                                            />
+                                        </div>
 
-                                    {/* Total Price */}
-                                    <div className="flex flex-col items-center space-y-1">
-                                        <InputLabel
-                                            htmlFor={`totalPrice-${index}`}
-                                            value="Total Price"
-                                        />
-                                        <h4
-                                            id={`totalPrice-${index}`}
-                                            className="text-gray-700 font-medium"
-                                        >
-                                            {formatRupiah(product.total_price)}
-                                        </h4>
+                                        {/* Total Price */}
+                                        <div className="flex flex-col items-center space-y-1 self-center">
+                                            <InputLabel
+                                                htmlFor={`totalPrice-${index}`}
+                                                value="Total Price"
+                                            />
+                                            <h4
+                                                id={`totalPrice-${index}`}
+                                                className="text-gray-700 font-medium"
+                                            >
+                                                {formatRupiah(
+                                                    product.total_price,
+                                                )}
+                                            </h4>
+                                        </div>
                                     </div>
 
                                     {/* Delete Button */}
-                                    <div className="flex items-center">
+                                    <div className="flex justify-end">
                                         <Button
                                             variant="destructive"
                                             className="bg-red-500 text-white px-4 py-2 rounded-md"
@@ -360,7 +377,7 @@ export default function Index({ auth }) {
                         )}
                     </div>
                     {/* Right Section */}
-                    <div className="w-full lg:w-[25%] space-y-4">
+                    <div className="w-full lg:w-[30%] space-y-4">
                         {/* Total Payment Card */}
                         <div className="rounded-lg bg-white border p-4 space-y-4">
                             <h4 className="font-medium text-xl text-muted-foreground  leading-none mb-2">

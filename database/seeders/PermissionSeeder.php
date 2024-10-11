@@ -15,63 +15,64 @@ class PermissionSeeder extends Seeder
     {
         $permissions = [
             'dashboard' => [
-                'access',
+                'access' => 'Access the dashboard',
             ],
             'permission' => [
-                'access',
+                'access' => 'Access permission management',
             ],
             'role' => [
-                'access',
-                'create',
-                'show',
-                'edit',
-                'delete',
+                'access' => 'Access role management',
+                'create' => 'Create new roles',
+                'show' => 'View roles',
+                'edit' => 'Edit roles',
+                'delete' => 'Delete roles',
             ],
             'user' => [
-                'access',
-                'create',
-                'show',
-                'edit',
-                'delete',
+                'access' => 'Access user management',
+                'create' => 'Create new users',
+                'show' => 'View users',
+                'edit' => 'Edit users',
+                'delete' => 'Delete users',
             ],
             'type_user' => [
-                'access',
+                'access' => 'Access type user management',
             ],
             'supplier' => [
-                'access',
-                'create',
-                'show',
-                'edit',
-                'delete',
-                'print_excel'
+                'access' => 'Access supplier management',
+                'create' => 'Create new suppliers',
+                'show' => 'View suppliers',
+                'edit' => 'Edit suppliers',
+                'delete' => 'Delete suppliers',
+                'print_excel' => 'Export suppliers to Excel',
             ],
             'product' => [
-                'access',
-                'create',
-                'update',
-                'delete',
-                'print_barcode',
-                'print_excel'
+                'access' => 'Access product management',
+                'create' => 'Create new products',
+                'update' => 'Update products',
+                'delete' => 'Delete products',
+                'print_barcode' => 'Print product barcodes',
+                'print_excel' => 'Export products to Excel',
             ],
             'supply' => [
-                'access',
-                'create',
-                'update',
-                'delete',
-                'print_invoice'
+                'access' => 'Access supply management',
+                'create' => 'Create new supplies',
+                'update' => 'Update supplies',
+                'delete' => 'Delete supplies',
+                'print_invoice' => 'Print supply invoices',
             ],
             'sell' => [
-                'access',
-                'create',
-                'delete',
-                'print_invoice',
-            ]
+                'access' => 'Access selling management',
+                'create' => 'Create new sales',
+                'delete' => 'Delete sales',
+                'print_invoice' => 'Print sales invoices',
+            ],
         ];
 
         foreach ($permissions as $title => $permissionList) {
-            foreach ($permissionList as $subTitle) {
+            foreach ($permissionList as $subTitle => $description) {
                 Permission::insert([
                     'title' => $title . '_' . $subTitle,
+                    'description' => $description,
                 ]);
             }
         }

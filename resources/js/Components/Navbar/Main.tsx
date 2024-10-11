@@ -8,11 +8,19 @@ import {
 import menuData from "../../Data/Json/Menu.json";
 import ListItem from "./NavItem";
 
-export default function Navbar({ role }) {
+type NavbarProps = {
+    role: string;
+    orientation?: "vertical" | "horizontal";
+};
+
+export default function Navbar({
+    role,
+    orientation = "horizontal",
+}: NavbarProps) {
     const menu = menuData[role] || [];
 
     return (
-        <NavigationMenu>
+        <NavigationMenu orientation={orientation}>
             <NavigationMenuList>
                 {menu.map((menuCategory, categoryIndex) => (
                     <NavigationMenuItem key={categoryIndex}>

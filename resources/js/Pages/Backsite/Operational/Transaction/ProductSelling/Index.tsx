@@ -30,11 +30,6 @@ export default function Index({ auth }) {
                                     <Button>Start Selling</Button>
                                 </Link>
                             </div>
-                            <div>
-                                <Link href="#" className="">
-                                    <Button>Tes Print</Button>
-                                </Link>
-                            </div>
                         </div>
                         <div>
                             <ProductSellingTransactionPage />

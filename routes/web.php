@@ -1,23 +1,18 @@
 <?php
 
-use Carbon\Carbon;
+use App\Models\Role;
 use Inertia\Inertia;
-use App\Models\Product;
-use Mike42\Escpos\Printer;
-use Illuminate\Http\Request;
-use Mike42\Escpos\EscposImage;
-use Illuminate\Support\Facades\Route;
 
-use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductController;
-use App\Http\Controllers\ProductSellingTransactionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\SellingSessionController;
 use App\Http\Controllers\SellingTransactionController;
-use App\Http\Controllers\SupplierController;
-use App\Models\SellingTransaction;
-use Mike42\Escpos\PrintConnectors\FilePrintConnector;
-use Mike42\Escpos\PrintConnectors\WindowsPrintConnector;
+use App\Http\Controllers\ProductSellingTransactionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -95,121 +90,11 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::patch('/update/{id}', [SupplierController::class, 'update'])->name('update');
         Route::delete('/delete/{id}', [SupplierController::class, 'delete'])->name('delete');
     });
-});
 
-Route::prefix('/test')->name('test.')->group(function () {
-    Route::prefix('/printer')->name('printer.')->group(function () {
-        Route::get('/index', function (Request $request) {
-            try {
-                class item
-                {
-                    private $name;
-                    private $price;
-                    private $rupiahSign;
-
-                    public function __construct($name = '', $price = '', $rupiahSign = false)
-                    {
-                        $this->name = $name;
-                        $this->price = $price;
-                        $this->rupiahSign = $rupiahSign;
-                    }
-
-                    public function __toString()
-                    {
-                        $rightCols = 35;
-                        $leftCols = 38;
-
-                        if ($this->rupiahSign) {
-                            $leftCols = $leftCols / 2 - $rightCols / 2;
-                        }
-
-                        $left = str_pad($this->name, $leftCols);
-                        $sign = ($this->rupiahSign ? 'Rp ' : '');
-                        $right = str_pad($sign . $this->price, $rightCols, ' ', STR_PAD_LEFT);
-
-                        return "$left$right\n";
-                    }
-                }
-
-                function formatRupiah($value)
-                {
-                    // Format the number using Indonesian locale and currency IDR
-                    $formattedValue = number_format($value, 0, ',', '.');
-
-                    // Return the formatted value with "Rp" and replace ",00" with ",-"
-                    return $formattedValue . ",-";
-                }
-
-                $product = Product::where('id', $request->query('id'))->first();
-                // dd($product);
-                // Enter the share name for your USB printer here
-                // $connector = null;
-                $connector = new WindowsPrintConnector("80mm Series Printer");
-
-                /* Print a "Hello world" receipt" */
-                $printer = new Printer($connector);
-                // Workaround here
-                /* Initialize */
-                $printer->initialize();
-
-                $items = array(
-                    new item($product->name, formatRupiah($product->selling_price), true),
-                );
-                $total = new item('Total', '14.25', true);
-                /* Date is kept the same for testing */
-                // $date = date('l jS \of F Y h:i:s A');
-                $date = Carbon::now();
-
-                /* Start the printer */
-                // $logo = EscposImage::load("resources/escpos-php.png", false);
-                $printer = new Printer($connector);
-
-                /* Print top logo */
-                $printer->setJustification(Printer::JUSTIFY_CENTER);
-                // $printer->graphics($logo);
-
-                /* Name of shop */
-                $printer->selectPrintMode(Printer::MODE_DOUBLE_WIDTH);
-                $printer->text("Cafe Gereja St. Yakobus\n");
-                $printer->selectPrintMode();
-                $printer->text("Puri Widya Kencana Blok LL01-06\n");
-                $printer->text("(031)7412800\n");
-                $printer->feed();
-
-                /* Title of receipt */
-                $printer->setEmphasis(true);
-                $printer->text("Invoice\n");
-                $printer->setEmphasis(false);
-
-                /* Items */
-                $printer->setJustification(Printer::JUSTIFY_LEFT);
-                foreach ($items as $item) {
-                    $printer->text($item);
-                }
-                $printer->setEmphasis(true);
-                $printer->setEmphasis(false);
-                $printer->feed();
-
-                /* Tax and total */
-                $printer->selectPrintMode(Printer::MODE_DOUBLE_WIDTH);
-                $printer->text($total);
-                $printer->selectPrintMode();
-
-                /* Footer */
-                $printer->feed(2);
-                $printer->setJustification(Printer::JUSTIFY_CENTER);
-                $printer->text("Terima kasih telah berbelanja\n di Cafe St. Yakobus\n");
-                $printer->feed(2);
-                $printer->text($date . "\n");
-
-                /* Cut the receipt and open the cash drawer */
-                $printer->cut();
-                $printer->close();
-            } catch (Exception $e) {
-                // Catch any printing errors
-                echo "Error: " . $e->getMessage();
-            }
-        });
+    Route::prefix('/management-access')->name('management-access.')->group(function () {
+        Route::resource('/permission', PermissionController::class);
+        Route::resource('/role', RoleController::class);
+        Route::resource('/user', UserController::class);
     });
 });
 

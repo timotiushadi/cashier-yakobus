@@ -2,10 +2,13 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\SellingSessionController;
 use App\Http\Controllers\SellingTransactionController;
-use App\Http\Controllers\SupplierController;
 
 /*
 |--------------------------------------------------------------------------
@@ -37,4 +40,16 @@ Route::prefix('/selling')->name('api.selling.')->group(function () {
 
 Route::prefix('/supplier')->name('api.supplier.')->group(function () {
     Route::get('/list', [SupplierController::class, 'apiGetList'])->name('list');
+});
+
+Route::prefix('/permission')->name('api.permission.')->group(function () {
+    Route::get('/list', [PermissionController::class, 'apiGetList'])->name('list');
+});
+
+Route::prefix('/user')->name('api.user.')->group(function () {
+    Route::get('/list', [UserController::class, 'apiGetList'])->name('list');
+});
+
+Route::prefix('/role')->name('api.role.')->group(function () {
+    Route::get('/list', [RoleController::class, 'apiGetList'])->name('list');
 });

@@ -1,6 +1,26 @@
 {
     "Super Admin": [
         {
+            "name": "Management Access",
+            "items": [
+                {
+                    "name": "User",
+                    "route": "backsite.management-access.user.index",
+                    "description": "Manage User Here"
+                },
+                {
+                    "name": "Permission",
+                    "route": "backsite.management-access.permission.index",
+                    "description": "Set User Permission"
+                },
+                {
+                    "name": "Role",
+                    "route": "backsite.management-access.role.index",
+                    "description": "Manage Role and its Permission"
+                }
+            ]
+        },
+        {
             "name": "Master Data",
             "items": [
                 {

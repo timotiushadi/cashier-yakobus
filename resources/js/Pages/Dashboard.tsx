@@ -3,7 +3,6 @@ import { PageProps } from "@/types";
 import { Head } from "@inertiajs/react";
 
 export default function Dashboard({ auth }: PageProps) {
-    console.log(auth);
     return (
         <AuthenticatedLayout
             user={auth.user}

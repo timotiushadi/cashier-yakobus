@@ -19,7 +19,8 @@ const ProductPage: React.FC = () => {
             } catch (err: any) {
                 setError(err.message || "An error occurred");
             } finally {
-                setLoading(false);
+                // add 3 seconds delay
+                setTimeout(() => setLoading(false), 300);
             }
         };
 
@@ -27,7 +28,13 @@ const ProductPage: React.FC = () => {
     }, []);
 
     if (loading) {
-        return <div>Loading...</div>;
+        return (
+            <div className="container mx-auto py-4">
+                <div className="flex flex-col space-y-4 items-center">
+                    <span className="text-muted-foreground">Loading . . .</span>
+                </div>
+            </div>
+        );
     }
 
     if (error) {

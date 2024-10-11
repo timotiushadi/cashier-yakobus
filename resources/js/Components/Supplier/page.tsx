@@ -27,7 +27,13 @@ const SupplierPage: React.FC = () => {
     }, []);
 
     if (loading) {
-        return <div>Loading...</div>;
+        return (
+            <div className="container mx-auto py-4">
+                <div className="flex flex-col space-y-4 items-center">
+                    <span className="text-muted-foreground">Loading . . .</span>
+                </div>
+            </div>
+        );
     }
 
     if (error) {

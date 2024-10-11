@@ -12,20 +12,19 @@
 
     /* Set print orientation */
     @page {
-        size: 80mm auto;
+        size: 80mm potrait;
     }
 
-    /* Set print layout */
-    @media print {
-        body {
-            margin: 0;
-            padding: 0;
-        }
+    body {
+        margin: 0;
+        padding: 0;
+    }
 
-        .container {
-            height: 100% !important;
-            display: flex;
-            flex-direction: column;
-        }
+    .container {
+        height: 100% !important;
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
     }
 }

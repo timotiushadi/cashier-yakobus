@@ -1,11 +1,11 @@
-import { useState, PropsWithChildren, ReactNode } from "react";
 import ApplicationLogo from "@/Components/ApplicationLogo";
 import Dropdown from "@/Components/Dropdown";
-import ResponsiveNavLink from "@/Components/ResponsiveNavLink";
-import { Link } from "@inertiajs/react";
-import { User } from "@/types";
 import Navbar from "@/Components/Navbar/Main";
+import ResponsiveNavLink from "@/Components/ResponsiveNavLink";
 import { Toaster } from "@/Components/ui/toaster";
+import { User } from "@/types";
+import { Link } from "@inertiajs/react";
+import { PropsWithChildren, ReactNode, useState } from "react";
 
 export default function Authenticated({
     user,
@@ -128,7 +128,7 @@ export default function Authenticated({
                         " sm:hidden"
                     }
                 >
-                    <div className="pt-2 pb-3 space-y-1">
+                    {/* <div className="pt-2 pb-3 space-y-1">
                         <ResponsiveNavLink
                             href={route("dashboard")}
                             active={route().current("dashboard")}
@@ -141,7 +141,9 @@ export default function Authenticated({
                         >
                             Product
                         </ResponsiveNavLink>
-                    </div>
+                    </div> */}
+
+                    <Navbar role={userRoleTitle} orientation="vertical" />
 
                     <div className="pt-4 pb-1 border-t border-gray-200">
                         <div className="px-4">
