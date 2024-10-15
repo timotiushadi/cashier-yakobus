@@ -93,6 +93,8 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
 
     Route::prefix('/management-access')->name('management-access.')->group(function () {
         Route::resource('/permission', PermissionController::class);
+
+        Route::patch('/role/detach/{role}', [RoleController::class, 'detach_permission'])->name('role.detach');
         Route::resource('/role', RoleController::class);
         Route::resource('/user', UserController::class);
     });
