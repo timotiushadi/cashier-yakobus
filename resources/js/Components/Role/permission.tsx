@@ -104,6 +104,14 @@ export default function EditPermission({ roles, all_permissions }) {
     }, [permission, all_permissions]);
 
     // useEffect to update user perms when a perms attached
+    useEffect(() => {
+        setPermission(
+            roles.permission.map((permission) => ({
+                value: permission.id,
+                label: permission.title,
+            })),
+        );
+    }, [roles]);
 
     return (
         <div className="bg-white shadow-sm sm:rounded-lg">
