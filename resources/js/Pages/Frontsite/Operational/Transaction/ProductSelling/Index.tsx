@@ -170,7 +170,7 @@ export default function Index({ auth, product }) {
                 // Create a product object to add to the cart
                 const newProduct = {
                     barcode: product.barcode,
-                    product_id: product.id, // assuming `id` is the product identifier
+                    id: product.id, // assuming `id` is the product identifier
                     name: product.name,
                     selling_price: product.selling_price,
                     quantity: 1, // default quantity
@@ -199,13 +199,15 @@ export default function Index({ auth, product }) {
     const addToCart = (product) => {
         setCart((prevCart) => {
             const existingProduct = prevCart.find(
-                (item) => item.product_id === product.product_id,
+                (item) => item.id === product.id,
             );
+
+            console.log("PrevCart: ", prevCart);
 
             if (existingProduct) {
                 // If the product already exists, increase the quantity and update total price
                 return prevCart.map((item) =>
-                    item.product_id === product.product_id
+                    item.id === product.id
                         ? {
                               ...item,
                               quantity: item.quantity + 1,
