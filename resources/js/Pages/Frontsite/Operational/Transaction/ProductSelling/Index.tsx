@@ -1,5 +1,6 @@
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
+import ProductCard from "@/Components/ProductSelling/ProductCard";
 import TextInput from "@/Components/TextInput";
 import { Button } from "@/Components/ui/button";
 import {
@@ -18,7 +19,7 @@ import { Head } from "@inertiajs/react";
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 
-export default function Index({ auth }) {
+export default function Index({ auth, product }) {
     const barcodeInputRef = useRef(null);
     const { toast } = useToast();
     const [optionPayment, setOptionPayment] = useState([]);
@@ -253,33 +254,54 @@ export default function Index({ auth }) {
             <Head title="Product Selling" />
 
             {/* Barcode Card */}
-            <div className="rounded-lg bg-white border p-4">
-                <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
-                    Barcode
-                </h4>
-                <div>
-                    <TextInput
-                        id="barcode"
-                        type="text"
-                        className="mt-1 block w-full"
-                        value={temp.barcode} // Bind the value to state so it can be cleared
-                        onChange={handleBarcodeChange}
-                        onKeyDown={handleBarcodeSubmit} // Trigger fetch on Enter key press
-                        placeholder="Input the barcode or use scanner..."
-                        ref={barcodeInputRef}
-                    />
-                    <InputError
-                        className="mt-2"
-                        // message={errors.barcode}
-                    />
+            <div className="px-4">
+                <div className="rounded-lg bg-white border p-4">
+                    <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
+                        Barcode
+                    </h4>
+                    <div>
+                        <TextInput
+                            id="barcode"
+                            type="text"
+                            className="mt-1 block w-full"
+                            value={temp.barcode} // Bind the value to state so it can be cleared
+                            onChange={handleBarcodeChange}
+                            onKeyDown={handleBarcodeSubmit} // Trigger fetch on Enter key press
+                            placeholder="Input the barcode or use scanner..."
+                            ref={barcodeInputRef}
+                        />
+                        <InputError
+                            className="mt-2"
+                            // message={errors.barcode}
+                        />
+                    </div>
+                </div>
+            </div>
+            <div className="px-4 my-4 ">
+                <div className="rounded-lg bg-white border p-4">
+                    <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
+                        Product List
+                    </h4>
+                    <div className="mt-4 flex flex-row gap-6 overflow-x-auto">
+                        {
+                            (console.log(product),
+                            product.map((product) => (
+                                <ProductCard
+                                    key={product.id}
+                                    product={product}
+                                    onAddToCart={addToCart}
+                                />
+                            )))
+                        }
+                    </div>
                 </div>
             </div>
             <form onSubmit={handleSendTransaction}>
-                <div className="w-full my-8 gap-4 flex justify-between px-4 flex-col lg:flex-row">
+                <div className="w-full my-4 gap-4 flex justify-between px-4 flex-col lg:flex-row">
                     {/* Left Section */}
                     <div className="w-full lg:w-[70%] rounded-lg bg-white border p-4">
                         {/* Card Heading */}
-                        <h4 className="font-medium text-2xl text-muted-foreground leading-none mb-2">
+                        <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
                             Cart
                         </h4>
                         {cart.length === 0 ? (

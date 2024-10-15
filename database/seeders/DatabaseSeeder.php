@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
         ]);
         Supplier::factory()->count(10)->create();
         ProductCategory::factory()->count(2)->create();
-        Product::factory()->count(5)->create();
+        Product::factory()->count(10)->create();
         SellingExpenses::factory()->count(5)->create();
     }
 }
