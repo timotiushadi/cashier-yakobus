@@ -34,7 +34,7 @@ export type Product = {
 
 export const columns: ColumnDef<Product>[] = [
     {
-        accessorKey: "supplier_id",
+        accessorKey: "supplier.name",
         header: "Supplier",
     },
     {
@@ -118,7 +118,7 @@ export const columns: ColumnDef<Product>[] = [
     },
     {
         id: "print",
-        header: "Multiple Print",
+        header: "Barcode Print Qty",
         cell: ({ row }) => {
             const product = row.original;
             const { data, setData, get, errors } = useForm({

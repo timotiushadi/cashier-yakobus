@@ -11,23 +11,31 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/Components/ui/select";
+import { toast } from "@/hooks/use-toast";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Transition } from "@headlessui/react";
 import { Head, useForm } from "@inertiajs/react";
 import { useEffect } from "react";
 
 export default function ProductCreate({ auth, categories, suppliers }) {
-    console.log(suppliers);
-    const { data, setData, post, errors, processing, recentlySuccessful } =
-        useForm({
-            supplier_id: "",
-            category_id: "",
-            name: "",
-            description: "",
-            selling_price: "",
-            stock_quantity: "",
-            return_price: 0,
-        });
+    const {
+        data,
+        setData,
+        post,
+        errors,
+        processing,
+        recentlySuccessful,
+        reset,
+    } = useForm({
+        supplier_id: "",
+        category_id: "",
+        name: "",
+        description: "",
+        selling_price: "",
+        stock_quantity: "",
+        return_price: 0,
+        is_selling: false,
+    });
 
     const calculateReturnPrice = (sellingPrice, supplierId) => {
         const price = parseFloat(sellingPrice.replace(/\D/g, "")) || 0;
@@ -55,6 +63,7 @@ export default function ProductCreate({ auth, categories, suppliers }) {
             selling_price: data.selling_price,
             stock_quantity: data.stock_quantity,
             return_price: data.return_price,
+            is_selling: data.is_selling,
         };
 
         post(route("backsite.product.store"), {
@@ -66,6 +75,13 @@ export default function ProductCreate({ auth, categories, suppliers }) {
             onError: (errors) => {
                 console.error(errors);
                 console.log(formData);
+            },
+            onSuccess: () => {
+                toast({
+                    title: "Success",
+                    description: "Product created successfully.",
+                    duration: 800,
+                });
             },
         });
     };
@@ -118,6 +134,7 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                                             value="Supplier"
                                         />
                                         <Select
+                                            value={data.supplier_id}
                                             onValueChange={(value) => {
                                                 setData("supplier_id", value);
                                             }}
@@ -302,6 +319,22 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                                             className="mt-2"
                                         />
                                     </div>
+                                    {/* <div>
+                                        <Checkbox
+                                            id="is_selling"
+                                            checked={data.is_selling}
+                                            onCheckedChange={(checked) =>
+                                                setData("is_selling", checked)
+                                            }
+                                        />
+                                        <label
+                                            htmlFor="is_selling"
+                                            className=" font-medium ml-2"
+                                        >
+                                            Is this product selling for next
+                                            week?
+                                        </label>
+                                    </div> */}
                                     <div className="flex items-center gap-4">
                                         <Button disabled={processing}>
                                             Create

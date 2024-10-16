@@ -20,6 +20,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('stock_quantity');
             $table->string('barcode', 255)->startingValue('1000000000000')->unique();
             $table->decimal('return_price', 20, 2, true);
+            $table->boolean('is_selling')->default(false);
             $table->timestamps();
         });
     }
