@@ -22,10 +22,11 @@ class ProductSellingTransactionCreateRequest extends FormRequest
      */
     public function rules(): array
     {
+        // dd($this->all());
         return [
             'data.amount_received' => ['required', 'numeric', 'min:1'],
             'data.items' => ['required', 'array', 'min:1'],
-            'data.items.*.product_id' => ['required', 'integer', 'exists:product,id'],
+            'data.items.*.id' => ['required', 'integer', 'exists:product,id'],
             'data.items.*.quantity' => ['required', 'integer', 'min:1'],
             'data.items.*.selling_price' => ['required', 'numeric', 'min:1'],
             'data.items.*.total_price' => ['required', 'numeric', 'min:1'],

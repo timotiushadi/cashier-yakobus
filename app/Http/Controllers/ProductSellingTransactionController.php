@@ -40,18 +40,22 @@ class ProductSellingTransactionController extends Controller
             ]);
 
             // iterate through each items in cart
-            foreach ($validated['data']['items'] as $item) {
-                ProductSellingTransaction::create([
-                    'product_id' => $item['product_id'],
-                    'selling_transaction_id' => SellingTransaction::latest()->first()->id,
-                    'quantity' => $item['quantity'],
-                ]);
-
-                try {
-                    Product::where('id', $item['product_id'])->first()->decrement('stock_quantity', $item['quantity']);
-                } catch (\Throwable $e) {
-                    Log::error($e->getMessage());
+            try {
+                foreach ($validated['data']['items'] as $item) {
+                    // dd($item);
+                    try {
+                        ProductSellingTransaction::create([
+                            'product_id' => $item['id'],
+                            'selling_transaction_id' => SellingTransaction::latest()->first()->id,
+                            'quantity' => $item['quantity'],
+                        ]);
+                        Product::where('id', $item['id'])->first()->decrement('stock_quantity', $item['quantity']);
+                    } catch (\Throwable $e) {
+                        Log::error($e->getMessage());
+                    }
                 }
+            } catch (\Throwable $e) {
+                Log::error($e->getMessage());
             }
 
             // create payment data
@@ -61,6 +65,15 @@ class ProductSellingTransactionController extends Controller
                 'payment_method' => $validated['data']['payment_method'],
                 'amount_received' => $validated['data']['amount_received'],
                 'refund' => $validated['data']['refund'],
+            ]);
+
+            // get current selling transaction id after created
+            return SellingTransaction::latest()->first()->load([
+                'user:id,name',
+                'product_selling_transaction:product_id,selling_transaction_id,quantity',
+                'product:id,name,selling_price',
+                'selling_session:id,name',
+                'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
             ]);
         } catch (\Throwable $e) {
             // send error message to log
@@ -86,5 +99,20 @@ class ProductSellingTransactionController extends Controller
         }
 
         return 4;
+    }
+
+    public function print(SellingTransaction $id)
+    {
+        $id->load([
+            'user:id,name',
+            'product_selling_transaction:product_id,selling_transaction_id,quantity',
+            'product:id,name,selling_price',
+            'selling_session:id,name',
+            'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
+        ]);
+
+        return Inertia::render('Backsite/Operational/Transaction/ProductSelling/Print', [
+            'transaction' => $id
+        ]);
     }
 }

@@ -12,11 +12,11 @@ const ProductPage: React.FC = () => {
             try {
                 const response = await fetch(route("api.selling.list"));
                 if (!response.ok) {
-                    throw new Error("Failed to fetch products");
+                    throw new Error("Failed to fetch selling transaction list");
                 }
-                const products = await response.json();
-                console.log(products);
-                setData(products);
+                const selling_transaction = await response.json();
+                console.log(selling_transaction);
+                setData(selling_transaction);
             } catch (err: any) {
                 setError(err.message || "An error occurred");
             } finally {

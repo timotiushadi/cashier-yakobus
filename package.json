@@ -48,6 +48,7 @@
         "class-variance-authority": "^0.7.0",
         "clsx": "^2.1.1",
         "cmdk": "^1.0.0",
+        "dayjs": "^1.11.13",
         "html2canvas": "^1.4.1",
         "html2pdf.js": "^0.10.2",
         "inputmask": "^5.0.9",

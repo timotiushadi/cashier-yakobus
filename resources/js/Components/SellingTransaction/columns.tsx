@@ -104,6 +104,9 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
                                             prod.id === transaction.product_id,
                                     );
 
+                                    console.log(relatedProduct);
+                                    console.log(transaction);
+
                                     return relatedProduct ? (
                                         <React.Fragment key={index}>
                                             {relatedProduct.name}, Qty:{" "}

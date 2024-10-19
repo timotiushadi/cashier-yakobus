@@ -1,5 +1,12 @@
+import { Head } from "@inertiajs/react";
+import dayjs from "dayjs";
+import "dayjs/locale/id";
+import localizedFormat from "dayjs/plugin/localizedFormat";
 import { useState } from "react";
 import "../../../../../../css/custom/receipt.css";
+
+dayjs.extend(localizedFormat);
+dayjs.locale("id");
 
 export default function PrintReceipt({ transaction }) {
     console.log(transaction);
@@ -8,29 +15,14 @@ export default function PrintReceipt({ transaction }) {
         relatedPayment: transaction.selling_payment,
     });
 
-    // make function to format date to 05 oktober 2024 in indonesian format
-    const formatDate = (date: string | number | Date) => {
-        if (!date) {
-            return "Invalid date";
-        }
-        const options: Intl.DateTimeFormatOptions = {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-        };
-        const parsedDate = new Date(date);
-        if (isNaN(parsedDate.getTime())) {
-            return "Invalid date";
-        }
-        return parsedDate.toLocaleDateString("id-ID", options);
-    };
-
     const printWindow = () => {
         window.print();
     };
 
     return (
         <>
+            {/* title set to transaction id */}
+            <Head title={transaction?.id} />
             <div className="container mx-auto pb-4">
                 <div className="w-[80mm] mx-auto border p-2 pb-4">
                     <div className="text-center">
@@ -43,9 +35,7 @@ export default function PrintReceipt({ transaction }) {
                         <p className="text-sm">
                             Operator: {transaction.user?.name}
                         </p>
-                        <p className="text-sm">
-                            {formatDate(transaction.created_at)}
-                        </p>
+                        <p className="text-sm">{transaction?.created_at}</p>
                     </div>
                     <div className="flex flex-col my-4 space-y-2">
                         {/* Header for item list */}
