@@ -28,6 +28,9 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::prefix('/product')->name('api.product.')->group(function () {
     Route::get('/list', [ProductController::class, 'apiGetList'])->name('list');
     Route::get('/item/{barcode}', [ProductController::class, 'apiGetItem'])->name('item');
+    // Route::prefix('/')->group(function () {
+    //     Route::get('/', [ProductController::class, 'apiGetItem'])->name('item');
+    // });
 });
 
 Route::prefix('/session')->name('api.session.')->group(function () {

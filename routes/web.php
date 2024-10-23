@@ -6,6 +6,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SupplierController;
@@ -39,6 +40,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::prefix('/google')->name('google.')->group(function () {
+    Route::get('/auth', [GoogleController::class, 'login'])->name('login');
+    Route::any('/callback', [GoogleController::class, 'callback'])->name('callback');
+});
+
 Route::prefix('/frontsite')->name('frontsite.')->middleware(['auth', 'verified'])->group(function () {
     Route::prefix('/selling')->name('selling.')->group(function () {
         Route::prefix('/product')->name('product.')->group(function () {
@@ -62,6 +68,10 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
                 Route::get('/multi/{id}', [ProductController::class, 'printMultiBarcode'])->name('multi');
             });
         });
+        Route::patch(
+            '/update-is-selling/{id}',
+            [ProductController::class, 'updateIsSelling']
+        )->name('updateIsSelling');
     });
 
     Route::prefix('/session')->name('session.')->group(function () {
@@ -79,6 +89,8 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
                 Route::get('/index', [SellingTransactionController::class, 'index'])->name('index');
                 Route::get('/print/{id}', [SellingTransactionController::class, 'print'])->name('print');
             });
+            Route::get('/export', [SellingTransactionController::class, 'export'])->name('export');
+            Route::delete('/delete/{id}', [SellingTransactionController::class, 'destroy'])->name('delete');
         });
     });
 

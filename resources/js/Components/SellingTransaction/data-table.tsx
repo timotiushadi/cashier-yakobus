@@ -1,11 +1,13 @@
 import {
     ColumnDef,
+    ColumnFiltersState,
     flexRender,
     getCoreRowModel,
-    getPaginationRowModel,
-    useReactTable,
-    ColumnFiltersState,
     getFilteredRowModel,
+    getPaginationRowModel,
+    getSortedRowModel,
+    SortingState,
+    useReactTable,
 } from "@tanstack/react-table";
 
 import {
@@ -19,6 +21,7 @@ import {
 
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
+import { Link } from "@inertiajs/react";
 import React from "react";
 
 interface DataTableProps<TData, TValue> {
@@ -32,6 +35,7 @@ export function DataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
     const [columnFilters, setColumnFilters] =
         React.useState<ColumnFiltersState>([]);
+    const [sorting, setSorting] = React.useState<SortingState>([]);
 
     const table = useReactTable({
         data,
@@ -40,8 +44,11 @@ export function DataTable<TData, TValue>({
         getPaginationRowModel: getPaginationRowModel(),
         onColumnFiltersChange: setColumnFilters,
         getFilteredRowModel: getFilteredRowModel(),
+        onSortingChange: setSorting,
+        getSortedRowModel: getSortedRowModel(),
         state: {
             columnFilters,
+            sorting,
         },
     });
 
@@ -78,6 +85,17 @@ export function DataTable<TData, TValue>({
                     }
                     className="max-w-sm"
                 />
+                <div className="flex justify-between space-x-4">
+                    <Link
+                        href={route("frontsite.selling.product.index")}
+                        className=""
+                    >
+                        <Button>Start Selling</Button>
+                    </Link>
+                    <a href={route("backsite.transaction.selling.export")}>
+                        <Button variant="outline">Export</Button>
+                    </a>
+                </div>
             </div>
 
             {/* Table */}

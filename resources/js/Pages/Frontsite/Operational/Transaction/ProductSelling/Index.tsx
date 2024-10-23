@@ -1,5 +1,6 @@
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
+import BarcodeCard from "@/Components/ProductSelling/BarcodeCard";
 import ProductCard from "@/Components/ProductSelling/ProductCard";
 import ButtonWithAlert from "@/Components/SellingTransaction/ConfirmButton";
 import TextInput from "@/Components/TextInput";
@@ -41,16 +42,44 @@ export default function Index({ auth, product }) {
     });
     const [loading, setLoading] = useState(false);
 
-    const handleBarcodeChange = (e) => {
-        // Set the value from field to temp barcode
-        setTemp({ barcode: e.target.value });
-    };
+    // const handleBarcodeChange = (e) => {
+    //     // Set the value from field to temp barcode
+    //     setTemp({ barcode: e.target.value });
+    // };
 
     // Call fetchProductDetails when barcode is entered or scanned
-    const handleBarcodeSubmit = async (e) => {
-        if (e.key === "Enter") {
-            await fetchProductDetails();
-        }
+    // const handleBarcodeSubmit = async (e) => {
+    //     if (e.key === "Enter") {
+    //         await fetchProductDetails();
+    //     }
+    // };
+
+    const addToCart = (product) => {
+        setCart((prevCart) => {
+            const existingProduct = prevCart.find(
+                (item) => item.id === product.id,
+            );
+            if (existingProduct) {
+                // If the product already exists, increase the quantity and update total price
+                return prevCart.map((item) =>
+                    item.id === product.id
+                        ? {
+                              ...item,
+                              quantity: item.quantity + 1,
+                              total_price:
+                                  (item.quantity + 1) * item.selling_price,
+                          }
+                        : item,
+                );
+            }
+
+            // If it's a new product, add it to the cart
+            return [
+                ...prevCart,
+                { ...product, quantity: 1, total_price: product.selling_price },
+            ];
+        });
+        calculateTotalPayment();
     };
 
     const handleQuantityChange = (index: number, quantity: number) => {
@@ -160,20 +189,11 @@ export default function Index({ auth, product }) {
         }
     };
 
-    const fetchProductDetails = async () => {
+    const fetchProductDetails = async (barcode) => {
         setLoading(true);
-        if (!temp.barcode.trim()) {
-            toast({
-                title: "Error",
-                description: "Please enter a barcode.",
-                variant: "destructive",
-                duration: 800,
-            });
-            return;
-        }
         try {
             const response = await axios.get(
-                route("api.product.item", temp.barcode),
+                route("api.product.item", barcode),
             );
             const product = response.data;
             // console.log("Product details:", product);
@@ -210,39 +230,11 @@ export default function Index({ auth, product }) {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: error.response.data.error,
+                description: error.response.data.message,
             });
         } finally {
             setLoading(false);
         }
-    };
-
-    const addToCart = (product) => {
-        setCart((prevCart) => {
-            const existingProduct = prevCart.find(
-                (item) => item.id === product.id,
-            );
-            if (existingProduct) {
-                // If the product already exists, increase the quantity and update total price
-                return prevCart.map((item) =>
-                    item.id === product.id
-                        ? {
-                              ...item,
-                              quantity: item.quantity + 1,
-                              total_price:
-                                  (item.quantity + 1) * item.selling_price,
-                          }
-                        : item,
-                );
-            }
-
-            // If it's a new product, add it to the cart
-            return [
-                ...prevCart,
-                { ...product, quantity: 1, total_price: product.selling_price },
-            ];
-        });
-        calculateTotalPayment();
     };
 
     const formatRupiah = (value: number) => {
@@ -261,10 +253,6 @@ export default function Index({ auth, product }) {
     }, []);
 
     useEffect(() => {
-        barcodeInputRef.current?.focus(); // Set focus on the barcode input
-    }, []);
-
-    useEffect(() => {
         calculateTotalPayment();
     }, [cart]);
 
@@ -273,45 +261,23 @@ export default function Index({ auth, product }) {
             <Head title="Product Selling" />
 
             {/* Barcode Card */}
-            <div className="px-4">
-                <div className="rounded-lg bg-white border p-4">
-                    <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
-                        Barcode
-                    </h4>
-                    <div>
-                        <TextInput
-                            id="barcode"
-                            type="text"
-                            className="mt-1 block w-full"
-                            value={temp.barcode} // Bind the value to state so it can be cleared
-                            onChange={handleBarcodeChange}
-                            onKeyDown={handleBarcodeSubmit} // Trigger fetch on Enter key press
-                            placeholder="Input the barcode or use scanner..."
-                            ref={barcodeInputRef}
-                        />
-                        <InputError
-                            className="mt-2"
-                            // message={errors.barcode}
-                        />
-                    </div>
-                </div>
-            </div>
+            <BarcodeCard
+                onBarcodeSubmit={fetchProductDetails}
+                loading={loading}
+            />
             <div className="px-4 my-4 ">
                 <div className="rounded-lg bg-white border p-4">
                     <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
                         Product List
                     </h4>
                     <div className="mt-4 flex flex-row gap-6 overflow-x-auto">
-                        {
-                            (console.log(product),
-                            product.map((product) => (
-                                <ProductCard
-                                    key={product.id}
-                                    product={product}
-                                    onAddToCart={addToCart}
-                                />
-                            )))
-                        }
+                        {product.map((product) => (
+                            <ProductCard
+                                key={product.id}
+                                product={product}
+                                onAddToCart={addToCart}
+                            />
+                        ))}
                     </div>
                 </div>
             </div>

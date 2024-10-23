@@ -24,6 +24,7 @@ class ProductFactory extends Factory
             'name' => fake()->randomElement(['Kue Lapis', 'Babi Kecap', 'Jus Mangga', 'Nasi Kuning']),
             'description' => fake()->text(100),
             'selling_price' => fake()->numberBetween(1, 100),
+            'initial_quantity' => fake()->numberBetween(1, 20),
             'stock_quantity' => fake()->numberBetween(1, 20),
             'barcode' => fake()->ean13(),
             'return_price' => fake()->numberBetween(1, 30) * 0.1,

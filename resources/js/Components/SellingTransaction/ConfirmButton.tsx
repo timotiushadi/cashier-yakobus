@@ -10,7 +10,6 @@ import {
 } from "@/Components/ui/alert-dialog";
 import { Button } from "@/Components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Link } from "@inertiajs/react";
 import axios from "axios";
 import { useState } from "react";
 import { ToastAction } from "../ui/toast";
@@ -40,14 +39,15 @@ export default function ButtonWithAlert({ formData, resetForm }) {
                     duration: 5000,
                     action: (
                         <ToastAction altText="Print">
-                            <Link
+                            <a
                                 href={route(
                                     "backsite.transaction.selling.product.print",
                                     response.data.id,
                                 )}
+                                target="_blank"
                             >
                                 Print
-                            </Link>
+                            </a>
                         </ToastAction>
                     ),
                 });

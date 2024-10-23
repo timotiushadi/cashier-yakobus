@@ -57,7 +57,7 @@ class SellingTransaction extends Model
      */
     public function product_selling_transaction(): HasMany
     {
-        return $this->hasMany(ProductSellingTransaction::class, 'selling_transaction_id', 'id');
+        return $this->hasMany(ProductSellingTransaction::class, 'selling_transaction_id');
     }
 
     /**

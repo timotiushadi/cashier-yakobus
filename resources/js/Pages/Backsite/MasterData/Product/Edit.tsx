@@ -12,10 +12,12 @@ import {
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Transition } from "@headlessui/react";
 import { Head, Link, useForm } from "@inertiajs/react";
+import { useEffect } from "react";
 
 export default function ProductEdit({ auth, product, categories }) {
     const { data, setData, patch, errors, processing, recentlySuccessful } =
         useForm({
+            supplier_id: product.supplier_id,
             category_id: product.product_category.id,
             name: product.name,
             description: product.description,
@@ -23,6 +25,20 @@ export default function ProductEdit({ auth, product, categories }) {
             stock_quantity: product.stock_quantity,
             return_price: product.return_price,
         });
+
+    const calculateReturnPrice = (sellingPrice, supplierId) => {
+        const price = parseFloat(sellingPrice.replace(/\D/g, "")) || 0;
+        let discount = 0.1; // Default discount (10%)
+
+        // Apply discount based on supplier ID
+        if (supplierId === "1") {
+            discount = 0.15; // 15% discount for supplier with ID 1
+        } else if (supplierId === "2") {
+            discount = 0.3; // 30% discount for supplier with ID 2
+        }
+
+        return price - price * discount;
+    };
 
     const submit = (e) => {
         e.preventDefault();
@@ -49,6 +65,16 @@ export default function ProductEdit({ auth, product, categories }) {
             },
         });
     };
+
+    useEffect(() => {
+        if (data.selling_price && data.supplier_id) {
+            const calculatedReturnPrice = calculateReturnPrice(
+                data.selling_price,
+                data.supplier_id,
+            );
+            setData("return_price", calculatedReturnPrice);
+        }
+    }, [data.selling_price, data.supplier_id]);
     return (
         <Authenticated
             user={auth.user}
@@ -239,6 +265,7 @@ export default function ProductEdit({ auth, product, categories }) {
                                             value={data.return_price}
                                             className="mt-1 block w-full"
                                             autoComplete="new-return_price"
+                                            disabled
                                         />
 
                                         <InputError

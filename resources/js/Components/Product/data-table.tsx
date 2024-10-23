@@ -23,11 +23,13 @@ import React from "react";
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
     data: TData[];
+    onRefresh: () => void;
 }
 
 export function DataTable<TData, TValue>({
     columns,
     data,
+    onRefresh,
 }: DataTableProps<TData, TValue>) {
     const [columnFilters, setColumnFilters] =
         React.useState<ColumnFiltersState>([]);
@@ -59,7 +61,7 @@ export function DataTable<TData, TValue>({
             <div className="flex justify-center">
                 <span className="font-bold text-2xl">Product list</span>
             </div>
-            <div className="flex items-center py-4">
+            <div className="flex justify-between items-center py-4">
                 <Input
                     placeholder="Search Name of Product..."
                     value={
@@ -73,6 +75,9 @@ export function DataTable<TData, TValue>({
                     }
                     className="max-w-sm"
                 />
+                <Button onClick={onRefresh} className="px-4 py-2 rounded-md">
+                    Refresh
+                </Button>
             </div>
             <div className="rounded-md border">
                 <Table>

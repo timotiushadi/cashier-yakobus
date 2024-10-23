@@ -17,11 +17,9 @@ class ProductSellingTransactionController extends Controller
 {
     public function index()
     {
-        $session = SellingSession::all();
-        $product = Product::select('id', 'name', 'selling_price', 'stock_quantity', 'category_id', 'supplier_id', 'description')->with(['product_category:id,name', 'supplier:id,name'])->get();
+        $product = Product::select('id', 'name', 'selling_price', 'stock_quantity', 'category_id', 'supplier_id')->where('stock_quantity', '>', 'last_quantity')->where('is_selling', true)->with(['product_category:id,name', 'supplier:id,name'])->get();
 
         return Inertia::render('Frontsite/Operational/Transaction/ProductSelling/Index', [
-            'sessions' => $session,
             'product' => $product
         ]);
     }

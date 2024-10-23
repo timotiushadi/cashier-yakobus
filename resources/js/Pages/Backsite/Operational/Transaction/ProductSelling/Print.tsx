@@ -19,6 +19,16 @@ export default function PrintReceipt({ transaction }) {
         window.print();
     };
 
+    const formatRupiah = (value: number) => {
+        return new Intl.NumberFormat("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            minimumFractionDigits: 0,
+        })
+            .format(value)
+            .replace(/,00$/, ",-");
+    };
+
     return (
         <>
             {/* title set to transaction id */}
@@ -55,17 +65,14 @@ export default function PrintReceipt({ transaction }) {
                                     <span className="flex-1">
                                         {data.relatedProducts[index].name}
                                     </span>
-                                    <span className="flex-1 text-right ">
+                                    <span className="flex-1 text-center ">
                                         {transaction.quantity}
                                     </span>
-                                    <span className="flex-1 text-right ml-4">
-                                        Rp
-                                    </span>
                                     <span className="flex-1 text-right">
-                                        {
+                                        {formatRupiah(
                                             data.relatedProducts[index]
-                                                .selling_price
-                                        }
+                                                .selling_price,
+                                        )}
                                     </span>
                                 </div>
                             ),
@@ -76,24 +83,28 @@ export default function PrintReceipt({ transaction }) {
                         >
                             <div className="flex justify-between items-center text-sm font-bold mt-4 border-t pt-2">
                                 <h1>Total</h1>
-                                <h1>Rp {transaction.selling_payment.amount}</h1>
+                                <h1>
+                                    {formatRupiah(
+                                        transaction.selling_payment.amount,
+                                    )}
+                                </h1>
                             </div>
                             <div className="flex justify-between items-center text-sm">
                                 <h1>Paid</h1>
                                 <h1>
-                                    Rp{" "}
-                                    {
+                                    {formatRupiah(
                                         transaction.selling_payment
-                                            .amount_received
-                                    }
+                                            .amount_received,
+                                    )}
                                 </h1>
                             </div>
                             <div className="flex justify-between items-center text-sm">
                                 <h1>Refund</h1>
                                 <div className="flex items-center">
-                                    <span className="mr-1">Rp</span>
                                     <h1>
-                                        {transaction.selling_payment.refund}
+                                        {formatRupiah(
+                                            transaction.selling_payment.refund,
+                                        )}
                                     </h1>
                                 </div>
                             </div>

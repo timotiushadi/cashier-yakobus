@@ -9,7 +9,7 @@ import {
 } from "@/Components/ui/dropdown-menu";
 import { Link } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal } from "lucide-react";
+import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import React from "react";
 
 // Define the shape of your product data
@@ -104,11 +104,14 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
                                             prod.id === transaction.product_id,
                                     );
 
-                                    console.log(relatedProduct);
-                                    console.log(transaction);
+                                    // console.log(relatedProduct);
+                                    // console.log(transaction);
 
                                     return relatedProduct ? (
                                         <React.Fragment key={index}>
+                                            {"["}
+                                            {relatedProduct.id}
+                                            {"]"}
                                             {relatedProduct.name}, Qty:{" "}
                                             {transaction.quantity}
                                             <br />
@@ -147,7 +150,19 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
     },
     {
         accessorKey: "created_at",
-        header: "Created At",
+        header: ({ column }) => {
+            return (
+                <Button
+                    variant="ghost"
+                    onClick={() =>
+                        column.toggleSorting(column.getIsSorted() === "asc")
+                    }
+                >
+                    Created At
+                    <ArrowUpDown className="h-3" />
+                </Button>
+            );
+        },
     },
     {
         id: "actions",
@@ -178,7 +193,7 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
                         <DropdownMenuSeparator />
                         <Link
                             href={route(
-                                "backsite.product.delete",
+                                "backsite.transaction.selling.delete",
                                 transaction.id,
                             )}
                             method="delete"

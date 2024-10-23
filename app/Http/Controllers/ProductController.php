@@ -8,30 +8,20 @@ use Inertia\Response;
 // Model
 use App\Models\Product;
 // Library
+use App\Models\Supplier;
 use Milon\Barcode\DNS1D;
 use Illuminate\Http\Request;
 use App\Models\ProductCategory;
+use Illuminate\Support\Facades\Log;
 use Milon\Barcode\Facades\DNS1DFacade;
 use App\Http\Requests\ProductCreateRequest;
 use App\Http\Requests\ProductUpdateRequest;
-use App\Models\Supplier;
 
 class ProductController extends Controller
 {
     public function index(): Response
     {
-        $user = auth()->user();
-
-        $product = Product::with('product_category')->paginate(10);
-
-        // Add the barcode to each product
-        foreach ($product as $item) {
-            $item->barcode_image = DNS1DFacade::getBarcodePNG($item->barcode, 'C93');
-        }
-
-        return Inertia::render('Backsite/MasterData/Product/Index', [
-            'products' => $product,
-        ]);
+        return Inertia::render('Backsite/MasterData/Product/Index');
     }
 
     public function create()
@@ -56,6 +46,7 @@ class ProductController extends Controller
             'name' => $validated['name'],
             'description' => $validated['description'],
             'selling_price' => $validated['selling_price'],
+            'initial_quantity' => $validated['stock_quantity'],
             'stock_quantity' => $validated['stock_quantity'],
             'return_price' => $validated['return_price'],
             'barcode' => $barcode,
@@ -64,7 +55,7 @@ class ProductController extends Controller
 
     public function edit(Product $id)
     {
-        $product = Product::with('product_category')->find($id->id);
+        $product = Product::with(['product_category'])->find($id->id);
         $category = ProductCategory::all();
         return Inertia::render('Backsite/MasterData/Product/Edit', [
             'product' => $product,
@@ -75,6 +66,7 @@ class ProductController extends Controller
     public function update(ProductUpdateRequest $request, Product $id)
     {
         // dd($request);
+
         $validated = $request->validated();
         $id->update([
             'category_id' => $validated['category_id'],
@@ -84,6 +76,17 @@ class ProductController extends Controller
             'stock_quantity' => $validated['stock_quantity'],
             'return_price' => $validated['return_price'],
         ]);
+    }
+
+    public function updateIsSelling(Request $request, Product $id)
+    {
+        try {
+            $id->update([
+                'is_selling' => $request->is_selling,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error($e->getMessage());
+        }
     }
 
     public function delete(Product $id)
@@ -158,6 +161,7 @@ class ProductController extends Controller
 
     public function apiGetItem($barcode)
     {
+        // dd($barcode);
         $product = Product::where('barcode', $barcode)->first();
         if ($product) {
             return response()->json($product);

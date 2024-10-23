@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('name', 255);
             $table->text('description');
             $table->decimal('selling_price', 20, 2, true);
+            $table->unsignedSmallInteger('initial_quantity');
             $table->unsignedSmallInteger('stock_quantity');
             $table->string('barcode', 255)->startingValue('1000000000000')->unique();
             $table->decimal('return_price', 20, 2, true);

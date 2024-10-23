@@ -23,6 +23,7 @@ class Product extends Model
         'stock_quantity',
         'barcode',
         'return_price',
+        'is_selling',
     ];
 
     protected $date = [
@@ -92,6 +93,12 @@ class Product extends Model
      */
     public function product_selling_transaction(): HasMany
     {
-        return $this->hasMany(ProductSellingTransaction::class, 'product_id', 'id');
+        return $this->hasMany(ProductSellingTransaction::class, 'product_id');
+    }
+
+    // function to set is_selling true or false with default is true
+    public function setIsSelling($value)
+    {
+        $this->is_selling = $value;
     }
 }

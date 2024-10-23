@@ -9,9 +9,12 @@ import {
 } from "@/Components/ui/dropdown-menu";
 import { Link, useForm } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
+import axios from "axios";
 import { MoreHorizontal } from "lucide-react";
+import React from "react";
 import InputError from "../InputError";
 import TextInput from "../TextInput";
+import { Checkbox } from "../ui/checkbox";
 
 // Define the shape of your product data
 export type Product = {
@@ -30,9 +33,63 @@ export type Product = {
         id: number;
         name: string;
     };
+    is_selling: boolean;
 };
 
-export const columns: ColumnDef<Product>[] = [
+export const columns = (
+    setData: React.Dispatch<React.SetStateAction<Product[]>>,
+): ColumnDef<Product>[] => [
+    {
+        accessorKey: "is_selling",
+        header: "Selling?",
+        cell: ({ row }) => {
+            const product = row.original;
+            return (
+                <Checkbox
+                    checked={product.is_selling ? true : false}
+                    // onCheckedChange={(checked) => {
+                    //     // Send request to update product's is_selling status
+                    //     axios.patch(
+                    //         route(
+                    //             "backsite.product.updateIsSelling",
+                    //             product.id,
+                    //         ),
+                    //         {
+                    //             is_selling: checked,
+                    //         },
+                    //     );
+                    // }}
+
+                    onCheckedChange={async (checked) => {
+                        const isSelling =
+                            typeof checked === "boolean" ? checked : false;
+                        try {
+                            await axios.patch(
+                                route(
+                                    "backsite.product.updateIsSelling",
+                                    product.id,
+                                ),
+                                {
+                                    is_selling: isSelling,
+                                },
+                            );
+
+                            // Update local data state
+                            setData((prevData) =>
+                                prevData.map((item) =>
+                                    item.id === product.id
+                                        ? { ...item, is_selling: isSelling }
+                                        : item,
+                                ),
+                            );
+                        } catch (error) {
+                            console.error("Error updating is_selling:", error);
+                        }
+                    }}
+                />
+            );
+        },
+    },
     {
         accessorKey: "supplier.name",
         header: "Supplier",
@@ -44,10 +101,6 @@ export const columns: ColumnDef<Product>[] = [
     {
         accessorKey: "product_category.name",
         header: "Category",
-    },
-    {
-        accessorKey: "description",
-        header: "Description",
     },
     {
         accessorKey: "selling_price",
