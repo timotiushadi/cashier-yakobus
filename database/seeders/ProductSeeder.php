@@ -44,7 +44,7 @@ class ProductSeeder extends Seeder
                 'category_id' => 1,
                 'name' => 'Bubur Ayam',
                 'description' => 'tes',
-                'selling_price' => 2000,
+                'selling_price' => 20000,
                 'initial_quantity' => 10,
                 'stock_quantity' => 10,
                 'barcode' => 4856248562127,

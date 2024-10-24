@@ -99,20 +99,26 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
                         <>
                             {product_selling_transaction.map(
                                 (transaction, index) => {
+                                    console.log("Transaction:", transaction);
+                                    console.log("Index:", index);
+
+                                    // Find the related product based on product_id
                                     const relatedProduct = product.find(
                                         (prod) =>
-                                            prod.id === transaction.product_id,
+                                            String(prod.id) ===
+                                            String(transaction.product_id),
                                     );
 
-                                    // console.log(relatedProduct);
-                                    // console.log(transaction);
+                                    console.log(
+                                        "Related Product:",
+                                        relatedProduct,
+                                    );
 
                                     return relatedProduct ? (
                                         <React.Fragment key={index}>
                                             {"["}
                                             {relatedProduct.id}
-                                            {"]"}
-                                            {relatedProduct.name}, Qty:{" "}
+                                            {"] "} {relatedProduct.name}, Qty:{" "}
                                             {transaction.quantity}
                                             <br />
                                         </React.Fragment>
