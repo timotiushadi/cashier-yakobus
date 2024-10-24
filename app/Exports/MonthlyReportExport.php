@@ -59,9 +59,9 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
     {
         return [
             // First Row (Main Headers)
-            ['Supplier', '', 'Product', 'Quantity', '', 'Price', '', 'Total', ''],
+            ['Supplier', '', 'Product', 'Quantity', '', 'Price', '', 'Total', '', ''],
             // Second Row (Detailed Headers)
-            ['ID', 'Name', '', 'In', 'Out', 'Selling', 'After tribute', 'To Church', 'To Pay']
+            ['ID', 'Name', '', 'In', 'Out', 'Selling', 'With 10% Charity', 'Bruto', 'Net(10% Charity)', 'Pay to Vendor']
         ];
     }
 
@@ -83,32 +83,36 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
     {
         $rows = [];
         $firstRow = true;
-        // dd($supplier);
+        $totalNet = 0;
 
+        // Calculate total net for all products of the supplier before mapping
         foreach ($supplier->product as $product) {
-            // dd($product);
-            // Calculate quantities and values
+            $soldQuantity = $product->initial_quantity - $product->stock_quantity;
+            $bruto = $product->selling_price * $soldQuantity;
+            $net = $bruto * 0.9; // Net after 10% charity deduction
+            $totalNet += $net;
+        }
+
+        foreach ($supplier->product as $index => $product) {
             $initialQuantity = $product->initial_quantity;
             $soldQuantity = $product->initial_quantity - $product->stock_quantity;
-            // dd($product->product_selling_transaction);
             $sellingPrice = $product->selling_price;
-            $returnPrice = $product->return_price;
+            $charityPrice = $sellingPrice * 0.9; // Selling price after 10% charity deduction
             $bruto = $sellingPrice * $soldQuantity;
-            $net = $bruto - ($bruto * 0.1); // Charity is 10% of bruto
+            $net = $bruto * 0.9; // Net after 10% charity deduction
 
             $rows[] = [
-                $firstRow ? $supplier->id : '', // Only show on the first row for this supplier
-                $firstRow ? $supplier->name : '', // Only show on the first row for this supplier
+                $index === 0 ? $supplier->id : '', // Only show on the first row for this supplier
+                $index === 0 ? $supplier->name : '', // Only show on the first row for this supplier
                 $product->name,
-                $initialQuantity,
-                $soldQuantity ? $soldQuantity : '0',
+                $initialQuantity ? $initialQuantity : 0,
+                $soldQuantity ? $soldQuantity : 0,
                 $sellingPrice,
-                $returnPrice,
-                $bruto ? $bruto : '0',
-                $net ? $net : '0',
+                $charityPrice,
+                $bruto,
+                $net,
+                $index === 0 ? $totalNet : '', // Only show the total net (Pay to Vendor) on the first row for the supplier
             ];
-
-            $firstRow = false;
         }
 
         return $rows;
@@ -121,18 +125,38 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
 
                 // Get sheet
                 $sheet = $event->sheet->getDelegate();
+                $suppliers = Supplier::withCount('product')->get();
+                // dd($suppliers);
+                $rowCounter = 3; // Start after the heading rows
+
+                foreach ($suppliers as $supplier) {
+                    $productCount = $supplier->product_count;
+
+                    if ($productCount > 1) {
+                        // Merge cells for "Pay to Vendor" column vertically for each supplier
+                        $startRow = $rowCounter;
+                        $endRow = $rowCounter + $productCount - 1;
+                        $sheet->mergeCells("J{$startRow}:J{$endRow}");
+                    }
+
+                    $rowCounter += $productCount;
+                }
 
                 // Merge cells for the first row
                 $sheet->mergeCells('A1:B1'); // Supplier (ID, Name)
                 $sheet->mergeCells('C1:C2'); // Product (merged across two rows)
                 $sheet->mergeCells('D1:E1'); // Quantity (In, Out)
                 $sheet->mergeCells('F1:G1'); // Price (Selling, After Tribute)
-                $sheet->mergeCells('H1:I1'); // Total (To Church, To Pay)
+                $sheet->mergeCells('H1:J1'); // Total (To Church, To Pay)
 
                 // Styling merge cels
-                $sheet->getStyle('A1:I2')->getAlignment()->setHorizontal('center');
-                $sheet->getStyle('A1:I2')->getAlignment()->setVertical('center');
-                $sheet->getStyle('A1:I2')->getFont()->setBold(true);
+                $sheet->getStyle('A1:J2')->getAlignment()->setHorizontal('center');
+                $sheet->getStyle('A1:J2')->getAlignment()->setVertical('center');
+                $sheet->getStyle('A1:J2')->getFont()->setBold(true);
+
+                // Center align the "Pay to Vendor" column both vertically and horizontally
+                $sheet->getStyle("J3:J{$rowCounter}")->getAlignment()->setHorizontal('right');
+                $sheet->getStyle("J3:J{$rowCounter}")->getAlignment()->setVertical('center');
 
                 // Freeze pane
                 $sheet->freezePane('A3');

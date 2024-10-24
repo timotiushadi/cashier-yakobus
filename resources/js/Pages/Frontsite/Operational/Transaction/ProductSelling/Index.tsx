@@ -261,10 +261,12 @@ export default function Index({ auth, product }) {
             <Head title="Product Selling" />
 
             {/* Barcode Card */}
-            <BarcodeCard
-                onBarcodeSubmit={fetchProductDetails}
-                loading={loading}
-            />
+            <div className="px-4">
+                <BarcodeCard
+                    onBarcodeSubmit={fetchProductDetails}
+                    loading={loading}
+                />
+            </div>
             <div className="px-4 my-4 ">
                 <div className="rounded-lg bg-white border p-4">
                     <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
