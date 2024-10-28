@@ -13,9 +13,12 @@ return new class extends Migration
     {
         Schema::create('supplier', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 255);
-            $table->string('contact', 255);
-            $table->text('address');
+            $table->string('name', 255)->nullable();
+            $table->string('contact', 255)->nullable();
+            $table->text('address')->nullable();
+            $table->unsignedTinyInteger('charity_rate')->default(10);
+            $table->string('bca_account_number', 10)->nullable();
+            $table->string('bca_account_name', 120)->nullable();
             $table->boolean('is_special')->default(false);
             $table->timestamps();
         });

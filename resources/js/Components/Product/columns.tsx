@@ -21,7 +21,6 @@ export type Product = {
     id: string;
     name: string;
     category: string;
-    description: string;
     selling_price: number;
     stock_quantity: number;
     return_price: number;
@@ -37,6 +36,7 @@ export type Product = {
 };
 
 export const columns = (
+    auth,
     setData: React.Dispatch<React.SetStateAction<Product[]>>,
 ): ColumnDef<Product>[] => [
     {
@@ -109,6 +109,22 @@ export const columns = (
     {
         accessorKey: "stock_quantity",
         header: "Stock Quantity",
+        cell: ({ row }) => {
+            const stockQuantity = row.original.stock_quantity;
+
+            // Define styles for different stock quantity levels
+            const getStockClass = () => {
+                if (stockQuantity === 0) {
+                    return "border border-red-300 px-2 py-1 rounded-lg text-red-500 font-bold";
+                } else if (stockQuantity < 5) {
+                    return "border border-orange-300 px-2 py-1 rounded-lg text-orange-500 font-semibold";
+                } else {
+                    return "border border-green-300 px-2 py-1 rounded-lg text-green-500 font-medium";
+                }
+            };
+
+            return <span className={getStockClass()}>{stockQuantity}</span>;
+        },
     },
     {
         accessorKey: "return_price",

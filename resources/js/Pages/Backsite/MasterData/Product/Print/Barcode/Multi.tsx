@@ -15,11 +15,13 @@ export default function Barcode({ product, barcodes }) {
             <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6 print:grid-cols-4">
                 {barcodes.map((barcode, index) => (
                     <div key={index} className=" border p-2 text-center">
-                        <div className="flex justify-between">
+                        <div className="flex justify-between mb-1">
                             <p className="font-bold text-sm">
                                 {formatRupiah(product.selling_price)}
                             </p>
-                            <p className="text-sm font-bold">{product.id}</p>
+                            <p className="border px-2 rounded-md bg-primary text-white text-sm font-bold">
+                                {product.id}
+                            </p>
                         </div>
                         <img
                             src={`data:image/png;base64,${barcode}`}
@@ -27,8 +29,7 @@ export default function Barcode({ product, barcodes }) {
                             className="w-full"
                         />
                         <p>{product.barcode}</p>
-                        <div className="flex justify-between text-sm">
-                            <p>{product.supplier.name}</p>
+                        <div className="text-center text-sm">
                             <p className="font-bold">{product.name}</p>
                         </div>
                     </div>

@@ -13,6 +13,33 @@ class ProductCategorySeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        $categories = [
+            [
+                'name' => 'Minuman',
+            ],
+            [
+                'name' => 'Makanan',
+            ],
+            [
+                'name' => 'Snack'
+            ],
+            [
+                'name' => 'Kue',
+            ],
+            [
+                'name' => 'Nasi',
+            ],
+            [
+                'name' => 'Lauk',
+            ],
+            [
+                'name' => 'Buah',
+            ],
+            [
+                'name' => 'Tas',
+            ]
+        ];
+
+        ProductCategory::insert($categories);
     }
 }

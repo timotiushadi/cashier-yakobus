@@ -15,12 +15,11 @@ return new class extends Migration
             $table->id();
             $table->foreignId('category_id')->constrained('product_category')->onUpdate('CASCADE')->onDelete('CASCADE');
             $table->string('name', 255);
-            $table->text('description');
-            $table->decimal('selling_price', 20, 2, true);
-            $table->unsignedSmallInteger('initial_quantity');
+            $table->decimal('selling_price', 20, 0, true);
             $table->unsignedSmallInteger('stock_quantity');
-            $table->string('barcode', 255)->startingValue('1000000000000')->unique();
-            $table->decimal('return_price', 20, 2, true);
+            $table->unsignedSmallInteger('initial_quantity')->default(0);
+            $table->string('barcode', 8)->startingValue('10000000')->unique();
+            $table->decimal('return_price', 20, 0, true);
             $table->boolean('is_selling')->default(false);
             $table->timestamps();
         });

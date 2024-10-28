@@ -18,18 +18,30 @@ import {
     TableHeader,
     TableRow,
 } from "@/Components/ui/table";
+import { Link } from "@inertiajs/react";
 import React from "react";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
     data: TData[];
     onRefresh: () => void;
+    auth: {
+        user: {
+            id: number;
+            name: string;
+            // Add any other user properties you need
+        };
+        can: {
+            [permission: string]: boolean;
+        };
+    };
 }
 
 export function DataTable<TData, TValue>({
     columns,
     data,
     onRefresh,
+    auth,
 }: DataTableProps<TData, TValue>) {
     const [columnFilters, setColumnFilters] =
         React.useState<ColumnFiltersState>([]);
@@ -75,9 +87,27 @@ export function DataTable<TData, TValue>({
                     }
                     className="max-w-sm"
                 />
-                <Button onClick={onRefresh} className="px-4 py-2 rounded-md">
-                    Refresh
-                </Button>
+                <div className="flex gap-2">
+                    {/* check if has permission */}
+                    {auth.can["product_create"] && (
+                        <>
+                            {/* Create new button */}
+                            <Link
+                                href={route("backsite.product.create")}
+                                className=""
+                            >
+                                <Button>New Product</Button>
+                            </Link>
+                        </>
+                    )}
+                    <Button
+                        onClick={onRefresh}
+                        className="px-4 py-2 rounded-md"
+                        variant="outline"
+                    >
+                        Refresh
+                    </Button>
+                </div>
             </div>
             <div className="rounded-md border">
                 <Table>

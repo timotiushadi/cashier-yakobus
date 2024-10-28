@@ -16,6 +16,9 @@ class Supplier extends Model
         'name',
         'contact',
         'address',
+        'charity_rate',
+        'bca_account_number',
+        'bca_account_name',
         'is_special',
     ];
 

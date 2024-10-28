@@ -25,7 +25,6 @@ class ProductCreateRequest extends FormRequest
             'supplier_id' => ['required'],
             'category_id' => ['required'],
             'name' => ['required', 'string', 'max:160'],
-            'description' => ['string', 'max:160'],
             'selling_price' => ['required'],
             'stock_quantity' => ['required', 'numeric', 'min:1'],
             'return_price' => ['required'],

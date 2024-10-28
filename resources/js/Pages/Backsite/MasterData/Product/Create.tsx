@@ -30,7 +30,6 @@ export default function ProductCreate({ auth, categories, suppliers }) {
         supplier_id: "",
         category_id: "",
         name: "",
-        description: "",
         selling_price: "",
         stock_quantity: "",
         return_price: 0,
@@ -39,16 +38,13 @@ export default function ProductCreate({ auth, categories, suppliers }) {
 
     const calculateReturnPrice = (sellingPrice, supplierId) => {
         const price = parseFloat(sellingPrice.replace(/\D/g, "")) || 0;
-        let discount = 0.1; // Default discount (10%)
 
-        // Apply discount based on supplier ID
-        if (supplierId === "1") {
-            discount = 0.15; // 15% discount for supplier with ID 1
-        } else if (supplierId === "2") {
-            discount = 0.3; // 30% discount for supplier with ID 2
-        }
+        // Find the supplier based on the supplierId and get the charity_rate
+        const supplier = suppliers.find(
+            (sup) => sup.id.toString() === supplierId,
+        );
 
-        return price - price * discount;
+        return price - price * (supplier.charity_rate / 100);
     };
 
     const submit = (e) => {
@@ -59,7 +55,6 @@ export default function ProductCreate({ auth, categories, suppliers }) {
             supplier_id: data.supplier_id,
             category_id: data.category_id,
             name: data.name,
-            description: data.description,
             selling_price: data.selling_price,
             stock_quantity: data.stock_quantity,
             return_price: data.return_price,
@@ -80,8 +75,9 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                 toast({
                     title: "Success",
                     description: "Product created successfully.",
-                    duration: 800,
+                    duration: 1500,
                 });
+                // reset();
             },
         });
     };
@@ -94,6 +90,7 @@ export default function ProductCreate({ auth, categories, suppliers }) {
             );
             setData("return_price", calculatedReturnPrice);
         }
+        console.log(data.selling_price);
     }, [data.selling_price, data.supplier_id]);
 
     return (
@@ -213,32 +210,6 @@ export default function ProductCreate({ auth, categories, suppliers }) {
 
                                     <div>
                                         <InputLabel
-                                            htmlFor="description"
-                                            value="Description"
-                                        />
-
-                                        <TextInput
-                                            id="description"
-                                            type="text"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData(
-                                                    "description",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            required
-                                            autoComplete="description"
-                                        />
-
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.description}
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <InputLabel
                                             htmlFor="selling_price"
                                             value="Selling Price"
                                         />
@@ -297,7 +268,7 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                                     <div>
                                         <InputLabel
                                             htmlFor="return_price"
-                                            value="Cost Price"
+                                            value="Return Price"
                                         />
 
                                         <TextInput

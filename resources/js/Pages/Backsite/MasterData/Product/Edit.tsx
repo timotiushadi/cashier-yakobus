@@ -15,29 +15,20 @@ import { Head, Link, useForm } from "@inertiajs/react";
 import { useEffect } from "react";
 
 export default function ProductEdit({ auth, product, categories }) {
+    console.log(product);
     const { data, setData, patch, errors, processing, recentlySuccessful } =
         useForm({
             supplier_id: product.supplier_id,
             category_id: product.product_category.id,
             name: product.name,
-            description: product.description,
             selling_price: product.selling_price,
             stock_quantity: product.stock_quantity,
             return_price: product.return_price,
         });
 
-    const calculateReturnPrice = (sellingPrice, supplierId) => {
+    const calculateReturnPrice = (sellingPrice) => {
         const price = parseFloat(sellingPrice.replace(/\D/g, "")) || 0;
-        let discount = 0.1; // Default discount (10%)
-
-        // Apply discount based on supplier ID
-        if (supplierId === "1") {
-            discount = 0.15; // 15% discount for supplier with ID 1
-        } else if (supplierId === "2") {
-            discount = 0.3; // 30% discount for supplier with ID 2
-        }
-
-        return price - price * discount;
+        return price - price * (product.supplier.charity_rate / 100);
     };
 
     const submit = (e) => {
@@ -47,7 +38,6 @@ export default function ProductEdit({ auth, product, categories }) {
         const formData = {
             category_id: data.category_id,
             name: data.name,
-            description: data.description,
             selling_price: data.selling_price,
             stock_quantity: data.stock_quantity,
             return_price: data.return_price,
@@ -70,7 +60,6 @@ export default function ProductEdit({ auth, product, categories }) {
         if (data.selling_price && data.supplier_id) {
             const calculatedReturnPrice = calculateReturnPrice(
                 data.selling_price,
-                data.supplier_id,
             );
             setData("return_price", calculatedReturnPrice);
         }
@@ -80,7 +69,7 @@ export default function ProductEdit({ auth, product, categories }) {
             user={auth.user}
             header={
                 <h2 className="font-semibold text-xl text-gray-800 leading-tight">
-                    Edit Product: {product.name}
+                    Edit Product: {product.id}
                 </h2>
             }
         >
@@ -151,33 +140,6 @@ export default function ProductEdit({ auth, product, categories }) {
                                         <InputError
                                             className="mt-2"
                                             message={errors.name}
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="description"
-                                            value="Description"
-                                        />
-
-                                        <TextInput
-                                            id="description"
-                                            type="text"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData(
-                                                    "description",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            value={data.description}
-                                            required
-                                            autoComplete="description"
-                                        />
-
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.description}
                                         />
                                     </div>
 
@@ -264,7 +226,6 @@ export default function ProductEdit({ auth, product, categories }) {
                                             }}
                                             value={data.return_price}
                                             className="mt-1 block w-full"
-                                            autoComplete="new-return_price"
                                             disabled
                                         />
 

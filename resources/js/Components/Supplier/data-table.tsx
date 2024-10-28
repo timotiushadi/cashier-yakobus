@@ -1,11 +1,11 @@
 import {
     ColumnDef,
+    ColumnFiltersState,
     flexRender,
     getCoreRowModel,
+    getFilteredRowModel,
     getPaginationRowModel,
     useReactTable,
-    ColumnFiltersState,
-    getFilteredRowModel,
 } from "@tanstack/react-table";
 
 import {
@@ -19,6 +19,7 @@ import {
 
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
+import { Link } from "@inertiajs/react";
 import React from "react";
 
 interface DataTableProps<TData, TValue> {
@@ -50,7 +51,7 @@ export function DataTable<TData, TValue>({
             <div className="flex justify-center">
                 <span className="font-bold text-2xl">Supplier list</span>
             </div>
-            <div className="flex items-center py-4">
+            <div className="flex justify-between py-4">
                 <Input
                     placeholder="Search Name of Supplier..."
                     value={
@@ -64,6 +65,10 @@ export function DataTable<TData, TValue>({
                     }
                     className="max-w-sm"
                 />
+                {/* Create new button */}
+                <Link href={route("backsite.supplier.create")} className="">
+                    <Button>New Supplier</Button>
+                </Link>
             </div>
             <div className="rounded-md border">
                 <Table>

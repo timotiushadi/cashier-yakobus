@@ -17,8 +17,8 @@ return new class extends Migration
             $table->foreignId('supplier_id')->constrained('supplier')->onUpdate('CASCADE')->onDelete('CASCADE');
             $table->foreignId('product_id')->constrained('product')->onUpdate('CASCADE')->onDelete('CASCADE');
             $table->string('supply_quantity');
-            $table->decimal('base_price', 20, 2, true);
-            $table->decimal('total_amount', 20, 2, true);
+            $table->decimal('base_price', 20, 0, true);
+            $table->decimal('total_amount', 20, 0, true);
             $table->timestamps();
         });
     }

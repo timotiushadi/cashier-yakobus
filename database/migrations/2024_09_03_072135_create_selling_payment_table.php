@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('selling_payment', function (Blueprint $table) {
             $table->id();
             $table->foreignId('selling_transaction_id')->constrained('selling_transaction')->onUpdate('CASCADE')->onDelete('CASCADE');
-            $table->decimal('amount', 20, 2, true);
+            $table->decimal('amount', 20, 0, true);
             $table->enum('payment_method', ['Cash/Tunai', 'Transfer via BCA', 'QRIS']);
             $table->decimal(
                 'amount_received',
@@ -22,7 +22,7 @@ return new class extends Migration
                 2,
                 true
             );
-            $table->decimal('refund', 20, 2, true);
+            $table->decimal('refund', 20, 0, true);
             $table->timestamps();
         });
     }

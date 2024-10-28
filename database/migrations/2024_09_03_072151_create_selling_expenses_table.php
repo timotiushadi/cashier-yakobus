@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('selling_expenses', function (Blueprint $table) {
             $table->id();
             $table->string('name', 255);
-            $table->decimal('amount', 20, 2, true);
+            $table->decimal('amount', 20, 0, true);
             $table->string('description', 255);
             $table->timestamps();
         });

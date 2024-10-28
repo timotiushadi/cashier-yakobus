@@ -44,7 +44,6 @@ class ProductController extends Controller
             'category_id' => $validated['category_id'],
             'supplier_id' => $validated['supplier_id'],
             'name' => $validated['name'],
-            'description' => $validated['description'],
             'selling_price' => $validated['selling_price'],
             'initial_quantity' => $validated['stock_quantity'],
             'stock_quantity' => $validated['stock_quantity'],
@@ -55,7 +54,7 @@ class ProductController extends Controller
 
     public function edit(Product $id)
     {
-        $product = Product::with(['product_category'])->find($id->id);
+        $product = Product::with(['product_category', 'supplier'])->find($id->id);
         $category = ProductCategory::all();
         return Inertia::render('Backsite/MasterData/Product/Edit', [
             'product' => $product,
@@ -71,7 +70,6 @@ class ProductController extends Controller
         $id->update([
             'category_id' => $validated['category_id'],
             'name' => $validated['name'],
-            'description' => $validated['description'],
             'selling_price' => $validated['selling_price'],
             'stock_quantity' => $validated['stock_quantity'],
             'return_price' => $validated['return_price'],
@@ -101,7 +99,7 @@ class ProductController extends Controller
         // Get supplier and category relationship
         $id->load('supplier', 'product_category');
 
-        $barcodes = (new DNS1D)->getBarcodePNG($id->barcode, 'ean13');
+        $barcodes = (new DNS1D)->getBarcodePNG($id->barcode, 'ean8');
 
         // Return barcode as an image
         return Inertia::render('Backsite/MasterData/Product/Print/Barcode/Single', [
@@ -123,7 +121,7 @@ class ProductController extends Controller
 
         // Generate barcode for the product (you can use product code or other identifiers)
         for ($i = 1; $i <= $request->count; $i++) {
-            $barcodes[] = (new DNS1D)->getBarcodePNG($id->barcode, 'ean13');
+            $barcodes[] = (new DNS1D)->getBarcodePNG($id->barcode, 'ean8');
         }
 
         return Inertia::render('Backsite/MasterData/Product/Print/Barcode/Multi', [
@@ -139,7 +137,7 @@ class ProductController extends Controller
             throw new \Exception("Unable to generate unique barcode after 10 attempts. Please try again");
         }
 
-        $number = random_int(1000000000000, 9999999999999);
+        $number = str_pad(rand(1000000, 9999999), 8, '0', STR_PAD_LEFT);
 
         if ($this->barcodeNumberExists($number)) {
             return $this->generateBarcodeNumber($attempts + 1);

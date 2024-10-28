@@ -16,6 +16,9 @@ export type Supplier = {
     name: string;
     contact: string;
     address: string;
+    charity_rate: number;
+    bca_account_number: string;
+    bca_account_name: string;
 };
 
 export const columns: ColumnDef<Supplier>[] = [
@@ -34,6 +37,27 @@ export const columns: ColumnDef<Supplier>[] = [
     {
         accessorKey: "address",
         header: "Address",
+    },
+    {
+        accessorKey: "charity_rate",
+        header: "Rate",
+        cell: ({ row }) => {
+            const supplier = row.original;
+
+            return (
+                <div className="flex items-center">
+                    <span>{supplier.charity_rate}%</span>
+                </div>
+            );
+        },
+    },
+    {
+        accessorKey: "bca_account_number",
+        header: "BCA Account Number",
+    },
+    {
+        accessorKey: "bca_account_name",
+        header: "BCA Account Name",
     },
     {
         id: "actions",

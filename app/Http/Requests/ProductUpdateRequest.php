@@ -24,7 +24,6 @@ class ProductUpdateRequest extends FormRequest
         return [
             'category_id' => [''],
             'name' => ['string', 'max:160'],
-            'description' => ['string', 'max:160'],
             'selling_price' => ['numeric'],
             'stock_quantity' => ['numeric'],
             'return_price' => ['numeric'],

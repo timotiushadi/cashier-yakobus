@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SupplierUpdateRequest;
 use Inertia\Inertia;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
@@ -40,20 +41,22 @@ class SupplierController extends Controller
 
     public function edit(Supplier $id)
     {
-        return Inertia::render('Backsite/MasterData/Session/Edit', [
-            'selling_session' => $id
+        return Inertia::render('Backsite/MasterData/Supplier/Edit', [
+            'supplier' => $id
         ]);
     }
 
-    public function update(Request $request, Supplier $id)
+    public function update(SupplierUpdateRequest $request, Supplier $id)
     {
-        // dd($request);
-        $validated = $request->validate([
-            'name' => 'required'
-        ]);
+        $validated = $request->validated();
 
         $id->update([
             'name' => $validated['name'],
+            'contact' => $validated['contact'],
+            'address' => $validated['address'],
+            'charity_rate' => $validated['charity_rate'],
+            'bca_account_number' => $validated['bca_account_number'],
+            'bca_account_name' => $validated['bca_account_name'],
         ]);
     }
 
@@ -65,6 +68,7 @@ class SupplierController extends Controller
     // API
     public function apiGetList()
     {
+        // dd(Supplier::all());
         return Supplier::all();
     }
 }

@@ -17,8 +17,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        ProductCategory::factory()->count(2)->create();
-        Supplier::factory()->count(10)->create();
+        // Supplier::factory()->count(10)->create();
         $this->call([
             UserSeeder::class,
             PermissionSeeder::class,
@@ -27,7 +26,8 @@ class DatabaseSeeder extends Seeder
             RoleUserSeeder::class,
             SellingSessionSeeder::class,
             SupplierSeeder::class,
-            ProductSeeder::class,
+            ProductCategorySeeder::class,
+            // ProductSeeder::class,
         ]);
         SellingExpenses::factory()->count(5)->create();
     }

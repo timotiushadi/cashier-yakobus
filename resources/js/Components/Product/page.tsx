@@ -1,8 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { Product, columns } from "./columns";
 import { DataTable } from "./data-table";
+interface ProductPageProps {
+    auth: {
+        user: {
+            id: number;
+            name: string;
+            // Add any other user properties you need
+        };
+        can: {
+            [permission: string]: boolean;
+        };
+    };
+}
 
-const ProductPage: React.FC = () => {
+const ProductPage: React.FC<ProductPageProps> = ({ auth }) => {
     const [data, setData] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -44,6 +56,7 @@ const ProductPage: React.FC = () => {
     return (
         <div className="container mx-auto py-4">
             <DataTable
+                auth={auth}
                 columns={columns(setData)}
                 data={data}
                 onRefresh={fetchData}
