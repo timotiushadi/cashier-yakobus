@@ -72,6 +72,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
             '/update-is-selling/{id}',
             [ProductController::class, 'updateIsSelling']
         )->name('updateIsSelling');
+        Route::patch('/sell-all', [ProductController::class, 'sell_all'])->name('sell-all');
     });
 
     Route::prefix('/session')->name('session.')->group(function () {

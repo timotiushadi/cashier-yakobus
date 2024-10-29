@@ -17,20 +17,49 @@ const formatRupiah = (value: number) => {
         .replace(/,00$/, ",-");
 };
 
+const getCategoryBgColor = (category) => {
+    switch (category) {
+        case "Minuman":
+            return "bg-blue-100";
+        case "Nasi":
+            return "bg-yellow-100";
+        case "Lauk":
+            return "bg-green-100";
+        case "Buah":
+            return "bg-red-100";
+        case "Tas":
+            return "bg-purple-100";
+        case "Snack":
+            return "bg-orange-100";
+        case "ue":
+            return "bg-pink-100";
+        default:
+            return "bg-white"; // Default background color
+    }
+};
+
 export default function ProductCard({ product, onAddToCart }) {
+    console.log(product);
     return (
-        <Card className="bg-white shadow-lg rounded-lg overflow-hidden min-w-[200px] h-[170px]">
+        <Card
+            className={`${getCategoryBgColor(product.product_category.name)} shadow-lg rounded-lg overflow-hidden min-w-[200px] h-[210px] flex flex-col`}
+        >
             <CardHeader>
                 <CardTitle className="text-lg font-bold text-gray-800 mb-2">
                     <div className="flex justify-between">
                         <span>{product.name}</span>
-                        <span className="border px-4 py-0 rounded-lg bg-primary text-white text-2xl">
+                        <span className="border px-2 py-0 rounded-lg bg-white text-primary text-2xl h-8 flex items-center justify-center">
                             {product.supplier.id}
                         </span>
                     </div>
-                    <span className="text-sm text-red-400 font-normal mb-0">
-                        {product.supplier.name}
-                    </span>
+                    <div className="flex justify-between">
+                        <span className="text-sm text-red-600 font-bold mb-0">
+                            {product.supplier.name}
+                        </span>
+                        <span className="text-sm font-bold mb-0">
+                            {product.product_category.name}
+                        </span>
+                    </div>
                 </CardTitle>
             </CardHeader>
             <CardContent>
@@ -41,7 +70,7 @@ export default function ProductCard({ product, onAddToCart }) {
                     </span>
                 </div>
             </CardContent>
-            <CardFooter className="self-end">
+            <CardFooter className="mt-auto">
                 <Button className="w-full" onClick={() => onAddToCart(product)}>
                     Add to Cart
                 </Button>

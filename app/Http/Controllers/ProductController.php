@@ -130,6 +130,20 @@ class ProductController extends Controller
         ]);
     }
 
+    public function sell_all()
+    {
+        // make all is_selling true
+        try {
+            Product::where('is_selling', false)->where('stock_quantity', '>', 0)->update(['is_selling' => true]);
+        } catch (\Throwable $e) {
+            Log::error($e->getMessage());
+            return response()->json([
+                'message' => 'Failed to update all products to sell.',
+                'status' => 'error',
+            ], 500);
+        }
+    }
+
     // Function here
     function generateBarcodeNumber($attempts = 0)
     {
@@ -150,6 +164,8 @@ class ProductController extends Controller
     {
         return Product::where('barcode', $number)->exists();
     }
+
+
 
     // API
     public function apiGetList()
