@@ -36,7 +36,6 @@ export type Product = {
 };
 
 export const columns = (
-    auth,
     setData: React.Dispatch<React.SetStateAction<Product[]>>,
 ): ColumnDef<Product>[] => [
     {
