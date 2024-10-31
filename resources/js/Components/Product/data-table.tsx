@@ -18,8 +18,17 @@ import {
     TableHeader,
     TableRow,
 } from "@/Components/ui/table";
+import { toast } from "@/hooks/use-toast";
 import { Link } from "@inertiajs/react";
+import axios from "axios";
 import React from "react";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "../ui/select";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
@@ -56,6 +65,7 @@ export function DataTable<TData, TValue>({
         state: {
             columnFilters,
         },
+        autoResetPageIndex: false,
     });
 
     const formatRupiah = (value: number) => {
@@ -66,6 +76,50 @@ export function DataTable<TData, TValue>({
         })
             .format(value)
             .replace(/,00$/, ",-");
+    };
+
+    const handleSellAll = async () => {
+        try {
+            // Make a request to the backend to mark all products as selling
+            await axios
+                .patch(route("backsite.product.sell-all"))
+                .then(function (response) {
+                    console.log(response);
+                    if (response.data.status === "selling_true") {
+                        toast({
+                            title: "Success",
+                            description:
+                                "All products have been marked as selling.",
+                            duration: 1000,
+                        });
+                        setTimeout(() => {
+                            onRefresh();
+                        }, 300);
+                    } else if (response.data.status === "selling_false") {
+                        toast({
+                            title: "Success",
+                            description:
+                                "All products have been marked as not selling.",
+                            duration: 1000,
+                        });
+                        setTimeout(() => {
+                            onRefresh();
+                        }, 300);
+                    } else {
+                        toast({
+                            title: "Success",
+                            description: response.data,
+                            duration: 1000,
+                            variant: "destructive",
+                        });
+                    }
+                });
+        } catch (error) {
+            console.error(
+                "Error updating all products to 'is_selling':",
+                error,
+            );
+        }
     };
 
     return (
@@ -173,15 +227,34 @@ export function DataTable<TData, TValue>({
                 </Table>
             </div>
             <div className="flex justify-between py-4">
-                <div>
-                    <Link
-                        href={route("backsite.product.sell-all")}
-                        method="patch"
+                <div className="flex flex-row gap-4">
+                    <Button onClick={handleSellAll} variant="outline" size="sm">
+                        Sell All
+                    </Button>
+                    <Select
+                        value={`${table.getState().pagination.pageSize}`}
+                        onValueChange={(value) => {
+                            table.setPageSize(Number(value));
+                        }}
                     >
-                        <Button variant="outline" size="sm">
-                            Sell All
-                        </Button>
-                    </Link>
+                        <SelectTrigger className="h-9 w-[70px]">
+                            <SelectValue
+                                placeholder={
+                                    table.getState().pagination.pageSize
+                                }
+                            />
+                        </SelectTrigger>
+                        <SelectContent side="top">
+                            {[10, 20, 30, 40, 50].map((pageSize) => (
+                                <SelectItem
+                                    key={pageSize}
+                                    value={`${pageSize}`}
+                                >
+                                    {pageSize}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
                 <div className="space-x-2">
                     <Button

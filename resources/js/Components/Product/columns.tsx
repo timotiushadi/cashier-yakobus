@@ -7,6 +7,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/Components/ui/dropdown-menu";
+import { toast } from "@/hooks/use-toast";
 import { Link, useForm } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
 import axios from "axios";
@@ -46,32 +47,48 @@ export const columns = (
             return (
                 <Checkbox
                     checked={product.is_selling ? true : false}
-                    // onCheckedChange={(checked) => {
-                    //     // Send request to update product's is_selling status
-                    //     axios.patch(
-                    //         route(
-                    //             "backsite.product.updateIsSelling",
-                    //             product.id,
-                    //         ),
-                    //         {
-                    //             is_selling: checked,
-                    //         },
-                    //     );
-                    // }}
-
                     onCheckedChange={async (checked) => {
                         const isSelling =
                             typeof checked === "boolean" ? checked : false;
                         try {
-                            await axios.patch(
-                                route(
-                                    "backsite.product.updateIsSelling",
-                                    product.id,
-                                ),
-                                {
-                                    is_selling: isSelling,
-                                },
-                            );
+                            await axios
+                                .patch(
+                                    route(
+                                        "backsite.product.updateIsSelling",
+                                        product.id,
+                                    ),
+                                    {
+                                        is_selling: isSelling,
+                                    },
+                                )
+                                .then((response) => {
+                                    if (response.status === 200) {
+                                        toast({
+                                            title: "Success",
+                                            description:
+                                                "Product updated successfully.",
+                                            duration: 1500,
+                                        });
+                                        // Update local data state
+                                        setData((prevData) =>
+                                            prevData.map((item) =>
+                                                item.id === product.id
+                                                    ? {
+                                                          ...item,
+                                                          is_selling: isSelling,
+                                                      }
+                                                    : item,
+                                            ),
+                                        );
+                                    } else {
+                                        toast({
+                                            title: "Error",
+                                            description:
+                                                "Failed to update product.",
+                                            duration: 1500,
+                                        });
+                                    }
+                                });
 
                             // Update local data state
                             setData((prevData) =>
@@ -88,6 +105,10 @@ export const columns = (
                 />
             );
         },
+    },
+    {
+        accessorKey: "id",
+        header: "ID",
     },
     {
         accessorKey: "supplier.name",
@@ -145,9 +166,16 @@ export const columns = (
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Print</DropdownMenuLabel>
-                        <Link as="button" className="w-full" href="#">
-                            <DropdownMenuItem>PDF</DropdownMenuItem>
-                        </Link>
+                        <a
+                            className="w-full"
+                            href={route(
+                                "backsite.product.print.barcode.fixed",
+                                product.id,
+                            )}
+                            target="_blank"
+                        >
+                            <DropdownMenuItem>Barcode</DropdownMenuItem>
+                        </a>
                         <DropdownMenuSeparator />
 
                         <Link
@@ -221,7 +249,6 @@ export const columns = (
                         className="ml-2 block w-12"
                         onChange={(e) => setData("count", e.target.value)}
                         required
-                        isFocused
                         autoComplete="count"
                     />
                     <InputError className="mt-2" message={errors.count} />

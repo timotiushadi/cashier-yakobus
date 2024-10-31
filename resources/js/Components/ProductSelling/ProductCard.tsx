@@ -39,7 +39,7 @@ const getCategoryBgColor = (category) => {
 };
 
 export default function ProductCard({ product, onAddToCart }) {
-    console.log(product);
+    // console.log(product);
     return (
         <Card
             className={`${getCategoryBgColor(product.product_category.name)} shadow-lg rounded-lg overflow-hidden min-w-[200px] h-[210px] flex flex-col`}
@@ -52,22 +52,18 @@ export default function ProductCard({ product, onAddToCart }) {
                             {product.supplier.id}
                         </span>
                     </div>
-                    <div className="flex justify-between">
-                        <span className="text-sm text-red-600 font-bold mb-0">
+                    <div className="flex justify-between text-sm font-bold mt-2">
+                        <span className="text-red-600">
                             {product.supplier.name}
                         </span>
-                        <span className="text-sm font-bold mb-0">
-                            {product.product_category.name}
-                        </span>
+                        <span>{product.product_category.name}</span>
                     </div>
                 </CardTitle>
             </CardHeader>
             <CardContent>
                 <div className="flex justify-between text-gray-800 text-md font-bold ">
-                    <span className="">Stock: {product.stock_quantity}</span>
-                    <span className="">
-                        {formatRupiah(product.selling_price)}
-                    </span>
+                    <span>Stock: {product.stock_quantity}</span>
+                    <span>{formatRupiah(product.selling_price)}</span>
                 </div>
             </CardContent>
             <CardFooter className="mt-auto">

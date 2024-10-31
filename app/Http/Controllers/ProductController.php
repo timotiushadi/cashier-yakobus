@@ -94,15 +94,20 @@ class ProductController extends Controller
         return redirect()->back();
     }
 
-    public function printSingleBarcode(Product $id)
+    public function printBarcodeFixedQuantity(Product $id)
     {
         // Get supplier and category relationship
         $id->load('supplier', 'product_category');
 
-        $barcodes = (new DNS1D)->getBarcodePNG($id->barcode, 'ean8');
+        $barcodes = [];
+
+        // Generate barcode for the product (you can use product code or other identifiers)
+        for ($i = 1; $i <= $id->initial_quantity; $i++) {
+            $barcodes[] = (new DNS1D)->getBarcodePNG($id->barcode, 'C128');
+        }
 
         // Return barcode as an image
-        return Inertia::render('Backsite/MasterData/Product/Print/Barcode/Single', [
+        return Inertia::render('Backsite/MasterData/Product/Print/Barcode/Multi', [
             'product' => $id,
             'barcodes' => $barcodes
         ]);
@@ -121,7 +126,7 @@ class ProductController extends Controller
 
         // Generate barcode for the product (you can use product code or other identifiers)
         for ($i = 1; $i <= $request->count; $i++) {
-            $barcodes[] = (new DNS1D)->getBarcodePNG($id->barcode, 'ean8');
+            $barcodes[] = (new DNS1D)->getBarcodePNG($id->barcode, 'c128');
         }
 
         return Inertia::render('Backsite/MasterData/Product/Print/Barcode/Multi', [
@@ -134,7 +139,20 @@ class ProductController extends Controller
     {
         // make all is_selling true
         try {
-            Product::where('is_selling', false)->where('stock_quantity', '>', 0)->update(['is_selling' => true]);
+            if (Product::where('is_selling', true)->exists()) {
+                Product::where('is_selling', true)->update(['is_selling' => false]);
+                return response()->json([
+                    'message' => 'Failed to update all products to not for sale.',
+                    'status' => 'selling_false',
+                ], 200);
+            } elseif (Product::where('is_selling', false)->where('stock_quantity', '>', 0)->exists()) {
+                Product::where('is_selling', false)->where('stock_quantity', '>', 0)->update(['is_selling' => true]);
+                return response()->json([
+                    'message' => 'Failed to update all products to sell.',
+                    'status' => 'selling_true',
+                ], 200);
+            }
+            // Product::where('is_selling', false)->where('stock_quantity', '>', 0)->update(['is_selling' => true]);
         } catch (\Throwable $e) {
             Log::error($e->getMessage());
             return response()->json([
@@ -151,7 +169,7 @@ class ProductController extends Controller
             throw new \Exception("Unable to generate unique barcode after 10 attempts. Please try again");
         }
 
-        $number = str_pad(rand(1000000, 9999999), 8, '0', STR_PAD_LEFT);
+        $number = str_pad(rand(10000000, 99999999), 8, '0', STR_PAD_LEFT);
 
         if ($this->barcodeNumberExists($number)) {
             return $this->generateBarcodeNumber($attempts + 1);
@@ -182,5 +200,10 @@ class ProductController extends Controller
         } else {
             return response()->json(['error' => 'Product not found'], 404);
         }
+    }
+
+    public function apiFetchProduct()
+    {
+        return Product::where('is_selling', true)->where('stock_quantity', '>', 0)->with(['supplier', 'product_category'])->get();
     }
 }

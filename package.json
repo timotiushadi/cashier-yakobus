@@ -52,11 +52,10 @@
         "html2canvas": "^1.4.1",
         "html2pdf.js": "^0.10.2",
         "inputmask": "^5.0.9",
-        "jspdf": "^2.5.2",
         "lucide-react": "^0.438.0",
         "prop-types": "^15.8.1",
-        "qz-tray": "^2.2.4",
         "react-select": "^5.8.1",
+        "react-to-print": "^3.0.2",
         "tailwind-merge": "^2.5.2",
         "tailwindcss-animate": "^1.0.7"
     }

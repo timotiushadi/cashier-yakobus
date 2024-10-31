@@ -1,6 +1,9 @@
+import { useRef } from "react";
 import "../../../../../../../css/custom/multi-barcode-print.css";
 
 export default function Barcode({ product, barcodes }) {
+    console.log(product);
+    const barcodeContainerRef = useRef(null);
     const formatRupiah = (number) => {
         return `Rp ${parseInt(number, 10).toLocaleString("id-ID")},-`;
     };
@@ -10,38 +13,70 @@ export default function Barcode({ product, barcodes }) {
         window.print();
     };
 
+    // Function to save as PDF
+    const handleSaveAsPDF = () => {
+        var tempTitle = document.title;
+        document.title =
+            "Barcode " +
+            "[" +
+            product.id +
+            "] " +
+            product.supplier.name +
+            " " +
+            product.name +
+            ".pdf";
+        window.print();
+        document.title = tempTitle;
+    };
+
     return (
         <div className="container mx-auto py-4">
-            <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6 print:grid-cols-4">
+            <div
+                ref={barcodeContainerRef}
+                className="grid grid-cols-2 gap-2 md:grid-cols-5 lg:grid-cols-10 print:grid-cols-5"
+            >
                 {barcodes.map((barcode, index) => (
-                    <div key={index} className=" border p-2 text-center">
+                    <div
+                        key={index}
+                        className="barcode-container border p-2 text-center"
+                    >
                         <div className="flex justify-between mb-1">
-                            <p className="font-bold text-sm">
+                            <p className="font-bold text-md">
                                 {formatRupiah(product.selling_price)}
                             </p>
                             <p className="border px-2 rounded-md bg-primary text-white text-sm font-bold">
-                                {product.id}
+                                {product.supplier.id}
                             </p>
                         </div>
                         <img
                             src={`data:image/png;base64,${barcode}`}
                             alt={`Barcode ${index + 1}`}
-                            className="w-full"
+                            className="w-32 h-8"
                         />
                         <p>{product.barcode}</p>
                         <div className="text-center text-sm">
-                            <p className="font-bold">{product.name}</p>
+                            <p className="font-bold uppercase">
+                                {product.name}
+                            </p>
                         </div>
                     </div>
                 ))}
             </div>
 
-            <button
-                onClick={handlePrint}
-                className="mt-6 bg-blue-500 text-white px-4 py-2 rounded-md no-print"
-            >
-                Print Barcodes
-            </button>
+            <div className="flex space-x-4 mt-6 no-print">
+                <button
+                    onClick={handlePrint}
+                    className="bg-blue-500 text-white px-4 py-2 rounded-md"
+                >
+                    Print Barcodes
+                </button>
+                <button
+                    onClick={handleSaveAsPDF}
+                    className="bg-green-500 text-white px-4 py-2 rounded-md"
+                >
+                    Save as PDF
+                </button>
+            </div>
         </div>
     );
 }

@@ -29,6 +29,7 @@ export default function Index({ auth, product }) {
     const [cart, setCart] = useState([]);
     const [totalPayment, setTotalPayment] = useState(0);
     const [amountReceived, setAmountReceived] = useState(0);
+    const [products, setProducts] = useState([]);
     const [refund, setRefund] = useState(0);
     const [temp, setTemp] = useState({
         barcode: "",
@@ -41,6 +42,7 @@ export default function Index({ auth, product }) {
         payment_method: "",
     });
     const [loading, setLoading] = useState(false);
+    const [productLoading, setProductLoading] = useState(false);
 
     // const handleBarcodeChange = (e) => {
     //     // Set the value from field to temp barcode
@@ -53,6 +55,19 @@ export default function Index({ auth, product }) {
     //         await fetchProductDetails();
     //     }
     // };
+
+    const fetchProducts = async () => {
+        setProductLoading(true);
+        try {
+            const response = await axios.get(route("api.product.fetch"));
+            // console.log(response);
+            setProducts(response.data);
+        } catch (error) {
+            console.error("Error fetching products:", error);
+        } finally {
+            setProductLoading(false);
+        }
+    };
 
     const addToCart = (product) => {
         setCart((prevCart) => {
@@ -177,6 +192,7 @@ export default function Index({ auth, product }) {
                 setAmountReceived(0);
                 setRefund(0);
                 setTemp({ barcode: "" });
+                await fetchProducts();
             } else {
                 console.error("Error:", response.data);
             }
@@ -250,6 +266,7 @@ export default function Index({ auth, product }) {
     useEffect(() => {
         const methods = PaymentMethod.methods || [];
         setOptionPayment(methods);
+        fetchProducts();
     }, []);
 
     useEffect(() => {
@@ -272,15 +289,19 @@ export default function Index({ auth, product }) {
                     <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
                         Product List
                     </h4>
-                    <div className="mt-4 flex flex-row gap-6 overflow-x-auto">
-                        {product.map((product) => (
-                            <ProductCard
-                                key={product.id}
-                                product={product}
-                                onAddToCart={addToCart}
-                            />
-                        ))}
-                    </div>
+                    {productLoading ? (
+                        <div>Loading products...</div>
+                    ) : (
+                        <div className="mt-4 flex flex-row gap-6 overflow-x-auto">
+                            {products.map((product) => (
+                                <ProductCard
+                                    key={product.id}
+                                    product={product}
+                                    onAddToCart={addToCart}
+                                />
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
             <form onSubmit={handleSendTransaction}>

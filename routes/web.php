@@ -64,7 +64,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete');
         Route::prefix('/print')->name('print.')->group(function () {
             Route::prefix('/barcode')->name('barcode.')->group(function () {
-                Route::get('/single/{id}', [ProductController::class, 'printSingleBarcode'])->name('single');
+                Route::get('/fixed/{id}', [ProductController::class, 'printBarcodeFixedQuantity'])->name('fixed');
                 Route::get('/multi/{id}', [ProductController::class, 'printMultiBarcode'])->name('multi');
             });
         });

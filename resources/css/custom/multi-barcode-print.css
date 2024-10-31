@@ -1,4 +1,10 @@
-/* General print settings */
+/* Prevent splitting of barcode container when printing */
+.barcode-container {
+    page-break-inside: avoid; /* Prevent splitting inside the container */
+    break-inside: avoid; /* For newer browsers */
+}
+
+/* Media print settings */
 @media print {
     /* Set paper size and margins */
     @page {
@@ -25,5 +31,11 @@
     /* Remove button and other elements not needed in print */
     button {
         display: none !important;
+    }
+
+    /* Ensure each barcode container doesn't split across pages */
+    .barcode-container {
+        page-break-inside: avoid; /* Prevent breaking inside the barcode container */
+        break-inside: avoid; /* Compatibility for different browsers */
     }
 }
