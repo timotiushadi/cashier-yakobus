@@ -21,7 +21,7 @@ import {
 import { toast } from "@/hooks/use-toast";
 import { Link } from "@inertiajs/react";
 import axios from "axios";
-import React from "react";
+import React, { useState } from "react";
 import {
     Select,
     SelectContent,
@@ -54,6 +54,7 @@ export function DataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
     const [columnFilters, setColumnFilters] =
         React.useState<ColumnFiltersState>([]);
+    const [isUpdating, setIsUpdating] = useState(false);
 
     const table = useReactTable({
         data,
@@ -79,46 +80,49 @@ export function DataTable<TData, TValue>({
     };
 
     const handleSellAll = async () => {
+        setIsUpdating(true);
         try {
-            // Make a request to the backend to mark all products as selling
-            await axios
-                .patch(route("backsite.product.sell-all"))
-                .then(function (response) {
-                    console.log(response);
-                    if (response.data.status === "selling_true") {
-                        toast({
-                            title: "Success",
-                            description:
-                                "All products have been marked as selling.",
-                            duration: 1000,
-                        });
-                        setTimeout(() => {
-                            onRefresh();
-                        }, 300);
-                    } else if (response.data.status === "selling_false") {
-                        toast({
-                            title: "Success",
-                            description:
-                                "All products have been marked as not selling.",
-                            duration: 1000,
-                        });
-                        setTimeout(() => {
-                            onRefresh();
-                        }, 300);
-                    } else {
-                        toast({
-                            title: "Success",
-                            description: response.data,
-                            duration: 1000,
-                            variant: "destructive",
-                        });
-                    }
+            const response = await axios.patch(
+                route("backsite.product.sell-all"),
+            );
+
+            if (response.data.status === "selling_true") {
+                toast({
+                    title: "Success",
+                    description: "All products have been marked as selling.",
+                    duration: 1000,
                 });
+            } else if (response.data.status === "selling_false") {
+                toast({
+                    title: "Success",
+                    description:
+                        "All products have been marked as not selling.",
+                    duration: 1000,
+                });
+            } else {
+                toast({
+                    title: "Error",
+                    description: response.data,
+                    duration: 1000,
+                    variant: "destructive",
+                });
+            }
+
+            await onRefresh(); // Re-fetch the data from server
         } catch (error) {
             console.error(
                 "Error updating all products to 'is_selling':",
                 error,
             );
+            toast({
+                title: "Error",
+                description:
+                    "An error occurred while updating the product status.",
+                variant: "destructive",
+                duration: 1000,
+            });
+        } finally {
+            setIsUpdating(false);
         }
     };
 
@@ -228,8 +232,13 @@ export function DataTable<TData, TValue>({
             </div>
             <div className="flex justify-between py-4">
                 <div className="flex flex-row gap-4">
-                    <Button onClick={handleSellAll} variant="outline" size="sm">
-                        Sell All
+                    <Button
+                        onClick={handleSellAll}
+                        disabled={isUpdating}
+                        variant="outline"
+                        size="sm"
+                    >
+                        {isUpdating ? "Updating..." : "Sell All"}
                     </Button>
                     <Select
                         value={`${table.getState().pagination.pageSize}`}

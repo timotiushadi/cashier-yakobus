@@ -140,17 +140,33 @@ class ProductController extends Controller
         // make all is_selling true
         try {
             if (Product::where('is_selling', true)->exists()) {
-                Product::where('is_selling', true)->update(['is_selling' => false]);
-                return response()->json([
-                    'message' => 'Failed to update all products to not for sale.',
-                    'status' => 'selling_false',
-                ], 200);
+                try {
+                    Product::where('is_selling', true)->update(['is_selling' => false]);
+                    return response()->json([
+                        'message' => 'Success to update all products to not for sale.',
+                        'status' => 'selling_false',
+                    ], 200);
+                } catch (\Throwable $e) {
+                    Log::error($e->getMessage());
+                    return response()->json([
+                        'message' => 'Failed to update all products to not for sale.',
+                        'status' => 'error',
+                    ]);
+                }
             } elseif (Product::where('is_selling', false)->where('stock_quantity', '>', 0)->exists()) {
-                Product::where('is_selling', false)->where('stock_quantity', '>', 0)->update(['is_selling' => true]);
-                return response()->json([
-                    'message' => 'Failed to update all products to sell.',
-                    'status' => 'selling_true',
-                ], 200);
+                try {
+                    Product::where('is_selling', false)->where('stock_quantity', '>', 0)->update(['is_selling' => true]);
+                    return response()->json([
+                        'message' => 'Failed to update all products to sell.',
+                        'status' => 'selling_true',
+                    ], 200);
+                } catch (\Throwable $e) {
+                    Log::error($e->getMessage());
+                    return response()->json([
+                        'message' => 'Failed to update all products to sell.',
+                        'status' => 'error',
+                    ]);
+                }
             }
             // Product::where('is_selling', false)->where('stock_quantity', '>', 0)->update(['is_selling' => true]);
         } catch (\Throwable $e) {
