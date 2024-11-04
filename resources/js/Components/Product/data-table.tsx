@@ -86,6 +86,8 @@ export function DataTable<TData, TValue>({
                 route("backsite.product.sell-all"),
             );
 
+            console.log(response);
+
             if (response.data.status === "selling_true") {
                 toast({
                     title: "Success",
@@ -163,7 +165,7 @@ export function DataTable<TData, TValue>({
                         className="px-4 py-2 rounded-md"
                         variant="outline"
                     >
-                        Refresh
+                        {isUpdating ? "Updating..." : "Refresh"}
                     </Button>
                 </div>
             </div>

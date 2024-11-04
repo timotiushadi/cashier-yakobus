@@ -220,6 +220,6 @@ class ProductController extends Controller
 
     public function apiFetchProduct()
     {
-        return Product::where('is_selling', true)->where('stock_quantity', '>', 0)->with(['supplier', 'product_category'])->get();
+        return Product::where('is_selling', true)->where('stock_quantity', '>', 0)->with(['supplier', 'product_category'])->get()->groupBy('product_category.name');
     }
 }

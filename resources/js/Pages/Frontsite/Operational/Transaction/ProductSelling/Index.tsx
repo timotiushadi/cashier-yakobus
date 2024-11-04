@@ -14,6 +14,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/Components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/Components/ui/tabs";
 import PaymentMethod from "@/Data/Json/PaymentMethod.json";
 import { useToast } from "@/hooks/use-toast";
 import SellingLayout from "@/Layouts/SellingLayout";
@@ -21,7 +22,7 @@ import { Head } from "@inertiajs/react";
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 
-export default function Index({ auth, product }) {
+export default function Index({ auth }) {
     const barcodeInputRef = useRef(null);
     const { toast } = useToast();
     const [optionPayment, setOptionPayment] = useState([]);
@@ -43,18 +44,6 @@ export default function Index({ auth, product }) {
     });
     const [loading, setLoading] = useState(false);
     const [productLoading, setProductLoading] = useState(false);
-
-    // const handleBarcodeChange = (e) => {
-    //     // Set the value from field to temp barcode
-    //     setTemp({ barcode: e.target.value });
-    // };
-
-    // Call fetchProductDetails when barcode is entered or scanned
-    // const handleBarcodeSubmit = async (e) => {
-    //     if (e.key === "Enter") {
-    //         await fetchProductDetails();
-    //     }
-    // };
 
     const fetchProducts = async () => {
         setProductLoading(true);
@@ -223,6 +212,7 @@ export default function Index({ auth, product }) {
                     variant: "destructive",
                     duration: 800,
                 });
+                refocus();
             } else {
                 // Create a product object to add to the cart
                 const newProduct = {
@@ -239,7 +229,6 @@ export default function Index({ auth, product }) {
 
                 // Clear barcode field input value
                 setTemp({ barcode: "" });
-                barcodeInputRef.current?.focus();
             }
         } catch (error) {
             console.log("Error fetching product details:", error);
@@ -250,6 +239,7 @@ export default function Index({ auth, product }) {
             });
         } finally {
             setLoading(false);
+            refocus();
         }
     };
 
@@ -263,13 +253,19 @@ export default function Index({ auth, product }) {
             .replace(/,00$/, ",-");
     };
 
+    const refocus = () => {
+        barcodeInputRef.current?.focus();
+    };
+
     useEffect(() => {
         const methods = PaymentMethod.methods || [];
         setOptionPayment(methods);
         fetchProducts();
+        refocus();
     }, []);
 
     useEffect(() => {
+        console.log(cart);
         calculateTotalPayment();
     }, [cart]);
 
@@ -292,14 +288,42 @@ export default function Index({ auth, product }) {
                     {productLoading ? (
                         <div>Loading products...</div>
                     ) : (
-                        <div className="mt-4 flex flex-row gap-6 overflow-x-auto">
-                            {products.map((product) => (
-                                <ProductCard
-                                    key={product.id}
-                                    product={product}
-                                    onAddToCart={addToCart}
-                                />
-                            ))}
+                        <div className="flex justify-center">
+                            <Tabs
+                                defaultValue={Object.keys(products)[0]}
+                                className="w-full"
+                            >
+                                <TabsList>
+                                    {Object.keys(products).map(
+                                        (categoryName) => (
+                                            <TabsTrigger
+                                                key={categoryName}
+                                                value={categoryName}
+                                            >
+                                                {categoryName}
+                                            </TabsTrigger>
+                                        ),
+                                    )}
+                                </TabsList>
+                                {Object.keys(products).map((categoryName) => (
+                                    <TabsContent
+                                        key={categoryName}
+                                        value={categoryName}
+                                    >
+                                        <div className="grid grid-cols-2 lg:grid-cols-5 h-[400px] gap-4 overflow-y-auto">
+                                            {products[categoryName].map(
+                                                (product) => (
+                                                    <ProductCard
+                                                        key={product.id}
+                                                        product={product}
+                                                        onAddToCart={addToCart}
+                                                    />
+                                                ),
+                                            )}
+                                        </div>
+                                    </TabsContent>
+                                ))}
+                            </Tabs>
                         </div>
                     )}
                 </div>

@@ -33,65 +33,143 @@ export type Product = {
         id: number;
         name: string;
     };
-    is_selling: boolean;
+    is_selling: string;
 };
 
 export const columns = (
     setData: React.Dispatch<React.SetStateAction<Product[]>>,
-    onRefresh: () => void,
 ): ColumnDef<Product>[] => [
     {
         accessorKey: "is_selling",
         header: "Selling?",
         cell: ({ row }) => {
             const product = row.original;
-            return (
-                <Checkbox
-                    checked={product.is_selling ? true : false}
-                    onCheckedChange={async (checked) => {
-                        const isSelling =
-                            typeof checked === "boolean" ? checked : false;
-                        try {
-                            const response = await axios.patch(
-                                route(
-                                    "backsite.product.updateIsSelling",
-                                    product.id,
-                                ),
-                                {
-                                    is_selling: isSelling,
-                                },
-                            );
+            // console.log(product);
+            if (product.is_selling === "1") {
+                return (
+                    <Checkbox
+                        id="is_selling"
+                        checked
+                        onCheckedChange={async (checked) => {
+                            const isSellingValue = checked ? "1" : "0";
+                            try {
+                                const response = await axios.patch(
+                                    route(
+                                        "backsite.product.updateIsSelling",
+                                        product.id,
+                                    ),
+                                    {
+                                        is_selling: isSellingValue,
+                                    },
+                                );
 
-                            if (response.status === 200) {
-                                toast({
-                                    title: "Success",
-                                    description:
-                                        "Product updated successfully.",
-                                    duration: 1500,
-                                });
-                                // Re-fetch the entire product list to get the latest state
-                                await onRefresh();
-                            } else {
+                                if (response.status === 200) {
+                                    toast({
+                                        title: "Success",
+                                        description:
+                                            "Product updated successfully.",
+                                        duration: 1500,
+                                    });
+                                    // Update local data state directly
+                                    setData((prevData) =>
+                                        prevData.map((item) =>
+                                            item.id === product.id
+                                                ? {
+                                                      ...item,
+                                                      is_selling:
+                                                          isSellingValue, // Update with new numeric value
+                                                  }
+                                                : item,
+                                        ),
+                                    );
+                                } else {
+                                    toast({
+                                        title: "Error",
+                                        description:
+                                            "Failed to update product.",
+                                        duration: 1500,
+                                        variant: "destructive",
+                                    });
+                                }
+                            } catch (error) {
+                                console.error(
+                                    "Error updating is_selling:",
+                                    error,
+                                );
                                 toast({
                                     title: "Error",
-                                    description: "Failed to update product.",
-                                    duration: 1500,
+                                    description:
+                                        "An error occurred while updating the product status.",
                                     variant: "destructive",
+                                    duration: 1500,
                                 });
                             }
-                        } catch (error) {
-                            console.error("Error updating is_selling:", error);
-                            toast({
-                                title: "Error",
-                                description:
-                                    "An error occurred while updating the product status.",
-                                variant: "destructive",
-                                duration: 1500,
-                            });
-                        }
-                    }}
-                />
-            );
+                        }}
+                    />
+                );
+            } else {
+                return (
+                    <Checkbox
+                        id="is_selling"
+                        checked={false}
+                        onCheckedChange={async (checked) => {
+                            const isSellingValue = checked ? "1" : "0";
+                            try {
+                                const response = await axios.patch(
+                                    route(
+                                        "backsite.product.updateIsSelling",
+                                        product.id,
+                                    ),
+                                    {
+                                        is_selling: isSellingValue,
+                                    },
+                                );
+
+                                if (response.status === 200) {
+                                    toast({
+                                        title: "Success",
+                                        description:
+                                            "Product updated successfully.",
+                                        duration: 1500,
+                                    });
+                                    // Update local data state directly
+                                    setData((prevData) =>
+                                        prevData.map((item) =>
+                                            item.id === product.id
+                                                ? {
+                                                      ...item,
+                                                      is_selling:
+                                                          isSellingValue, // Update with new numeric value
+                                                  }
+                                                : item,
+                                        ),
+                                    );
+                                } else {
+                                    toast({
+                                        title: "Error",
+                                        description:
+                                            "Failed to update product.",
+                                        duration: 1500,
+                                        variant: "destructive",
+                                    });
+                                }
+                            } catch (error) {
+                                console.error(
+                                    "Error updating is_selling:",
+                                    error,
+                                );
+                                toast({
+                                    title: "Error",
+                                    description:
+                                        "An error occurred while updating the product status.",
+                                    variant: "destructive",
+                                    duration: 1500,
+                                });
+                            }
+                        }}
+                    />
+                );
+            }
         },
     },
     {

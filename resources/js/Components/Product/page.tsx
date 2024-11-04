@@ -57,7 +57,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ auth }) => {
         <div className="container mx-auto py-4">
             <DataTable
                 auth={auth}
-                columns={columns(setData, fetchData)}
+                columns={columns(setData)}
                 data={data}
                 onRefresh={fetchData}
             />
