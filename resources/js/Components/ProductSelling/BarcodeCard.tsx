@@ -33,6 +33,7 @@ export default function BarcodeCard({ onBarcodeSubmit, loading }) {
                 <TextInput
                     id="barcode"
                     type="text"
+                    inputMode="numeric"
                     className="mt-1 block w-full"
                     value={tempBarcode}
                     onChange={handleBarcodeChange}
