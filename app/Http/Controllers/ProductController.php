@@ -72,6 +72,7 @@ class ProductController extends Controller
             'name' => $validated['name'],
             'selling_price' => $validated['selling_price'],
             'stock_quantity' => $validated['stock_quantity'],
+            'initial_quantity' => $validated['stock_quantity'],
             'return_price' => $validated['return_price'],
         ]);
     }

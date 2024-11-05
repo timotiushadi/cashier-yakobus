@@ -23,6 +23,7 @@ import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import { Link } from "@inertiajs/react";
 import React from "react";
+import ExportAlertDialog from "./ExportAlertDialog";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
@@ -92,9 +93,7 @@ export function DataTable<TData, TValue>({
                     >
                         <Button>Start Selling</Button>
                     </Link>
-                    <a href={route("backsite.transaction.selling.export")}>
-                        <Button variant="outline">Export</Button>
-                    </a>
+                    <ExportAlertDialog />
                 </div>
             </div>
 

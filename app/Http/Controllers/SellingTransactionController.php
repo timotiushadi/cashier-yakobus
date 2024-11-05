@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
 use App\Models\SellingTransaction;
@@ -15,11 +16,22 @@ class SellingTransactionController extends Controller
         return Inertia::render('Backsite/Operational/Transaction/ProductSelling/Index');
     }
 
-    public function export()
+    public function export(Request $request)
     {
-        $month = 10;  // Default to October
-        $year = 2024;  // Default to 2023
-        return Excel::download(new MonthlyReportExport($month, $year), 'selling_transaction.xlsx');
+        // dd($request);
+        $month = $request->month;
+        $year = $request->year;
+        // Check if the input month and year are in the future
+        $currentYear = Carbon::now()->year;
+        $currentMonth = Carbon::now()->month;
+
+        if ($year > $currentYear || ($year == $currentYear && $month > $currentMonth)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'You cannot generate a report for a future period.',
+            ], 400);
+        }
+        return Excel::download(new MonthlyReportExport($month, $year), 'Rekap Hasil Penjualan Bulan ' . $month . ' Tahun ' . $year . '.xlsx');
     }
 
     public function destroy(SellingTransaction $id)

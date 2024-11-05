@@ -179,6 +179,15 @@ export const columns = (
     {
         accessorKey: "supplier.name",
         header: "Supplier",
+        cell: ({ row }) => {
+            const supplier = row.original.supplier;
+
+            return (
+                <span>
+                    {supplier.name}[{supplier.id}]
+                </span>
+            );
+        },
     },
     {
         accessorKey: "name",
