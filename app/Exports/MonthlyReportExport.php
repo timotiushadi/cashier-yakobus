@@ -165,6 +165,8 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                         // Merge cells for "Pay to Vendor" column vertically for each supplier
                         $startRow = $rowCounter;
                         $endRow = $rowCounter + $productCount - 1;
+                        $sheet->mergeCells("A{$startRow}:A{$endRow}");
+                        $sheet->mergeCells("B{$startRow}:B{$endRow}");
                         $sheet->mergeCells("K{$startRow}:K{$endRow}");
                     }
 
@@ -184,16 +186,17 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                 $sheet->mergeCells('C1:C2'); // Product (merged across two rows)
                 $sheet->mergeCells('D1:F1'); // Quantity (In, Out)
                 $sheet->mergeCells('G1:H1'); // Price (Selling, After Tribute)
-                $sheet->mergeCells('J1:K1'); // Total (To Church, To Pay)
+                $sheet->mergeCells('I1:K1'); // Total (To Church, To Pay)
 
                 // Styling merge cels
                 $sheet->getStyle('A1:K2')->getAlignment()->setHorizontal('center');
                 $sheet->getStyle('A1:K2')->getAlignment()->setVertical('center');
                 $sheet->getStyle('A1:K2')->getFont()->setBold(true);
 
-                // Center align the "Pay to Vendor" column both vertically and horizontally
-                $sheet->getStyle("K3:J" . ($rowCounter - 2))->getAlignment()->setHorizontal('right');
-                $sheet->getStyle("K3:J" . ($rowCounter - 2))->getAlignment()->setVertical('center');
+                // Center align all column both vertically and horizontally
+                $sheet->getStyle("A3:K" . ($rowCounter - 1))->getAlignment()->setHorizontal('center');
+                $sheet->getStyle("A3:K" . ($rowCounter - 1))->getAlignment()->setVertical('center');
+                // dd($rowCounter);
 
                 // Freeze pane
                 $sheet->freezePane('A3');

@@ -359,7 +359,7 @@ export default function Index({ auth }) {
                                         <div className="flex flex-col items-center space-y-1 col-span-1">
                                             <InputLabel
                                                 htmlFor={`price-${index}`}
-                                                value="Unit Price"
+                                                value="Price"
                                             />
                                             <h4
                                                 id={`price-${index}`}
@@ -399,7 +399,7 @@ export default function Index({ auth }) {
                                                     id={`quantity-${index}`}
                                                     type="number"
                                                     min={1}
-                                                    className="w-16 text-center"
+                                                    className="text-xs w-12 text-center"
                                                     value={product.quantity}
                                                     onChange={(e) =>
                                                         handleQuantityChange(
@@ -433,7 +433,7 @@ export default function Index({ auth }) {
                                         <div className="flex flex-col items-center space-y-1 col-span-1">
                                             <InputLabel
                                                 htmlFor={`totalPrice-${index}`}
-                                                value="Total Price"
+                                                value="Total"
                                             />
                                             <h4
                                                 id={`totalPrice-${index}`}
