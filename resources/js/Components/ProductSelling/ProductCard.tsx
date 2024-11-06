@@ -42,7 +42,7 @@ export default function ProductCard({ product, onAddToCart }) {
     // console.log(product);
     return (
         <Card
-            className={`${getCategoryBgColor(product.product_category.name)} shadow-lg rounded-lg overflow-hidden w-[270px] lg:w-[350px] h-min`}
+            className={`${getCategoryBgColor(product.product_category.name)} shadow-lg rounded-lg overflow-hidden sm:w-[210px] w-[230px] lg:w-[350px] h-min`}
         >
             <CardHeader>
                 <CardTitle className="text-lg font-bold text-gray-800">

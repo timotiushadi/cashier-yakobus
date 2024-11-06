@@ -293,7 +293,7 @@ export default function Index({ auth }) {
                                 defaultValue={Object.keys(products)[0]}
                                 className="w-full"
                             >
-                                <TabsList className="w-full flex justify-between gap-4">
+                                <TabsList className="w-full flex justify-between">
                                     {Object.keys(products).map(
                                         (categoryName) => (
                                             <TabsTrigger
@@ -310,7 +310,7 @@ export default function Index({ auth }) {
                                         key={categoryName}
                                         value={categoryName}
                                     >
-                                        <div className="py-4 grid grid-cols-3 lg:grid-cols-5 justify-items-center max-h-[450px] gap-4 overflow-y-auto">
+                                        <div className="py-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 justify-items-center max-h-[450px] gap-4 overflow-y-auto">
                                             {products[categoryName].map(
                                                 (product) => (
                                                     <ProductCard
