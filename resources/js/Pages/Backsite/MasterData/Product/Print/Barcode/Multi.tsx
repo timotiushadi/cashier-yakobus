@@ -33,29 +33,29 @@ export default function Barcode({ product, barcodes }) {
         <div className="container mx-auto py-4">
             <div
                 ref={barcodeContainerRef}
-                className="grid grid-cols-2 gap-2 md:grid-cols-5 lg:grid-cols-10 print:grid-cols-5"
+                className="grid grid-cols-5 print:grid-cols-5 gap-1"
             >
                 {barcodes.map((barcode, index) => (
                     <div
                         key={index}
-                        className="barcode-container border p-2 text-center"
+                        className="barcode-container border-2 rounded-md p-2 text-center"
                     >
                         <div className="flex justify-between mb-1">
-                            <p className="font-bold text-md">
+                            <p className="font-bold text-sm">
                                 {formatRupiah(product.selling_price)}
                             </p>
-                            <p className="border px-2 rounded-md bg-primary text-white text-sm font-bold">
+                            <p className="border px-1.5 rounded-md bg-primary text-white text-xs font-bold">
                                 {product.supplier.id}
                             </p>
                         </div>
                         <img
                             src={`data:image/png;base64,${barcode}`}
                             alt={`Barcode ${index + 1}`}
-                            className="w-32 h-8"
+                            className="w-full h-6"
                         />
-                        <p>{product.barcode}</p>
-                        <div className="text-center text-sm">
-                            <p className="font-bold uppercase">
+                        <div className="flex justify-between text-xs/4 gap-2">
+                            <p>{product.barcode}</p>
+                            <p className="font-bold tracking-tighter truncate ...">
                                 {product.name}
                             </p>
                         </div>

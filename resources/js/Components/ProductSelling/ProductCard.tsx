@@ -42,16 +42,16 @@ export default function ProductCard({ product, onAddToCart }) {
     // console.log(product);
     return (
         <Card
-            className={`${getCategoryBgColor(product.product_category.name)} shadow-lg rounded-lg overflow-hidden w-[300px] lg:w-[350px] h-min`}
+            className={`${getCategoryBgColor(product.product_category.name)} shadow-lg rounded-lg overflow-hidden w-[270px] lg:w-[350px] h-min`}
         >
             <CardHeader>
-                <CardTitle className="text-lg font-bold text-gray-800 mb-2">
+                <CardTitle className="text-lg font-bold text-gray-800">
                     <div className="flex justify-between">
-                        <span className="whitespace-nowrap overflow-x-hidden w-36">
+                        <span className="whitespace-nowrap overflow-x-hidden max-w-24 truncate">
                             {product.name}
                         </span>
                         <div className="flex justify-between gap-4 text-md">
-                            <span className="text-red-600 whitespace-nowrap w-20 text-right overflow-x-hidden">
+                            <span className="text-red-600 whitespace-nowrap max-w-16 text-right overflow-x-hidden">
                                 {product.supplier.name}
                             </span>
                             <span className="border px-2 py-0 rounded-lg bg-white text-primary text-2xl h-8 flex items-center justify-center">
