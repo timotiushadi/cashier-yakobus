@@ -195,7 +195,6 @@ export default function Index({ auth }) {
     };
 
     const fetchProductDetails = async (barcode) => {
-        setLoading(true);
         try {
             const response = await axios.get(
                 route("api.product.item", barcode),
@@ -212,7 +211,6 @@ export default function Index({ auth }) {
                     variant: "destructive",
                     duration: 800,
                 });
-                refocus();
             } else {
                 // Create a product object to add to the cart
                 const newProduct = {
@@ -235,12 +233,11 @@ export default function Index({ auth }) {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: error.response.data.message,
+                description: error.response.data.error,
+                duration: 2000,
             });
-        } finally {
-            setLoading(false);
-            refocus();
         }
+        refocus();
     };
 
     const formatRupiah = (value: number) => {
@@ -255,6 +252,7 @@ export default function Index({ auth }) {
 
     const refocus = () => {
         barcodeInputRef.current?.focus();
+        console.log("Refocusing...");
     };
 
     useEffect(() => {
@@ -265,7 +263,6 @@ export default function Index({ auth }) {
     }, []);
 
     useEffect(() => {
-        console.log(cart);
         calculateTotalPayment();
     }, [cart]);
 
@@ -276,6 +273,7 @@ export default function Index({ auth }) {
             {/* Barcode Card */}
             <div className="px-4">
                 <BarcodeCard
+                    barcodeInputRef={barcodeInputRef}
                     onBarcodeSubmit={fetchProductDetails}
                     loading={loading}
                 />
@@ -293,7 +291,7 @@ export default function Index({ auth }) {
                                 defaultValue={Object.keys(products)[0]}
                                 className="w-full"
                             >
-                                <TabsList className="w-full flex justify-between">
+                                <TabsList className="w-full flex flex-wrap min-h-fit justify-between">
                                     {Object.keys(products).map(
                                         (categoryName) => (
                                             <TabsTrigger
@@ -310,7 +308,7 @@ export default function Index({ auth }) {
                                         key={categoryName}
                                         value={categoryName}
                                     >
-                                        <div className="py-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 justify-items-center max-h-[450px] gap-4 overflow-y-auto">
+                                        <div className="py-4 flex flex-row flex-wrap justify-items-center max-h-[450px] gap-4 overflow-y-auto">
                                             {products[categoryName].map(
                                                 (product) => (
                                                     <ProductCard
@@ -399,7 +397,7 @@ export default function Index({ auth }) {
                                                     id={`quantity-${index}`}
                                                     type="number"
                                                     min={1}
-                                                    className="text-xs w-12 text-center"
+                                                    className="text-xs w-14 text-center"
                                                     value={product.quantity}
                                                     onChange={(e) =>
                                                         handleQuantityChange(
@@ -501,9 +499,15 @@ export default function Index({ auth }) {
                             {/* Refund */}
                             <div className="flex justify-between items-center">
                                 <h5 className="font-semibold">Refund:</h5>
-                                <span className="text-red-500 font-semibold">
-                                    {formatRupiah(refund)}
-                                </span>
+                                {refund > 0 ? (
+                                    <span className="text-green-500 font-semibold">
+                                        {formatRupiah(refund)}
+                                    </span>
+                                ) : (
+                                    <span className="text-red-500 font-semibold">
+                                        {formatRupiah(refund)}
+                                    </span>
+                                )}
                             </div>
                             {/* Payment Method */}
                             <div>

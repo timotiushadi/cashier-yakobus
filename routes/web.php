@@ -101,6 +101,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::post('/store', [SupplierController::class, 'store'])->name('store');
         Route::get('/edit/{id}', [SupplierController::class, 'edit'])->name('edit');
         Route::patch('/update/{id}', [SupplierController::class, 'update'])->name('update');
+        Route::patch('/update-product/{id}', [SupplierController::class, 'updateSupplierProduct'])->name('update.product');
         Route::delete('/delete/{id}', [SupplierController::class, 'delete'])->name('delete');
     });
 

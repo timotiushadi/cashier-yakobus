@@ -15,7 +15,6 @@ import { Head, Link, useForm } from "@inertiajs/react";
 import { useEffect } from "react";
 
 export default function ProductEdit({ auth, product, categories }) {
-    console.log(product);
     const { data, setData, patch, errors, processing, recentlySuccessful } =
         useForm({
             supplier_id: product.supplier_id,

@@ -1,9 +1,12 @@
 import InputError from "@/Components/InputError";
 import TextInput from "@/Components/TextInput";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
-export default function BarcodeCard({ onBarcodeSubmit, loading }) {
-    const barcodeInputRef = useRef(null);
+export default function BarcodeCard({
+    barcodeInputRef,
+    onBarcodeSubmit,
+    loading,
+}) {
     const [tempBarcode, setTempBarcode] = useState("");
     const [errors, setErrors] = useState("");
 
@@ -19,7 +22,7 @@ export default function BarcodeCard({ onBarcodeSubmit, loading }) {
             } catch (error) {
                 setErrors("Failed to process the barcode. Try again.");
             } finally {
-                barcodeInputRef.current?.focus();
+                barcodeInputRef.current.focus();
             }
         }
     };

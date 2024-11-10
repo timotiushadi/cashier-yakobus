@@ -1,13 +1,28 @@
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import TextInput from "@/Components/TextInput";
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "@/Components/ui/accordion";
 import { Button } from "@/Components/ui/button";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/Components/ui/select";
+import { Separator } from "@/Components/ui/separator";
 import { toast } from "@/hooks/use-toast";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Transition } from "@headlessui/react";
 import { Head, Link, useForm } from "@inertiajs/react";
 
-export default function ProductEdit({ auth, supplier }) {
+export default function ProductEdit({ auth, supplier, categories }) {
+    console.log(supplier);
     const { data, setData, patch, errors, processing, recentlySuccessful } =
         useForm({
             name: supplier.name,
@@ -16,12 +31,22 @@ export default function ProductEdit({ auth, supplier }) {
             charity_rate: supplier.charity_rate,
             bca_account_number: supplier.bca_account_number,
             bca_account_name: supplier.bca_account_name,
+            products: supplier.product.map((product) => ({
+                id: product.id,
+                name: product.name,
+                category_id: product.category_id,
+                selling_price: product.selling_price,
+                stock_quantity: product.stock_quantity,
+                initial_quantity: product.initial_quantity,
+                barcode: product.barcode,
+                return_price: product.return_price,
+                is_selling: product.is_selling,
+            })),
         });
 
-    const submit = (e) => {
+    const submitEditSupplier = (e) => {
         e.preventDefault();
 
-        // Prepare cleaned data
         const formData = {
             name: data.name,
             contact: data.contact,
@@ -36,15 +61,54 @@ export default function ProductEdit({ auth, supplier }) {
             preserveScroll: true,
             onError: (errors) => {
                 toast({
-                    title: "Success",
-                    description: errors.message,
+                    title: "Error",
+                    description: errors.message || "An error occurred",
                     duration: 1500,
+                    variant: "destructive",
                 });
             },
             onSuccess: () => {
                 toast({
                     title: "Success",
                     description: "Supplier has been updated",
+                    duration: 1500,
+                });
+            },
+        });
+    };
+
+    // Handle Product Update
+    const submitEditProduct = (product) => (e) => {
+        e.preventDefault();
+
+        const updatedProduct = data.products.find((p) => p.id === product.id);
+
+        const formData = {
+            name: updatedProduct.name,
+            selling_price: updatedProduct.selling_price,
+            stock_quantity: updatedProduct.stock_quantity,
+            initial_quantity: updatedProduct.initial_quantity,
+            barcode: updatedProduct.barcode,
+            return_price: updatedProduct.return_price,
+            is_selling: updatedProduct.is_selling,
+            category_id: updatedProduct.category_id,
+        };
+
+        patch(route("backsite.supplier.update.product", product.id), {
+            data: formData,
+            preserveScroll: true,
+            onError: (errors) => {
+                toast({
+                    title: "Error",
+                    description: errors.message || "An error occurred",
+                    duration: 1500,
+                    variant: "destructive",
+                });
+            },
+            onSuccess: () => {
+                toast({
+                    title: "Success",
+                    description: `Product "${product.name}" has been updated`,
                     duration: 1500,
                 });
             },
@@ -60,14 +124,14 @@ export default function ProductEdit({ auth, supplier }) {
                 </h2>
             }
         >
-            <Head title="Edit Product" />
+            <Head title="Edit Supplier" />
 
             <div className="py-12">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 flex flex-col md:flex-row gap-4">
+                    <div className="bg-white overflow-hidden w-full max-w-full shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
                             {/* Content here */}
-                            <section className="max-w-xl">
+                            <section className="w-full">
                                 <header>
                                     <h2 className="text-lg font-medium text-gray-900">
                                         Supplier information
@@ -78,9 +142,10 @@ export default function ProductEdit({ auth, supplier }) {
                                         information
                                     </p>
                                 </header>
+                                <Separator className="my-4" />
 
                                 <form
-                                    onSubmit={submit}
+                                    onSubmit={submitEditSupplier}
                                     className="mt-6 space-y-6"
                                 >
                                     <div>
@@ -264,6 +329,249 @@ export default function ProductEdit({ auth, supplier }) {
                                         </Transition>
                                     </div>
                                 </form>
+                            </section>
+                        </div>
+                    </div>
+                    <div className="bg-white overflow-hidden w-full max-w-full shadow-sm sm:rounded-lg">
+                        <div className="p-6 text-gray-900">
+                            <section className="w-full">
+                                <header>
+                                    <h2 className="text-lg font-medium text-gray-900">
+                                        Product Information
+                                    </h2>
+                                    <p className="mt-1 text-sm text-gray-600">
+                                        Change product information.
+                                    </p>
+                                </header>
+                                <Separator className="my-4" />
+                                <div>
+                                    <Accordion
+                                        type="single"
+                                        collapsible
+                                        className="w-full"
+                                    >
+                                        {data.products.map((product) => (
+                                            <AccordionItem
+                                                key={product.id}
+                                                value={product.id.toString()}
+                                            >
+                                                <AccordionTrigger>
+                                                    {"[" + product.id + "]"}
+                                                    {product.name} - Stock:{" "}
+                                                    {product.stock_quantity}
+                                                </AccordionTrigger>
+                                                <AccordionContent>
+                                                    <form
+                                                        onSubmit={submitEditProduct(
+                                                            product,
+                                                        )}
+                                                    >
+                                                        <div className="space-y-4">
+                                                            {/* Category Selection */}
+                                                            <div>
+                                                                <Select
+                                                                    value={product.category_id.toString()}
+                                                                    onValueChange={(
+                                                                        value,
+                                                                    ) => {
+                                                                        setData(
+                                                                            "products",
+                                                                            data.products.map(
+                                                                                (
+                                                                                    p,
+                                                                                ) =>
+                                                                                    p.id ===
+                                                                                    product.id
+                                                                                        ? {
+                                                                                              ...p,
+                                                                                              category_id:
+                                                                                                  value,
+                                                                                          }
+                                                                                        : p,
+                                                                            ),
+                                                                        );
+                                                                    }}
+                                                                >
+                                                                    <SelectTrigger>
+                                                                        <SelectValue placeholder="Select a category" />
+                                                                    </SelectTrigger>
+                                                                    <SelectContent>
+                                                                        {categories.map(
+                                                                            (
+                                                                                category,
+                                                                            ) => (
+                                                                                <SelectItem
+                                                                                    key={
+                                                                                        category.id
+                                                                                    }
+                                                                                    value={category.id.toString()}
+                                                                                >
+                                                                                    {
+                                                                                        category.name
+                                                                                    }
+                                                                                </SelectItem>
+                                                                            ),
+                                                                        )}
+                                                                    </SelectContent>
+                                                                </Select>
+                                                            </div>
+
+                                                            {/* Product Name */}
+                                                            <div>
+                                                                <InputLabel
+                                                                    htmlFor={`name-${product.id}`}
+                                                                    value="Name"
+                                                                />
+                                                                <TextInput
+                                                                    id={`name-${product.id}`}
+                                                                    className="mt-1 block w-full"
+                                                                    onChange={(
+                                                                        e,
+                                                                    ) =>
+                                                                        setData(
+                                                                            "products",
+                                                                            data.products.map(
+                                                                                (
+                                                                                    p,
+                                                                                ) =>
+                                                                                    p.id ===
+                                                                                    product.id
+                                                                                        ? {
+                                                                                              ...p,
+                                                                                              name: e
+                                                                                                  .target
+                                                                                                  .value,
+                                                                                          }
+                                                                                        : p,
+                                                                            ),
+                                                                        )
+                                                                    }
+                                                                    value={
+                                                                        product.name
+                                                                    }
+                                                                    required
+                                                                    autoComplete="name"
+                                                                />
+                                                                <InputError
+                                                                    className="mt-2"
+                                                                    message={
+                                                                        errors[
+                                                                            `products.${product.id}.name`
+                                                                        ]
+                                                                    }
+                                                                />
+                                                            </div>
+
+                                                            {/* Selling Price */}
+                                                            <div>
+                                                                <InputLabel
+                                                                    htmlFor={`selling_price-${product.id}`}
+                                                                    value="Selling Price"
+                                                                />
+                                                                <TextInput
+                                                                    id={`selling_price-${product.id}`}
+                                                                    type="text"
+                                                                    className="mt-1 block w-full"
+                                                                    onChange={(
+                                                                        e,
+                                                                    ) =>
+                                                                        setData(
+                                                                            "products",
+                                                                            data.products.map(
+                                                                                (
+                                                                                    p,
+                                                                                ) =>
+                                                                                    p.id ===
+                                                                                    product.id
+                                                                                        ? {
+                                                                                              ...p,
+                                                                                              selling_price:
+                                                                                                  e
+                                                                                                      .target
+                                                                                                      .value,
+                                                                                          }
+                                                                                        : p,
+                                                                            ),
+                                                                        )
+                                                                    }
+                                                                    value={
+                                                                        product.selling_price
+                                                                    }
+                                                                />
+                                                                <InputError
+                                                                    className="mt-2"
+                                                                    message={
+                                                                        errors[
+                                                                            `products.${product.id}.selling_price`
+                                                                        ]
+                                                                    }
+                                                                />
+                                                            </div>
+
+                                                            {/* Stock Quantity */}
+                                                            <div>
+                                                                <InputLabel
+                                                                    htmlFor={`stock_quantity-${product.id}`}
+                                                                    value="Stock Quantity"
+                                                                />
+                                                                <TextInput
+                                                                    id={`stock_quantity-${product.id}`}
+                                                                    type="text"
+                                                                    className="mt-1 block w-full"
+                                                                    onChange={(
+                                                                        e,
+                                                                    ) =>
+                                                                        setData(
+                                                                            "products",
+                                                                            data.products.map(
+                                                                                (
+                                                                                    p,
+                                                                                ) =>
+                                                                                    p.id ===
+                                                                                    product.id
+                                                                                        ? {
+                                                                                              ...p,
+                                                                                              stock_quantity:
+                                                                                                  e
+                                                                                                      .target
+                                                                                                      .value,
+                                                                                          }
+                                                                                        : p,
+                                                                            ),
+                                                                        )
+                                                                    }
+                                                                    value={
+                                                                        product.stock_quantity
+                                                                    }
+                                                                />
+                                                                <InputError
+                                                                    className="mt-2"
+                                                                    message={
+                                                                        errors[
+                                                                            `products.${product.id}.stock_quantity`
+                                                                        ]
+                                                                    }
+                                                                />
+                                                            </div>
+
+                                                            {/* Submit Button */}
+                                                            <div className="flex items-center gap-4 mt-4">
+                                                                <Button
+                                                                    disabled={
+                                                                        processing
+                                                                    }
+                                                                >
+                                                                    Update
+                                                                    Product
+                                                                </Button>
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </AccordionContent>
+                                            </AccordionItem>
+                                        ))}
+                                    </Accordion>
+                                </div>
                             </section>
                         </div>
                     </div>

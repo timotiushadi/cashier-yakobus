@@ -33,12 +33,12 @@ export default function Barcode({ product, barcodes }) {
         <div className="container mx-auto py-4">
             <div
                 ref={barcodeContainerRef}
-                className="grid grid-cols-5 print:grid-cols-5 gap-1"
+                className="grid grid-cols-5 print:grid-cols-5"
             >
                 {barcodes.map((barcode, index) => (
                     <div
                         key={index}
-                        className="barcode-container border-2 rounded-md p-2 text-center"
+                        className="barcode-container border p-2 text-center"
                     >
                         <div className="flex justify-between mb-1">
                             <p className="font-bold text-sm">
