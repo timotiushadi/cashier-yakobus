@@ -1,405 +1,469 @@
 {
-  "_ApplicationLogo-52910926.js": {
-    "file": "assets/ApplicationLogo-52910926.js",
+  "_ApplicationLogo-966e7f7f.js": {
+    "file": "assets/ApplicationLogo-966e7f7f.js",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_AuthenticatedLayout-367aced4.js": {
-    "file": "assets/AuthenticatedLayout-367aced4.js",
+  "_AuthenticatedLayout-b67a7912.js": {
+    "file": "assets/AuthenticatedLayout-b67a7912.js",
     "imports": [
       "resources/js/app.tsx",
-      "_ApplicationLogo-52910926.js",
-      "_transition-55fcac52.js",
-      "_toaster-0facc14c.js",
-      "_utils-5c95e340.js"
+      "_ApplicationLogo-966e7f7f.js",
+      "_transition-5466f861.js",
+      "_toaster-65c61987.js",
+      "_utils-03c0c150.js",
+      "_index-dc17d100.js"
     ]
   },
-  "_Checkbox-e016bed8.js": {
-    "file": "assets/Checkbox-e016bed8.js",
+  "_Checkbox-9fafead7.js": {
+    "file": "assets/Checkbox-9fafead7.js",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_GuestLayout-fcdd15b4.js": {
-    "file": "assets/GuestLayout-fcdd15b4.js",
+  "_Combination-9de06a5e.js": {
+    "file": "assets/Combination-9de06a5e.js",
     "imports": [
       "resources/js/app.tsx",
-      "_ApplicationLogo-52910926.js"
+      "_utils-03c0c150.js",
+      "_toaster-65c61987.js"
     ]
   },
-  "_InputError-97b523cb.js": {
-    "file": "assets/InputError-97b523cb.js",
-    "imports": [
-      "resources/js/app.tsx"
-    ]
-  },
-  "_InputLabel-83127703.js": {
-    "file": "assets/InputLabel-83127703.js",
-    "imports": [
-      "resources/js/app.tsx"
-    ]
-  },
-  "_PrimaryButton-443ce49d.js": {
-    "file": "assets/PrimaryButton-443ce49d.js",
-    "imports": [
-      "resources/js/app.tsx"
-    ]
-  },
-  "_TextInput-fdd104a4.js": {
-    "file": "assets/TextInput-fdd104a4.js",
-    "imports": [
-      "resources/js/app.tsx"
-    ]
-  },
-  "_alert-dialog-f958a462.js": {
-    "file": "assets/alert-dialog-f958a462.js",
+  "_GuestLayout-e2653c27.js": {
+    "file": "assets/GuestLayout-e2653c27.js",
     "imports": [
       "resources/js/app.tsx",
-      "_toaster-0facc14c.js",
-      "_utils-5c95e340.js",
-      "_check-7f5145fc.js",
-      "_button-20f1fda5.js"
+      "_ApplicationLogo-966e7f7f.js"
     ]
   },
-  "_button-20f1fda5.js": {
-    "file": "assets/button-20f1fda5.js",
+  "_InputError-9cdb3281.js": {
+    "file": "assets/InputError-9cdb3281.js",
     "imports": [
-      "resources/js/app.tsx",
-      "_utils-5c95e340.js"
+      "resources/js/app.tsx"
     ]
   },
-  "_check-7f5145fc.js": {
-    "file": "assets/check-7f5145fc.js",
+  "_InputLabel-9be3b0d3.js": {
+    "file": "assets/InputLabel-9be3b0d3.js",
+    "imports": [
+      "resources/js/app.tsx"
+    ]
+  },
+  "_PrimaryButton-35915396.js": {
+    "file": "assets/PrimaryButton-35915396.js",
+    "imports": [
+      "resources/js/app.tsx"
+    ]
+  },
+  "_SellingLayout-8679701c.js": {
+    "file": "assets/SellingLayout-8679701c.js",
     "imports": [
       "resources/js/app.tsx",
-      "_utils-5c95e340.js",
-      "_toaster-0facc14c.js",
-      "_floating-ui.dom-c1add702.js"
+      "_InputError-9cdb3281.js",
+      "_TextInput-929d5f18.js",
+      "_alert-dialog-85e59683.js",
+      "_button-2cd74384.js",
+      "_toaster-65c61987.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_separator-f924e3ea.js"
+    ]
+  },
+  "_TextInput-929d5f18.js": {
+    "file": "assets/TextInput-929d5f18.js",
+    "imports": [
+      "resources/js/app.tsx"
+    ]
+  },
+  "_alert-dialog-85e59683.js": {
+    "file": "assets/alert-dialog-85e59683.js",
+    "imports": [
+      "resources/js/app.tsx",
+      "_toaster-65c61987.js",
+      "_utils-03c0c150.js",
+      "_Combination-9de06a5e.js",
+      "_button-2cd74384.js"
+    ]
+  },
+  "_button-2cd74384.js": {
+    "file": "assets/button-2cd74384.js",
+    "imports": [
+      "resources/js/app.tsx",
+      "_utils-03c0c150.js"
+    ]
+  },
+  "_check-7df0d147.js": {
+    "file": "assets/check-7df0d147.js",
+    "imports": [
+      "resources/js/app.tsx",
+      "_floating-ui.dom-c1add702.js",
+      "_toaster-65c61987.js",
+      "_utils-03c0c150.js"
     ]
   },
   "_floating-ui.dom-c1add702.js": {
     "file": "assets/floating-ui.dom-c1add702.js"
   },
-  "_index-38c84f02.js": {
-    "file": "assets/index-38c84f02.js",
+  "_index-c01847bc.js": {
+    "file": "assets/index-c01847bc.js",
     "imports": [
       "resources/js/app.tsx",
-      "_toaster-0facc14c.js",
-      "_utils-5c95e340.js"
+      "_toaster-65c61987.js",
+      "_utils-03c0c150.js",
+      "_index-dc17d100.js"
     ]
   },
-  "_select-daa2382f.js": {
-    "file": "assets/select-daa2382f.js",
+  "_index-dc17d100.js": {
+    "file": "assets/index-dc17d100.js",
     "imports": [
       "resources/js/app.tsx",
-      "_toaster-0facc14c.js",
-      "_utils-5c95e340.js",
-      "_check-7f5145fc.js"
+      "_toaster-65c61987.js"
     ]
   },
-  "_separator-ed5eaf8a.js": {
-    "file": "assets/separator-ed5eaf8a.js",
-    "imports": [
-      "resources/js/app.tsx",
-      "_toaster-0facc14c.js",
-      "_utils-5c95e340.js"
-    ]
-  },
-  "_table-2a8aaae9.js": {
-    "file": "assets/table-2a8aaae9.js",
-    "imports": [
-      "_toaster-0facc14c.js",
-      "resources/js/app.tsx",
-      "_utils-5c95e340.js",
-      "_check-7f5145fc.js",
-      "_index-38c84f02.js"
-    ]
-  },
-  "_toaster-0facc14c.js": {
-    "file": "assets/toaster-0facc14c.js",
-    "imports": [
-      "resources/js/app.tsx",
-      "_utils-5c95e340.js"
-    ]
-  },
-  "_transition-55fcac52.js": {
-    "file": "assets/transition-55fcac52.js",
+  "_receipt-31b00b1d.js": {
+    "css": [
+      "assets/receipt-95a6d756.css"
+    ],
+    "file": "assets/receipt-31b00b1d.js",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_utils-5c95e340.js": {
-    "file": "assets/utils-5c95e340.js",
+  "_select-ed0deb83.js": {
+    "file": "assets/select-ed0deb83.js",
+    "imports": [
+      "resources/js/app.tsx",
+      "_toaster-65c61987.js",
+      "_utils-03c0c150.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js"
+    ]
+  },
+  "_separator-f924e3ea.js": {
+    "file": "assets/separator-f924e3ea.js",
+    "imports": [
+      "resources/js/app.tsx",
+      "_toaster-65c61987.js",
+      "_utils-03c0c150.js"
+    ]
+  },
+  "_table-caa4e158.js": {
+    "file": "assets/table-caa4e158.js",
+    "imports": [
+      "_toaster-65c61987.js",
+      "resources/js/app.tsx",
+      "_utils-03c0c150.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
+      "_index-c01847bc.js"
+    ]
+  },
+  "_toaster-65c61987.js": {
+    "file": "assets/toaster-65c61987.js",
+    "imports": [
+      "resources/js/app.tsx",
+      "_utils-03c0c150.js"
+    ]
+  },
+  "_transition-5466f861.js": {
+    "file": "assets/transition-5466f861.js",
     "imports": [
       "resources/js/app.tsx"
     ]
+  },
+  "_utils-03c0c150.js": {
+    "file": "assets/utils-03c0c150.js",
+    "imports": [
+      "resources/js/app.tsx"
+    ]
+  },
+  "multi-barcode-print.css": {
+    "file": "assets/multi-barcode-print-7c76fb9b.css",
+    "src": "multi-barcode-print.css"
+  },
+  "receipt.css": {
+    "file": "assets/receipt-95a6d756.css",
+    "src": "receipt.css"
   },
   "resources/js/Pages/Auth/ConfirmPassword.tsx": {
-    "file": "assets/ConfirmPassword-7c90884f.js",
+    "file": "assets/ConfirmPassword-8fedae4c.js",
     "imports": [
       "resources/js/app.tsx",
-      "_GuestLayout-fcdd15b4.js",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_PrimaryButton-443ce49d.js",
-      "_TextInput-fdd104a4.js",
-      "_ApplicationLogo-52910926.js"
+      "_GuestLayout-e2653c27.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_PrimaryButton-35915396.js",
+      "_TextInput-929d5f18.js",
+      "_ApplicationLogo-966e7f7f.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Auth/ConfirmPassword.tsx"
   },
   "resources/js/Pages/Auth/ForgotPassword.tsx": {
-    "file": "assets/ForgotPassword-ea2d22ba.js",
+    "file": "assets/ForgotPassword-4cf4d775.js",
     "imports": [
       "resources/js/app.tsx",
-      "_GuestLayout-fcdd15b4.js",
-      "_InputError-97b523cb.js",
-      "_PrimaryButton-443ce49d.js",
-      "_TextInput-fdd104a4.js",
-      "_ApplicationLogo-52910926.js"
+      "_GuestLayout-e2653c27.js",
+      "_InputError-9cdb3281.js",
+      "_PrimaryButton-35915396.js",
+      "_TextInput-929d5f18.js",
+      "_ApplicationLogo-966e7f7f.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Auth/ForgotPassword.tsx"
   },
   "resources/js/Pages/Auth/Login.tsx": {
-    "file": "assets/Login-9a652a2a.js",
+    "file": "assets/Login-29fd390d.js",
     "imports": [
       "resources/js/app.tsx",
-      "_Checkbox-e016bed8.js",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_PrimaryButton-443ce49d.js",
-      "_TextInput-fdd104a4.js",
-      "_button-20f1fda5.js",
-      "_GuestLayout-fcdd15b4.js",
-      "_utils-5c95e340.js",
-      "_ApplicationLogo-52910926.js"
+      "_Checkbox-9fafead7.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_PrimaryButton-35915396.js",
+      "_TextInput-929d5f18.js",
+      "_button-2cd74384.js",
+      "_GuestLayout-e2653c27.js",
+      "_utils-03c0c150.js",
+      "_ApplicationLogo-966e7f7f.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Auth/Login.tsx"
   },
   "resources/js/Pages/Auth/Register.tsx": {
-    "file": "assets/Register-d5dadc43.js",
+    "file": "assets/Register-6615e1c3.js",
     "imports": [
       "resources/js/app.tsx",
-      "_GuestLayout-fcdd15b4.js",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_PrimaryButton-443ce49d.js",
-      "_TextInput-fdd104a4.js",
-      "_ApplicationLogo-52910926.js"
+      "_GuestLayout-e2653c27.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_PrimaryButton-35915396.js",
+      "_TextInput-929d5f18.js",
+      "_ApplicationLogo-966e7f7f.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Auth/Register.tsx"
   },
   "resources/js/Pages/Auth/ResetPassword.tsx": {
-    "file": "assets/ResetPassword-ba48f894.js",
+    "file": "assets/ResetPassword-97e0190c.js",
     "imports": [
       "resources/js/app.tsx",
-      "_GuestLayout-fcdd15b4.js",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_PrimaryButton-443ce49d.js",
-      "_TextInput-fdd104a4.js",
-      "_ApplicationLogo-52910926.js"
+      "_GuestLayout-e2653c27.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_PrimaryButton-35915396.js",
+      "_TextInput-929d5f18.js",
+      "_ApplicationLogo-966e7f7f.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Auth/ResetPassword.tsx"
   },
   "resources/js/Pages/Auth/VerifyEmail.tsx": {
-    "file": "assets/VerifyEmail-6aa1369f.js",
+    "file": "assets/VerifyEmail-cc9da366.js",
     "imports": [
       "resources/js/app.tsx",
-      "_GuestLayout-fcdd15b4.js",
-      "_PrimaryButton-443ce49d.js",
-      "_ApplicationLogo-52910926.js"
+      "_GuestLayout-e2653c27.js",
+      "_PrimaryButton-35915396.js",
+      "_ApplicationLogo-966e7f7f.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Auth/VerifyEmail.tsx"
   },
   "resources/js/Pages/Backsite/ManagementAccess/Permission/Index.tsx": {
-    "file": "assets/Index-ad8617ff.js",
+    "file": "assets/Index-9eb80c2c.js",
     "imports": [
       "resources/js/app.tsx",
-      "_button-20f1fda5.js",
-      "_table-2a8aaae9.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_utils-5c95e340.js",
-      "_toaster-0facc14c.js",
-      "_check-7f5145fc.js",
+      "_button-2cd74384.js",
+      "_table-caa4e158.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_utils-03c0c150.js",
+      "_toaster-65c61987.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js",
-      "_index-38c84f02.js",
-      "_ApplicationLogo-52910926.js",
-      "_transition-55fcac52.js"
+      "_index-c01847bc.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_transition-5466f861.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/ManagementAccess/Permission/Index.tsx"
   },
   "resources/js/Pages/Backsite/ManagementAccess/Role/Edit.tsx": {
-    "file": "assets/Edit-13bb959d.js",
+    "file": "assets/Edit-9ea8e1f2.js",
     "imports": [
       "resources/js/app.tsx",
-      "_toaster-0facc14c.js",
+      "_toaster-65c61987.js",
       "_floating-ui.dom-c1add702.js",
-      "_InputLabel-83127703.js",
-      "_button-20f1fda5.js",
-      "_separator-ed5eaf8a.js",
-      "_TextInput-fdd104a4.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_utils-5c95e340.js",
-      "_ApplicationLogo-52910926.js",
-      "_transition-55fcac52.js"
+      "_InputLabel-9be3b0d3.js",
+      "_button-2cd74384.js",
+      "_separator-f924e3ea.js",
+      "_TextInput-929d5f18.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_utils-03c0c150.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_transition-5466f861.js",
+      "_index-dc17d100.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/ManagementAccess/Role/Edit.tsx"
   },
   "resources/js/Pages/Backsite/ManagementAccess/Role/Index.tsx": {
-    "file": "assets/Index-41cf785c.js",
+    "file": "assets/Index-12b4ff84.js",
     "imports": [
       "resources/js/app.tsx",
-      "_button-20f1fda5.js",
-      "_table-2a8aaae9.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_utils-5c95e340.js",
-      "_toaster-0facc14c.js",
-      "_check-7f5145fc.js",
+      "_button-2cd74384.js",
+      "_table-caa4e158.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_utils-03c0c150.js",
+      "_toaster-65c61987.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js",
-      "_index-38c84f02.js",
-      "_ApplicationLogo-52910926.js",
-      "_transition-55fcac52.js"
+      "_index-c01847bc.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_transition-5466f861.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/ManagementAccess/Role/Index.tsx"
   },
   "resources/js/Pages/Backsite/ManagementAccess/User/Create.tsx": {
-    "file": "assets/Create-4ab6e92d.js",
+    "file": "assets/Create-1424808a.js",
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_TextInput-fdd104a4.js",
-      "_button-20f1fda5.js",
-      "_select-daa2382f.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_transition-55fcac52.js",
-      "_utils-5c95e340.js",
-      "_toaster-0facc14c.js",
-      "_check-7f5145fc.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_TextInput-929d5f18.js",
+      "_button-2cd74384.js",
+      "_select-ed0deb83.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_transition-5466f861.js",
+      "_utils-03c0c150.js",
+      "_toaster-65c61987.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js",
-      "_ApplicationLogo-52910926.js"
+      "_ApplicationLogo-966e7f7f.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/ManagementAccess/User/Create.tsx"
   },
   "resources/js/Pages/Backsite/ManagementAccess/User/Edit.tsx": {
-    "file": "assets/Edit-ac2023c0.js",
+    "file": "assets/Edit-9e91df35.js",
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_TextInput-fdd104a4.js",
-      "_button-20f1fda5.js",
-      "_select-daa2382f.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_transition-55fcac52.js",
-      "_utils-5c95e340.js",
-      "_toaster-0facc14c.js",
-      "_check-7f5145fc.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_TextInput-929d5f18.js",
+      "_button-2cd74384.js",
+      "_select-ed0deb83.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_transition-5466f861.js",
+      "_utils-03c0c150.js",
+      "_toaster-65c61987.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js",
-      "_ApplicationLogo-52910926.js"
+      "_ApplicationLogo-966e7f7f.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/ManagementAccess/User/Edit.tsx"
   },
   "resources/js/Pages/Backsite/ManagementAccess/User/Index.tsx": {
-    "file": "assets/Index-67b0ba2b.js",
+    "file": "assets/Index-46a98694.js",
     "imports": [
       "resources/js/app.tsx",
-      "_button-20f1fda5.js",
-      "_table-2a8aaae9.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_utils-5c95e340.js",
-      "_toaster-0facc14c.js",
-      "_check-7f5145fc.js",
+      "_button-2cd74384.js",
+      "_table-caa4e158.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_utils-03c0c150.js",
+      "_toaster-65c61987.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js",
-      "_index-38c84f02.js",
-      "_ApplicationLogo-52910926.js",
-      "_transition-55fcac52.js"
+      "_index-c01847bc.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_transition-5466f861.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/ManagementAccess/User/Index.tsx"
   },
   "resources/js/Pages/Backsite/MasterData/Product/Create.tsx": {
-    "file": "assets/Create-7c557d2d.js",
+    "file": "assets/Create-a5e22375.js",
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_TextInput-fdd104a4.js",
-      "_button-20f1fda5.js",
-      "_select-daa2382f.js",
-      "_toaster-0facc14c.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_transition-55fcac52.js",
-      "_utils-5c95e340.js",
-      "_check-7f5145fc.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_TextInput-929d5f18.js",
+      "_button-2cd74384.js",
+      "_select-ed0deb83.js",
+      "_toaster-65c61987.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_transition-5466f861.js",
+      "_utils-03c0c150.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js",
-      "_ApplicationLogo-52910926.js"
+      "_ApplicationLogo-966e7f7f.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/MasterData/Product/Create.tsx"
   },
   "resources/js/Pages/Backsite/MasterData/Product/Edit.tsx": {
-    "file": "assets/Edit-aebc2ad8.js",
+    "file": "assets/Edit-674691aa.js",
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_TextInput-fdd104a4.js",
-      "_button-20f1fda5.js",
-      "_select-daa2382f.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_transition-55fcac52.js",
-      "_utils-5c95e340.js",
-      "_toaster-0facc14c.js",
-      "_check-7f5145fc.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_TextInput-929d5f18.js",
+      "_button-2cd74384.js",
+      "_select-ed0deb83.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_transition-5466f861.js",
+      "_utils-03c0c150.js",
+      "_toaster-65c61987.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js",
-      "_ApplicationLogo-52910926.js"
+      "_ApplicationLogo-966e7f7f.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/MasterData/Product/Edit.tsx"
   },
   "resources/js/Pages/Backsite/MasterData/Product/Index.tsx": {
-    "file": "assets/Index-dab8c7e8.js",
+    "file": "assets/Index-bbc1b595.js",
     "imports": [
       "resources/js/app.tsx",
-      "_button-20f1fda5.js",
-      "_table-2a8aaae9.js",
-      "_toaster-0facc14c.js",
-      "_InputError-97b523cb.js",
-      "_TextInput-fdd104a4.js",
-      "_utils-5c95e340.js",
-      "_check-7f5145fc.js",
-      "_select-daa2382f.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_index-38c84f02.js",
+      "_button-2cd74384.js",
+      "_table-caa4e158.js",
+      "_toaster-65c61987.js",
+      "_InputError-9cdb3281.js",
+      "_TextInput-929d5f18.js",
+      "_utils-03c0c150.js",
+      "_index-dc17d100.js",
+      "_check-7df0d147.js",
+      "_select-ed0deb83.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_Combination-9de06a5e.js",
+      "_index-c01847bc.js",
       "_floating-ui.dom-c1add702.js",
-      "_ApplicationLogo-52910926.js",
-      "_transition-55fcac52.js"
+      "_ApplicationLogo-966e7f7f.js",
+      "_transition-5466f861.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/MasterData/Product/Index.tsx"
   },
-  "resources/js/Pages/Backsite/MasterData/Product/Print/Barcode/Multi.css": {
-    "file": "assets/Multi-7c76fb9b.css",
-    "src": "resources/js/Pages/Backsite/MasterData/Product/Print/Barcode/Multi.css"
-  },
   "resources/js/Pages/Backsite/MasterData/Product/Print/Barcode/Multi.tsx": {
     "css": [
-      "assets/Multi-7c76fb9b.css"
+      "assets/multi-barcode-print-7c76fb9b.css"
     ],
-    "file": "assets/Multi-ab877945.js",
+    "file": "assets/Multi-f53d9f9b.js",
     "imports": [
       "resources/js/app.tsx"
     ],
@@ -407,243 +471,292 @@
     "src": "resources/js/Pages/Backsite/MasterData/Product/Print/Barcode/Multi.tsx"
   },
   "resources/js/Pages/Backsite/MasterData/Session/Create.tsx": {
-    "file": "assets/Create-1bfdc7ac.js",
+    "file": "assets/Create-23fd9a64.js",
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_TextInput-fdd104a4.js",
-      "_button-20f1fda5.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_transition-55fcac52.js",
-      "_utils-5c95e340.js",
-      "_ApplicationLogo-52910926.js",
-      "_toaster-0facc14c.js"
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_TextInput-929d5f18.js",
+      "_button-2cd74384.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_transition-5466f861.js",
+      "_utils-03c0c150.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_toaster-65c61987.js",
+      "_index-dc17d100.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/MasterData/Session/Create.tsx"
   },
   "resources/js/Pages/Backsite/MasterData/Session/Edit.tsx": {
-    "file": "assets/Edit-5ee7707f.js",
+    "file": "assets/Edit-6ddf6f7e.js",
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_TextInput-fdd104a4.js",
-      "_button-20f1fda5.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_transition-55fcac52.js",
-      "_utils-5c95e340.js",
-      "_ApplicationLogo-52910926.js",
-      "_toaster-0facc14c.js"
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_TextInput-929d5f18.js",
+      "_button-2cd74384.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_transition-5466f861.js",
+      "_utils-03c0c150.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_toaster-65c61987.js",
+      "_index-dc17d100.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/MasterData/Session/Edit.tsx"
   },
   "resources/js/Pages/Backsite/MasterData/Session/Index.tsx": {
-    "file": "assets/Index-7f4f7c4b.js",
+    "file": "assets/Index-f3831f0f.js",
     "imports": [
       "resources/js/app.tsx",
-      "_button-20f1fda5.js",
-      "_table-2a8aaae9.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_utils-5c95e340.js",
-      "_toaster-0facc14c.js",
-      "_check-7f5145fc.js",
+      "_button-2cd74384.js",
+      "_table-caa4e158.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_utils-03c0c150.js",
+      "_toaster-65c61987.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js",
-      "_index-38c84f02.js",
-      "_ApplicationLogo-52910926.js",
-      "_transition-55fcac52.js"
+      "_index-c01847bc.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_transition-5466f861.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/MasterData/Session/Index.tsx"
   },
   "resources/js/Pages/Backsite/MasterData/Supplier/Create.tsx": {
-    "file": "assets/Create-51e69c25.js",
+    "file": "assets/Create-f2e23d2f.js",
     "imports": [
       "resources/js/app.tsx",
-      "_Checkbox-e016bed8.js",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_TextInput-fdd104a4.js",
-      "_button-20f1fda5.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_transition-55fcac52.js",
-      "_utils-5c95e340.js",
-      "_ApplicationLogo-52910926.js",
-      "_toaster-0facc14c.js"
+      "_Checkbox-9fafead7.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_TextInput-929d5f18.js",
+      "_button-2cd74384.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_transition-5466f861.js",
+      "_utils-03c0c150.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_toaster-65c61987.js",
+      "_index-dc17d100.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/MasterData/Supplier/Create.tsx"
   },
   "resources/js/Pages/Backsite/MasterData/Supplier/Edit.tsx": {
-    "file": "assets/Edit-27aebeab.js",
+    "file": "assets/Edit-4f936748.js",
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_TextInput-fdd104a4.js",
-      "_toaster-0facc14c.js",
-      "_utils-5c95e340.js",
-      "_button-20f1fda5.js",
-      "_select-daa2382f.js",
-      "_separator-ed5eaf8a.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_transition-55fcac52.js",
-      "_check-7f5145fc.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_TextInput-929d5f18.js",
+      "_toaster-65c61987.js",
+      "_utils-03c0c150.js",
+      "_index-dc17d100.js",
+      "_button-2cd74384.js",
+      "_select-ed0deb83.js",
+      "_separator-f924e3ea.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_transition-5466f861.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js",
-      "_ApplicationLogo-52910926.js"
+      "_ApplicationLogo-966e7f7f.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/MasterData/Supplier/Edit.tsx"
   },
   "resources/js/Pages/Backsite/MasterData/Supplier/Index.tsx": {
-    "file": "assets/Index-cb156374.js",
+    "file": "assets/Index-3d47f6d5.js",
     "imports": [
       "resources/js/app.tsx",
-      "_button-20f1fda5.js",
-      "_table-2a8aaae9.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_utils-5c95e340.js",
-      "_toaster-0facc14c.js",
-      "_check-7f5145fc.js",
+      "_button-2cd74384.js",
+      "_table-caa4e158.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_utils-03c0c150.js",
+      "_toaster-65c61987.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js",
-      "_index-38c84f02.js",
-      "_ApplicationLogo-52910926.js",
-      "_transition-55fcac52.js"
+      "_index-c01847bc.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_transition-5466f861.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/MasterData/Supplier/Index.tsx"
   },
-  "resources/js/Pages/Backsite/Operational/Transaction/ProductSelling/Index.tsx": {
-    "file": "assets/Index-33fe62da.js",
+  "resources/js/Pages/Backsite/MasterData/Supplier/Multi.tsx": {
+    "css": [
+      "assets/multi-barcode-print-7c76fb9b.css"
+    ],
+    "file": "assets/Multi-ccd7c332.js",
+    "imports": [
+      "resources/js/app.tsx"
+    ],
+    "isDynamicEntry": true,
+    "src": "resources/js/Pages/Backsite/MasterData/Supplier/Multi.tsx"
+  },
+  "resources/js/Pages/Backsite/Operational/Transaction/InProductSupplier/Print.tsx": {
+    "file": "assets/Print-83ffc448.js",
     "imports": [
       "resources/js/app.tsx",
-      "_button-20f1fda5.js",
-      "_table-2a8aaae9.js",
-      "_toaster-0facc14c.js",
-      "_alert-dialog-f958a462.js",
-      "_InputLabel-83127703.js",
-      "_AuthenticatedLayout-367aced4.js",
-      "_utils-5c95e340.js",
-      "_check-7f5145fc.js",
+      "_receipt-31b00b1d.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "resources/js/Pages/Backsite/Operational/Transaction/InProductSupplier/Print.tsx"
+  },
+  "resources/js/Pages/Backsite/Operational/Transaction/ProductSelling/Index.tsx": {
+    "file": "assets/Index-4842b032.js",
+    "imports": [
+      "resources/js/app.tsx",
+      "_button-2cd74384.js",
+      "_table-caa4e158.js",
+      "_toaster-65c61987.js",
+      "_alert-dialog-85e59683.js",
+      "_InputLabel-9be3b0d3.js",
+      "_AuthenticatedLayout-b67a7912.js",
+      "_utils-03c0c150.js",
+      "_index-dc17d100.js",
+      "_Combination-9de06a5e.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js",
-      "_index-38c84f02.js",
-      "_ApplicationLogo-52910926.js",
-      "_transition-55fcac52.js"
+      "_index-c01847bc.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_transition-5466f861.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/Operational/Transaction/ProductSelling/Index.tsx"
   },
-  "resources/js/Pages/Backsite/Operational/Transaction/ProductSelling/Print.css": {
-    "file": "assets/Print-95a6d756.css",
-    "src": "resources/js/Pages/Backsite/Operational/Transaction/ProductSelling/Print.css"
-  },
   "resources/js/Pages/Backsite/Operational/Transaction/ProductSelling/Print.tsx": {
-    "css": [
-      "assets/Print-95a6d756.css"
-    ],
-    "file": "assets/Print-12b793ba.js",
+    "file": "assets/Print-7ff05e5b.js",
     "imports": [
-      "resources/js/app.tsx"
+      "resources/js/app.tsx",
+      "_receipt-31b00b1d.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Backsite/Operational/Transaction/ProductSelling/Print.tsx"
   },
   "resources/js/Pages/Dashboard.tsx": {
-    "file": "assets/Dashboard-b64bfe41.js",
+    "file": "assets/Dashboard-e050c9fe.js",
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-367aced4.js",
-      "_ApplicationLogo-52910926.js",
-      "_transition-55fcac52.js",
-      "_toaster-0facc14c.js",
-      "_utils-5c95e340.js"
+      "_AuthenticatedLayout-b67a7912.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_transition-5466f861.js",
+      "_toaster-65c61987.js",
+      "_utils-03c0c150.js",
+      "_index-dc17d100.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Dashboard.tsx"
   },
-  "resources/js/Pages/Frontsite/Operational/Transaction/ProductSelling/Index.tsx": {
-    "file": "assets/Index-cac135c2.js",
+  "resources/js/Pages/Frontsite/Operational/Transaction/InSupplierProduct/Index.tsx": {
+    "file": "assets/Index-90d237a1.js",
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_TextInput-fdd104a4.js",
-      "_button-20f1fda5.js",
-      "_utils-5c95e340.js",
-      "_alert-dialog-f958a462.js",
-      "_toaster-0facc14c.js",
-      "_select-daa2382f.js",
-      "_index-38c84f02.js",
-      "_ApplicationLogo-52910926.js",
-      "_separator-ed5eaf8a.js",
-      "_check-7f5145fc.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_SellingLayout-8679701c.js",
+      "_TextInput-929d5f18.js",
+      "_button-2cd74384.js",
+      "_toaster-65c61987.js",
+      "_alert-dialog-85e59683.js",
+      "_utils-03c0c150.js",
+      "_Combination-9de06a5e.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_separator-f924e3ea.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "resources/js/Pages/Frontsite/Operational/Transaction/InSupplierProduct/Index.tsx"
+  },
+  "resources/js/Pages/Frontsite/Operational/Transaction/ProductSelling/Index.tsx": {
+    "file": "assets/Index-8c520083.js",
+    "imports": [
+      "resources/js/app.tsx",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_SellingLayout-8679701c.js",
+      "_button-2cd74384.js",
+      "_utils-03c0c150.js",
+      "_TextInput-929d5f18.js",
+      "_select-ed0deb83.js",
+      "_toaster-65c61987.js",
+      "_index-c01847bc.js",
+      "_index-dc17d100.js",
+      "_alert-dialog-85e59683.js",
+      "_Combination-9de06a5e.js",
+      "_ApplicationLogo-966e7f7f.js",
+      "_separator-f924e3ea.js",
+      "_check-7df0d147.js",
       "_floating-ui.dom-c1add702.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Frontsite/Operational/Transaction/ProductSelling/Index.tsx"
   },
   "resources/js/Pages/Profile/Edit.tsx": {
-    "file": "assets/Edit-9e33c325.js",
+    "file": "assets/Edit-576341cf.js",
     "imports": [
       "resources/js/app.tsx",
-      "_AuthenticatedLayout-367aced4.js",
+      "_AuthenticatedLayout-b67a7912.js",
       "resources/js/Pages/Profile/Partials/DeleteUserForm.tsx",
       "resources/js/Pages/Profile/Partials/UpdatePasswordForm.tsx",
       "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx",
-      "_ApplicationLogo-52910926.js",
-      "_transition-55fcac52.js",
-      "_toaster-0facc14c.js",
-      "_utils-5c95e340.js",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_TextInput-fdd104a4.js",
-      "_PrimaryButton-443ce49d.js"
+      "_ApplicationLogo-966e7f7f.js",
+      "_transition-5466f861.js",
+      "_toaster-65c61987.js",
+      "_utils-03c0c150.js",
+      "_index-dc17d100.js",
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_TextInput-929d5f18.js",
+      "_PrimaryButton-35915396.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Profile/Edit.tsx"
   },
   "resources/js/Pages/Profile/Partials/DeleteUserForm.tsx": {
-    "file": "assets/DeleteUserForm-0c44753e.js",
+    "file": "assets/DeleteUserForm-13e2ce70.js",
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_transition-55fcac52.js",
-      "_TextInput-fdd104a4.js"
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_transition-5466f861.js",
+      "_TextInput-929d5f18.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Profile/Partials/DeleteUserForm.tsx"
   },
   "resources/js/Pages/Profile/Partials/UpdatePasswordForm.tsx": {
-    "file": "assets/UpdatePasswordForm-3b48eaba.js",
+    "file": "assets/UpdatePasswordForm-88b08580.js",
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_PrimaryButton-443ce49d.js",
-      "_TextInput-fdd104a4.js",
-      "_transition-55fcac52.js"
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_PrimaryButton-35915396.js",
+      "_TextInput-929d5f18.js",
+      "_transition-5466f861.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Profile/Partials/UpdatePasswordForm.tsx"
   },
   "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx": {
-    "file": "assets/UpdateProfileInformationForm-59b7f7df.js",
+    "file": "assets/UpdateProfileInformationForm-e2853c8e.js",
     "imports": [
       "resources/js/app.tsx",
-      "_InputError-97b523cb.js",
-      "_InputLabel-83127703.js",
-      "_PrimaryButton-443ce49d.js",
-      "_TextInput-fdd104a4.js",
-      "_transition-55fcac52.js"
+      "_InputError-9cdb3281.js",
+      "_InputLabel-9be3b0d3.js",
+      "_PrimaryButton-35915396.js",
+      "_TextInput-929d5f18.js",
+      "_transition-5466f861.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx"
   },
   "resources/js/Pages/Welcome.tsx": {
-    "file": "assets/Welcome-5e8fdd25.js",
+    "file": "assets/Welcome-2804ac90.js",
     "imports": [
       "resources/js/app.tsx"
     ],
@@ -651,12 +764,12 @@
     "src": "resources/js/Pages/Welcome.tsx"
   },
   "resources/js/app.css": {
-    "file": "assets/app-a86baffa.css",
+    "file": "assets/app-8c773d78.css",
     "src": "resources/js/app.css"
   },
   "resources/js/app.tsx": {
     "css": [
-      "assets/app-a86baffa.css"
+      "assets/app-8c773d78.css"
     ],
     "dynamicImports": [
       "resources/js/Pages/Auth/ConfirmPassword.tsx",
@@ -681,9 +794,12 @@
       "resources/js/Pages/Backsite/MasterData/Supplier/Create.tsx",
       "resources/js/Pages/Backsite/MasterData/Supplier/Edit.tsx",
       "resources/js/Pages/Backsite/MasterData/Supplier/Index.tsx",
+      "resources/js/Pages/Backsite/MasterData/Supplier/Multi.tsx",
+      "resources/js/Pages/Backsite/Operational/Transaction/InProductSupplier/Print.tsx",
       "resources/js/Pages/Backsite/Operational/Transaction/ProductSelling/Index.tsx",
       "resources/js/Pages/Backsite/Operational/Transaction/ProductSelling/Print.tsx",
       "resources/js/Pages/Dashboard.tsx",
+      "resources/js/Pages/Frontsite/Operational/Transaction/InSupplierProduct/Index.tsx",
       "resources/js/Pages/Frontsite/Operational/Transaction/ProductSelling/Index.tsx",
       "resources/js/Pages/Profile/Edit.tsx",
       "resources/js/Pages/Profile/Partials/DeleteUserForm.tsx",
@@ -691,7 +807,7 @@
       "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx",
       "resources/js/Pages/Welcome.tsx"
     ],
-    "file": "assets/app-afa146e8.js",
+    "file": "assets/app-d9b05487.js",
     "isEntry": true,
     "src": "resources/js/app.tsx"
   }

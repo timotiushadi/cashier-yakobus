@@ -51,7 +51,7 @@ export default function PrintReceipt({ transaction }) {
                         </div>
 
                         {/* Iterate each product in transaction */}
-                        {transaction.map(
+                        {/* {transaction.map(
                             (transaction, index) => (
                                 console.log(transaction),
                                 (
@@ -74,7 +74,7 @@ export default function PrintReceipt({ transaction }) {
                                     </div>
                                 )
                             ),
-                        )}
+                        )} */}
                         <div
                             className="font-bold text-sm border-t pt-2
                     "
