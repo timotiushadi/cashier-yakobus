@@ -14,6 +14,7 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\SellingSessionController;
 use App\Http\Controllers\SellingTransactionController;
 use App\Http\Controllers\ProductSellingTransactionController;
+use App\Http\Controllers\InSupplierProductTransactionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -50,6 +51,13 @@ Route::prefix('/frontsite')->name('frontsite.')->middleware(['auth', 'verified']
         Route::prefix('/product')->name('product.')->group(function () {
             Route::get('/index', [ProductSellingTransactionController::class, 'index'])->name('index');
             Route::post('/store', [ProductSellingTransactionController::class, 'store'])->name('store');
+        });
+    });
+
+    Route::prefix('/in')->name("in.")->group(function () {
+        Route::prefix('/product')->name('product.')->group(function () {
+            Route::get('/index', [InSupplierProductTransactionController::class, 'index'])->name('index');
+            Route::post('/update', [InSupplierProductTransactionController::class, 'update'])->name('update');
         });
     });
 });
@@ -93,6 +101,10 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
             Route::get('/export', [SellingTransactionController::class, 'export'])->name('export');
             Route::delete('/delete/{id}', [SellingTransactionController::class, 'destroy'])->name('delete');
         });
+
+        Route::prefix('/in')->name('in.')->group(function () {
+            Route::get('/print/{id}', [InSupplierProductTransactionController::class, 'print'])->name('print');
+        });
     });
 
     Route::prefix('/supplier')->name('supplier.')->group(function () {
@@ -103,6 +115,11 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::patch('/update/{id}', [SupplierController::class, 'update'])->name('update');
         Route::patch('/update-product/{id}', [SupplierController::class, 'updateSupplierProduct'])->name('update.product');
         Route::delete('/delete/{id}', [SupplierController::class, 'delete'])->name('delete');
+        Route::prefix('/print')->name('print.')->group(function () {
+            Route::prefix('/product')->name('product.')->group(function () {
+                Route::get('/all/{id}', [SupplierController::class, 'printAllSupplierProductBarcode'])->name('all');
+            });
+        });
     });
 
     Route::prefix('/management-access')->name('management-access.')->group(function () {

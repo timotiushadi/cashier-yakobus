@@ -332,7 +332,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
                             </section>
                         </div>
                     </div>
-                    <div className="bg-white overflow-hidden w-full max-w-full shadow-sm sm:rounded-lg">
+                    <div className="bg-white overflow-hidden w-full max-h-max shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
                             <section className="w-full">
                                 <header>

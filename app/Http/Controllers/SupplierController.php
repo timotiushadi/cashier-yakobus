@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\SupplierProductUpdateRequest;
 use Inertia\Inertia;
 use App\Models\Product;
 use App\Models\Supplier;
+use Milon\Barcode\DNS1D;
 use Illuminate\Http\Request;
 use App\Models\ProductCategory;
 use App\Http\Requests\SupplierUpdateRequest;
+use App\Http\Requests\SupplierProductUpdateRequest;
 
 class SupplierController extends Controller
 {
@@ -103,6 +104,36 @@ class SupplierController extends Controller
     public function delete(Supplier $id)
     {
         $id->forceDelete();
+    }
+
+    public function printAllSupplierProductBarcode(Supplier $id)
+    {
+        $id->load('product');
+
+        // dd($id);
+
+        $barcodes = [];
+
+        // Loop through each product and generate barcodes based on the product's quantity
+        foreach ($id->product as $product) {
+            // Generate barcode images for each quantity of the product
+            for ($i = 0; $i < $product->stock_quantity; $i++) {
+                $barcodes[] = [
+                    'product_name' => $product->name,
+                    'product_price' => $product->selling_price,
+                    'barcode_image' => (new DNS1D)->getBarcodePNG($product->barcode, 'C128'),
+                    'barcode_number' => $product->barcode,
+                ];
+            }
+        };
+
+        // dd($barcodes);
+
+        // Render the view with the barcodes for each product
+        return Inertia::render('Backsite/MasterData/Supplier/Multi', [
+            'supplier' => $id,
+            'barcodes' => $barcodes
+        ]);
     }
 
     // API

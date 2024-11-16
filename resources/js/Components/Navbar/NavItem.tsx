@@ -1,14 +1,15 @@
-import * as React from "react";
 import { NavigationMenuLink } from "@/Components/ui/navigation-menu"; // Adjust the import path to your project structure
 import { cn } from "@/lib/utils"; // Utility function if needed, otherwise replace with your utility function
+import * as React from "react";
 
 interface ListItemProps extends React.ComponentPropsWithoutRef<"a"> {
     title: string;
     className?: string;
+    description: string;
 }
 
 const ListItem = React.forwardRef<React.ElementRef<"a">, ListItemProps>(
-    ({ className, title, children, ...props }, ref) => {
+    ({ className, title, description, children, ...props }, ref) => {
         return (
             <li>
                 <NavigationMenuLink asChild>
@@ -20,12 +21,17 @@ const ListItem = React.forwardRef<React.ElementRef<"a">, ListItemProps>(
                         )}
                         {...props}
                     >
-                        <div className="text-sm font-medium leading-none">
-                            {title}
+                        <div className="flex justify-between items-center ">
+                            <div className="">
+                                <p className="text-sm font-medium leading-none">
+                                    {title}
+                                </p>
+                                <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
+                                    {description}
+                                </p>
+                            </div>
+                            <div className="bg-gray-200">{children}</div>
                         </div>
-                        <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
-                            {children}
-                        </p>
                     </a>
                 </NavigationMenuLink>
             </li>

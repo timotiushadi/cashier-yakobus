@@ -205,29 +205,38 @@ export default function Index({ auth }) {
             // If product quantity = 0, show error message
             if (product.stock_quantity === 0) {
                 // Show error toast
-                toast({
+                return toast({
                     title: "Error",
                     description: `Product ${product.name} is out of stock`,
                     variant: "destructive",
-                    duration: 800,
+                    duration: 2000,
                 });
-            } else {
-                // Create a product object to add to the cart
-                const newProduct = {
-                    barcode: product.barcode,
-                    id: product.id, // assuming `id` is the product identifier
-                    name: product.name,
-                    selling_price: product.selling_price,
-                    quantity: 1, // default quantity
-                    total_price: parseFloat(product.selling_price), // initial total price is price * quantity
-                };
-
-                // Add the new product to the cart using addToCart logic
-                addToCart(newProduct);
-
-                // Clear barcode field input value
-                setTemp({ barcode: "" });
             }
+
+            if (product.is_selling === 0) {
+                return toast({
+                    title: "Error",
+                    description: `Product ${product.name} is not selling`,
+                    variant: "destructive",
+                    duration: 2000,
+                });
+            }
+
+            // Create a product object to add to the cart
+            const newProduct = {
+                barcode: product.barcode,
+                id: product.id, // assuming `id` is the product identifier
+                name: product.name,
+                selling_price: product.selling_price,
+                quantity: 1, // default quantity
+                total_price: parseFloat(product.selling_price), // initial total price is price * quantity
+            };
+
+            // Add the new product to the cart using addToCart logic
+            addToCart(newProduct);
+
+            // Clear barcode field input value
+            setTemp({ barcode: "" });
         } catch (error) {
             console.log("Error fetching product details:", error);
             toast({

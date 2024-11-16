@@ -44,7 +44,7 @@ export default function Barcode({ product, barcodes }) {
                             <p className="font-bold text-sm">
                                 {formatRupiah(product.selling_price)}
                             </p>
-                            <p className="border px-1.5 rounded-md bg-primary text-white text-xs font-bold">
+                            <p className="border-2 border-solid border-black px-1.5 rounded-md text-xs font-bold">
                                 {product.supplier.id}
                             </p>
                         </div>

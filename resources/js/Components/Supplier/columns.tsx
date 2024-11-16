@@ -74,6 +74,15 @@ export const columns: ColumnDef<Supplier>[] = [
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
+                        <a
+                            href={route(
+                                "backsite.supplier.print.product.all",
+                                supplier.id,
+                            )}
+                            target="_blank"
+                        >
+                            <DropdownMenuItem>Barcode</DropdownMenuItem>
+                        </a>
                         <Link
                             as="button"
                             className="w-full"

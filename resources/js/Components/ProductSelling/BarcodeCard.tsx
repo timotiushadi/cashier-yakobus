@@ -29,7 +29,7 @@ export default function BarcodeCard({
 
     return (
         <div className="rounded-lg bg-white border p-4">
-            <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
+            <h4 className="font-medium text-center text-xl text-muted-foreground leading-none mb-2">
                 Barcode
             </h4>
             <div>

@@ -28,14 +28,22 @@ export default function Navbar({
                             {menuCategory.name}
                         </NavigationMenuTrigger>
                         <NavigationMenuContent>
-                            <ul className="grid gap-3 p-4 md:w-[400px] lg:w-[500px]">
+                            <ul className="grid gap-3 p-4 w-[500px]">
                                 {menuCategory.items.map((item, itemIndex) => (
                                     <ListItem
                                         key={itemIndex}
                                         title={item.name}
                                         href={route(item.route)}
+                                        description={item.description}
                                     >
-                                        {item.description}
+                                        {item.icon ? (
+                                            <div className="flex h-full w-full flex-col justify-end rounded-lg p-6 no-underline outline">
+                                                <img
+                                                    src={item.icon}
+                                                    className="h-8 w-8"
+                                                />
+                                            </div>
+                                        ) : null}
                                     </ListItem>
                                 ))}
                             </ul>

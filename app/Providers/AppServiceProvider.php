@@ -25,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
     {
         config(['app.locale' => 'id']);
         Carbon::setLocale('id');
+        date_default_timezone_set('Asia/Jakarta');
 
         try {
             foreach (Permission::pluck('title') as $permission) {
