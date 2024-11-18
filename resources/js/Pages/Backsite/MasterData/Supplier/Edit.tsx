@@ -25,6 +25,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
     console.log(supplier);
     const { data, setData, patch, errors, processing, recentlySuccessful } =
         useForm({
+            id: supplier.id,
             name: supplier.name,
             contact: supplier.contact,
             address: supplier.address,
@@ -48,6 +49,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
         e.preventDefault();
 
         const formData = {
+            id: data.id,
             name: data.name,
             contact: data.contact,
             address: data.address,

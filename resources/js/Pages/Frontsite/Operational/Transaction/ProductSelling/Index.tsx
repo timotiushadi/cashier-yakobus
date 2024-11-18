@@ -1,6 +1,7 @@
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import BarcodeCard from "@/Components/ProductSelling/BarcodeCard";
+import HistoryDrawer from "@/Components/ProductSelling/HistoryDrawer";
 import ProductCard from "@/Components/ProductSelling/ProductCard";
 import ButtonWithAlert from "@/Components/SellingTransaction/ConfirmButton";
 import TextInput from "@/Components/TextInput";
@@ -22,7 +23,7 @@ import { Head } from "@inertiajs/react";
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 
-export default function Index({ auth }) {
+export default function Index({ session, auth }) {
     const barcodeInputRef = useRef(null);
     const { toast } = useToast();
     const [optionPayment, setOptionPayment] = useState([]);
@@ -271,6 +272,7 @@ export default function Index({ auth }) {
         refocus();
     }, []);
 
+    console.log(session);
     useEffect(() => {
         calculateTotalPayment();
     }, [cart]);
@@ -279,61 +281,15 @@ export default function Index({ auth }) {
         <SellingLayout user={auth.user}>
             <Head title="Product Selling" />
 
-            {/* Barcode Card */}
-            <div className="px-4">
+            <div className="px-4 flex flex-row gap-4">
+                {/* Barcode */}
                 <BarcodeCard
                     barcodeInputRef={barcodeInputRef}
                     onBarcodeSubmit={fetchProductDetails}
                     loading={loading}
                 />
-            </div>
-            <div className="px-4 my-4 ">
-                <div className="rounded-lg bg-white border p-4">
-                    <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
-                        Product List
-                    </h4>
-                    {productLoading ? (
-                        <div>Loading products...</div>
-                    ) : (
-                        <div className="flex justify-center">
-                            <Tabs
-                                defaultValue={Object.keys(products)[0]}
-                                className="w-full"
-                            >
-                                <TabsList className="w-full flex flex-wrap min-h-fit justify-between">
-                                    {Object.keys(products).map(
-                                        (categoryName) => (
-                                            <TabsTrigger
-                                                key={categoryName}
-                                                value={categoryName}
-                                            >
-                                                {categoryName}
-                                            </TabsTrigger>
-                                        ),
-                                    )}
-                                </TabsList>
-                                {Object.keys(products).map((categoryName) => (
-                                    <TabsContent
-                                        key={categoryName}
-                                        value={categoryName}
-                                    >
-                                        <div className="py-4 flex flex-row flex-wrap justify-items-center max-h-[450px] gap-4 overflow-y-auto">
-                                            {products[categoryName].map(
-                                                (product) => (
-                                                    <ProductCard
-                                                        key={product.id}
-                                                        product={product}
-                                                        onAddToCart={addToCart}
-                                                    />
-                                                ),
-                                            )}
-                                        </div>
-                                    </TabsContent>
-                                ))}
-                            </Tabs>
-                        </div>
-                    )}
-                </div>
+                {/* History */}
+                <HistoryDrawer session={session} user_id={auth.user.id} />
             </div>
             <form onSubmit={handleSendTransaction}>
                 <div className="w-full my-4 gap-4 flex justify-between px-4 flex-col lg:flex-row">
@@ -565,6 +521,55 @@ export default function Index({ auth }) {
                     </div>
                 </div>
             </form>
+
+            <div className="px-4 my-4 ">
+                <div className="rounded-lg bg-white border p-4">
+                    <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
+                        Product List
+                    </h4>
+                    {productLoading ? (
+                        <div>Loading products...</div>
+                    ) : (
+                        <div className="flex justify-center">
+                            <Tabs
+                                defaultValue={Object.keys(products)[0]}
+                                className="w-full"
+                            >
+                                <TabsList className="w-full flex flex-wrap min-h-fit justify-between">
+                                    {Object.keys(products).map(
+                                        (categoryName) => (
+                                            <TabsTrigger
+                                                key={categoryName}
+                                                value={categoryName}
+                                            >
+                                                {categoryName}
+                                            </TabsTrigger>
+                                        ),
+                                    )}
+                                </TabsList>
+                                {Object.keys(products).map((categoryName) => (
+                                    <TabsContent
+                                        key={categoryName}
+                                        value={categoryName}
+                                    >
+                                        <div className="py-4 grid xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 justify-items-center max-h-[450px] gap-4 overflow-y-auto">
+                                            {products[categoryName].map(
+                                                (product) => (
+                                                    <ProductCard
+                                                        key={product.id}
+                                                        product={product}
+                                                        onAddToCart={addToCart}
+                                                    />
+                                                ),
+                                            )}
+                                        </div>
+                                    </TabsContent>
+                                ))}
+                            </Tabs>
+                        </div>
+                    )}
+                </div>
+            </div>
         </SellingLayout>
     );
 }

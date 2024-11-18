@@ -55,6 +55,7 @@ class SellingTransactionController extends Controller
         ]);
     }
 
+    // API
     public function apiGetList()
     {
         return SellingTransaction::with([

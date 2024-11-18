@@ -1,3 +1,4 @@
+import { ShoppingBasket } from "lucide-react";
 import { Button } from "../ui/button";
 import {
     Card,
@@ -42,7 +43,7 @@ export default function ProductCard({ product, onAddToCart }) {
     // console.log(product);
     return (
         <Card
-            className={`${getCategoryBgColor(product.product_category.name)} shadow-lg rounded-lg overflow-hidden max-w-[220px] grow h-min`}
+            className={`${getCategoryBgColor(product.product_category.name)} shadow-lg rounded-lg overflow-hidden w-full h-min`}
         >
             <CardHeader>
                 <CardTitle className="text-lg font-bold text-gray-800">
@@ -70,6 +71,7 @@ export default function ProductCard({ product, onAddToCart }) {
             <CardFooter className="mt-auto">
                 <Button className="w-full" onClick={() => onAddToCart(product)}>
                     Add to Cart
+                    <ShoppingBasket />
                 </Button>
             </CardFooter>
         </Card>

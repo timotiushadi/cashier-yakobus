@@ -28,8 +28,8 @@ class MonthlyReportExport implements WithMultipleSheets
     public function sheets(): array
     {
         $sheets = [];
-        $startOfMonth = Carbon::createFromDate($this->year, $this->month, 1)->startOfMonth();
-        $endOfMonth = Carbon::createFromDate($this->year, $this->month, 1)->endOfMonth();
+        $startOfMonth = Carbon::create($this->year, $this->month, 1)->startOfMonth();
+        $endOfMonth = $startOfMonth->copy()->endOfMonth();
 
         // Set date to the first Sunday on or after the start of the month
         $date = $startOfMonth->copy();
@@ -40,32 +40,68 @@ class MonthlyReportExport implements WithMultipleSheets
         // Initialize the week counter
         $weekCounter = 1;
 
-        // Iterate over each week (Sunday) within the month
+        // Iterate over each week within the month
         while ($date->lessThanOrEqualTo($endOfMonth)) {
-            $sheets[] = new WeeklyReportSheet($date, $this->month, $this->year, $weekCounter);
+            $weekStart = $date->copy()->startOfWeek(Carbon::MONDAY);
+            $weekEnd = $date->copy()->endOfWeek(Carbon::SUNDAY);
+
+            // Fetch suppliers with filtered data for the week
+            $suppliers = Supplier::with([
+                'product' => function ($productQuery) use ($weekStart, $weekEnd) {
+                    $productQuery->with([
+                        'product_selling_transaction' => function ($productSellingQuery) use ($weekStart, $weekEnd) {
+                            $productSellingQuery->with([
+                                'selling_transaction'
+                            ])->whereHas('selling_transaction', function ($query) use ($weekStart, $weekEnd) {
+                                $query->whereBetween('created_at', [$weekStart, $weekEnd]);
+                            });
+                        },
+                        'in_supplier_product_transaction' => function ($supplierProductQuery) use ($weekStart, $weekEnd) {
+                            $supplierProductQuery->whereBetween('created_at', [$weekStart, $weekEnd]);
+                        }
+                    ]);
+                }
+            ])->get();
+
+            // $suppliers =
+            //     Supplier::with([
+            //         'product' => function ($productQuery) use ($weekStart, $weekEnd) {
+            //             $productQuery->with([
+            //                 'product_selling_transaction' => function ($productSellingQuery) use ($weekStart, $weekEnd) {
+            //                     $productSellingQuery->with([
+            //                         'selling_transaction'
+            //                     ]);
+            //                 },
+            //                 'in_supplier_product_transaction' => function ($supplierProductQuery) use ($weekStart, $weekEnd) {
+            //                     // $supplierProductQuery->whereBetween('created_at', [$weekStart, $weekEnd]);
+            //                 }
+            //             ]);
+            //         }
+            //     ])->get();
+
+            // dd($suppliers->toJson(JSON_PRETTY_PRINT));
+
+            $sheets[] = new WeeklyReportSheet($suppliers, $weekStart, $weekEnd, $weekCounter);
             $weekCounter++;
-            $date->addWeek(); // Move to the next Sunday
+            $date->addWeek(); // Move to the next week
         }
 
         return $sheets;
     }
 }
-
 class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithHeadings, ShouldAutoSize, WithEvents
 {
+    private $suppliers;
     private $weekStart;
     private $weekEnd;
-    private $month;
-    private $year;
-    private $createdAt;
     private $weekNumber;
 
-    public function __construct($weekStart, $month, $year, $weekNumber)
+    public function __construct($suppliers, $weekStart, $weekEnd, $weekNumber)
     {
+        // dd("Constructtor invoked", $suppliers->toJson(JSON_PRETTY_PRINT));
+        $this->suppliers = $suppliers;
         $this->weekStart = $weekStart;
-        $this->weekEnd = $weekStart->copy()->endOfWeek();
-        $this->month = $month;
-        $this->year = $year;
+        $this->weekEnd = $weekEnd;
         $this->weekNumber = $weekNumber;
     }
 
@@ -73,94 +109,81 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
     {
         return [
             // First Row (Main Headers)
-            ['Supplier', '', 'Product', 'Quantity', '', '', '', '', 'Price', '', 'Total', '', ''],
+            ['Supplier', '', 'Product', 'Quantity', '', '', '', '', '', 'Price', '', 'Total', '', ''],
             // Second Row (Detailed Headers)
-            ['ID', 'Name', '', 'In', 'Sesi-1', 'Sesi-2', 'Sesi-3', 'Return', 'Selling', '-10%', 'Bruto', 'Net(10% Charity)', 'Pay to Vendor']
+            ['ID', 'Name', '', 'In', 'Sesi-1', 'Sesi-2', 'Sesi-3', 'Sold', 'Return', 'Selling', '-10%', 'Bruto', 'Net(10% Charity)', 'Pay to Vendor']
         ];
     }
 
     public function title(): string
     {
-        return "Minggu " . $this->weekNumber . " Bulan " . $this->month . " Tahun " . $this->year;
+        return "Week {$this->weekNumber}";
     }
 
     public function collection()
     {
-        // Define the start and end of the month based on user input (year and month)
-        $startOfMonth = Carbon::create($this->year, $this->month, 1)->startOfMonth();
-        $endOfMonth = Carbon::create($this->year, $this->month, 1)->endOfMonth();
-
-        // Retrieve supplier data with related products and transactions for the specified month
-        $suppliers = Supplier::with(['product' => function ($productQuery) use ($startOfMonth, $endOfMonth) {
-            $productQuery->with([
-                'product_selling_transaction' => function ($transactionQuery) use ($startOfMonth, $endOfMonth) {
-                    $transactionQuery->whereBetween('created_at', [$startOfMonth, $endOfMonth])
-                        ->with('selling_transaction'); // Include selling_transaction within product_selling_transaction
-                }
-            ]);
-        }])->get();
-
-        return $suppliers;
-
-
-        // Define the start and end of the week based on the $weekStart date
-        // $startOfWeek = $this->weekStart->copy()->startOfWeek(Carbon::SUNDAY);
-        // $endOfWeek = $this->weekStart->copy()->endOfWeek(Carbon::SATURDAY);
-
-        // // Retrieve supplier data with related product and transactions for the specified week
-        // $suppliers = Supplier::with(['product' => function ($productQuery) use ($startOfWeek, $endOfWeek) {
-        //     $productQuery->with(['product_selling_transaction' => function ($transactionQuery) use ($startOfWeek, $endOfWeek) {
-        //         $transactionQuery->whereBetween('created_at', [$startOfWeek, $endOfWeek]);
-        //     }]);
-        // }])->get();
-
-        // return $suppliers;
+        // dd(collect($this->suppliers)->toJson(JSON_PRETTY_PRINT));
+        return collect($this->suppliers);
     }
 
-    public function map($supplier): array
+    public function map($row): array
     {
+        // dd($row->toJson(JSON_PRETTY_PRINT));
+        // dd($this->suppliers->toArray());
         $rows = [];
         $totalNet = 0;
 
-        foreach ($supplier->product as $index => $product) {
-            // Initialize session quantities
+        foreach ($row['product'] as $index => $product) {
+
+            // Initialize session quantities for 3 sessions
+            $initialQuantities = $product['initial_quantity'];
             $sessionQuantities = [
                 1 => 0, // Session 1
                 2 => 0, // Session 2
                 3 => 0  // Session 3
             ];
 
-            // Loop through each product_selling_transaction and categorize quantities by session
-            foreach ($product->product_selling_transaction as $transaction) {
-                $sessionId = $transaction->selling_transaction->session_id;
-                $quantity = $transaction->quantity;
+            // Process each transaction and group by session
+            foreach ($product['product_selling_transaction'] as $transaction) {
+                if (!is_null($transaction['selling_transaction'])) {
+                    $sessionId = $transaction['selling_transaction']['session_id'] ?? 0; // Get session ID
+                    $quantity = $transaction['quantity'] ?? 0; // Get quantity
 
-                // Add quantity to the respective session
-                if (array_key_exists($sessionId, $sessionQuantities)) {
-                    $sessionQuantities[$sessionId] += $quantity;
+                    // Only consider Session 1, 2, and 3
+                    if (array_key_exists($sessionId, $sessionQuantities)) {
+                        $sessionQuantities[$sessionId] += $quantity;
+                    }
                 }
             }
 
-            // Calculate total sold quantity and financials
-            $soldQuantity = array_sum($sessionQuantities);
-            $bruto = $product->selling_price * $soldQuantity;
-            $net = $bruto * 0.9; // Net after 10% charity deduction
-            $totalNet += $net;
+            foreach ($product['in_supplier_product_transaction'] as $supplyTransaction) {
+                if (!is_null($supplyTransaction)) {
+                    $initialQuantities = $supplyTransaction['supply_quantity'];
+                }
+            }
 
+            // Calculate totals for financial columns
+            $soldQuantity = array_sum($sessionQuantities); // Total sold quantity across all sessions
+            $bruto = $product['selling_price'] * $soldQuantity; // Bruto: Selling price * Sold quantity
+            $net = $bruto * ((100 - $row['charity_rate']) / 100); // Net after 10% charity deduction
+            $totalNet += $net; // Add to total net for the supplier
+
+            // Add row for the current product
             $rows[] = [
-                $index === 0 ? $supplier->id : '', // Only show on the first row for this supplier
-                $index === 0 ? $supplier->name : '', // Only show on the first row for this supplier
-                $product->name, // Product Name
-                $product->initial_quantity, // Product Initial Quantity (In)
-                $sessionQuantities[1] ? $sessionQuantities[1] : '0', // Quantity for Session 1
-                $sessionQuantities[2] ? $sessionQuantities[2] : '0', // Quantity for Session 2
-                $sessionQuantities[3] ? $sessionQuantities[3] : '0', // Quantity for Session 3
-                $product->initial_quantity - $soldQuantity, // Return Quantity
-                $product->selling_price, // Selling Price
-                $product->return_price, // Price after 10% deduction (-10%)
-                $bruto ? $bruto : '0', // Bruto
-                $net ? $net : '0', // Net after 10% charity deduction
-                ($index === count($supplier->product) - 1) ? $totalNet : '' // Set totalNet only on the last row
+                $index === 0 ? $row['id'] : '', // Supplier ID (only on the first row for this supplier)
+                $index === 0 ? $row['name'] : '', // Supplier Name (only on the first row for this supplier)
+                $product['name'], // Product Name
+                $initialQuantities, // Initial Quantity (In)
+                $sessionQuantities[1] ? $sessionQuantities[1] : '0', // Quantity sold in Session 1
+                $sessionQuantities[2] ? $sessionQuantities[2] : '0', // Quantity sold in Session 2
+                $sessionQuantities[3] ? $sessionQuantities[3] : '0', // Quantity sold in Session 3
+                $soldQuantity ?: '0', // Sold Quantity
+                $initialQuantities - $soldQuantity, // Return Quantity
+                $product['selling_price'], // Selling Price
+                $product['return_price'], // Return Price
+                $bruto ?: '0', // Bruto
+                $net ?: '0', // Net
+                $index === count($row['product']) - 1 ? $totalNet : '' // Total Net only on the last row for the supplier
             ];
         }
 
@@ -187,7 +210,7 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                         $sheet->mergeCells("A{$startRow}:A{$endRow}");
                         $sheet->mergeCells("B{$startRow}:B{$endRow}");
                         // Set border for each Supplier product
-                        $sheet->getStyle("A{$endRow}:M{$endRow}")->applyFromArray([
+                        $sheet->getStyle("A{$endRow}:N{$endRow}")->applyFromArray([
                             'borders' => [
                                 'bottom' => [
                                     'borderStyle' => Border::BORDER_MEDIUM,
@@ -195,7 +218,7 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                                 ],
                             ],
                         ]);
-                        $sheet->getStyle("M{$endRow}")->applyFromArray([
+                        $sheet->getStyle("N{$endRow}")->applyFromArray([
                             'font' => [
                                 'bold' => true,
                             ],
@@ -208,18 +231,18 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                 // Merge header cells
                 $sheet->mergeCells('A1:B1'); // Supplier (ID, Name)
                 $sheet->mergeCells('C1:C2'); // Product (merged across two rows)
-                $sheet->mergeCells('D1:H1'); // Quantity (In, Sesi 1, sesi 2, sesi 3, return)
-                $sheet->mergeCells('I1:J1'); // Price (Selling, After Tribute)
-                $sheet->mergeCells('K1:M1'); // Total (To Church, To Pay)
+                $sheet->mergeCells('D1:I1'); // Quantity (In, Sesi 1, sesi 2, sesi 3, sold, return)
+                $sheet->mergeCells('J1:K1'); // Price (Selling, After Tribute)
+                $sheet->mergeCells('L1:N1'); // Total (To Church, To Pay)
 
                 // Style merged cells
-                $sheet->getStyle('A1:M2')->getAlignment()->setHorizontal('center');
-                $sheet->getStyle('A1:M2')->getAlignment()->setVertical('center');
-                $sheet->getStyle('A1:M2')->getFont()->setBold(true);
+                $sheet->getStyle('A1:N2')->getAlignment()->setHorizontal('center');
+                $sheet->getStyle('A1:N2')->getAlignment()->setVertical('center');
+                $sheet->getStyle('A1:N2')->getFont()->setBold(true);
 
                 // Center align all data rows
-                $sheet->getStyle("A3:M" . ($rowCounter - 1))->getAlignment()->setHorizontal('center');
-                $sheet->getStyle("A3:M" . ($rowCounter - 1))->getAlignment()->setVertical('center');
+                $sheet->getStyle("A3:N" . ($rowCounter - 1))->getAlignment()->setHorizontal('center');
+                $sheet->getStyle("A3:N" . ($rowCounter - 1))->getAlignment()->setVertical('center');
 
                 // Freeze pane
                 $sheet->freezePane('A3');

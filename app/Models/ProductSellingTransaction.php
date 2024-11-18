@@ -24,10 +24,7 @@ class ProductSellingTransaction extends Model
         'updated_at'
     ];
 
-    protected $casts = [
-        'created_at' => 'datetime:d-m-Y H:i:s',
-        'updated_at' => 'datetime:d-m-Y H:i:s',
-    ];
+
 
     /**
      * Get the product that owns the ProductSellingTransaction

@@ -33,7 +33,7 @@ export type Product = {
         id: number;
         name: string;
     };
-    is_selling: number;
+    is_selling: string;
 };
 
 export const columns = (
@@ -45,13 +45,13 @@ export const columns = (
         cell: ({ row }) => {
             const product = row.original;
             // console.log(product);
-            if (product.is_selling === 1) {
+            if (product.is_selling === "1") {
                 return (
                     <Checkbox
                         id="is_selling"
                         checked
                         onCheckedChange={async (checked) => {
-                            const isSellingValue = checked ? 1 : 0;
+                            const isSellingValue = checked ? "1" : "0";
                             try {
                                 const response = await axios.patch(
                                     route(
@@ -113,7 +113,7 @@ export const columns = (
                         id="is_selling"
                         checked={false}
                         onCheckedChange={async (checked) => {
-                            const isSellingValue = checked ? 1 : 0;
+                            const isSellingValue = checked ? "1" : "0";
                             try {
                                 const response = await axios.patch(
                                     route(

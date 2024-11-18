@@ -25,7 +25,7 @@ export default function ButtonWithAlert({ formData, resetForm }) {
         try {
             // console.log("Data to send:", formData);
             const response = await axios.post(
-                route("frontsite.selling.product.store"),
+                route("frontsite.in.product.update"),
                 {
                     data: formData,
                 },

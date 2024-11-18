@@ -14,10 +14,6 @@ export default function Index({ auth }) {
     const barcodeInputRef = useRef(null);
     const { toast } = useToast();
     const [cart, setCart] = useState([]);
-    const [totalPayment, setTotalPayment] = useState(0);
-    const [amountReceived, setAmountReceived] = useState(0);
-    const [products, setProducts] = useState([]);
-    const [refund, setRefund] = useState(0);
     const [temp, setTemp] = useState({
         barcode: "",
     });
@@ -25,8 +21,6 @@ export default function Index({ auth }) {
         cart: "",
         barcode: "",
         quantity: "",
-        amount_received: "",
-        payment_method: "",
     });
     const [loading, setLoading] = useState(false);
 

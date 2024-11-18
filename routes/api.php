@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\InSupplierProductTransactionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RoleController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\SellingSessionController;
 use App\Http\Controllers\SellingTransactionController;
+use App\Models\InSupplierProductTransaction;
 
 /*
 |--------------------------------------------------------------------------
@@ -56,4 +58,12 @@ Route::prefix('/user')->name('api.user.')->group(function () {
 
 Route::prefix('/role')->name('api.role.')->group(function () {
     Route::get('/list', [RoleController::class, 'apiGetList'])->name('list');
+});
+
+Route::prefix('/in')->name('api.in.')->group(function () {
+    Route::get('/supplier-product', [InSupplierProductTransactionController::class, 'apiGetList'])->name('list');
+});
+
+Route::prefix('/front')->name('api.front.')->group(function () {
+    Route::get('/history-by-userID', [SellingTransactionController::class, 'apiGetListFromUserID'])->name('history.user');
 });

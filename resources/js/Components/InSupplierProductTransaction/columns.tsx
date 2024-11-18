@@ -1,0 +1,125 @@
+import { Button } from "@/Components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/Components/ui/dropdown-menu";
+import { Link } from "@inertiajs/react";
+import { ColumnDef } from "@tanstack/react-table";
+import { MoreHorizontal } from "lucide-react";
+
+// Define the shape of your product data
+export type InSupplierProduct = {
+    id: string;
+    supply_date: string;
+    supply_quantity: number;
+    base_price: number;
+    total_amount: number;
+    supplier: {
+        id: number;
+        name: string;
+    };
+    product: {
+        id: number;
+        name: string;
+    };
+};
+
+const formatRupiah = (value: number) => {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+    })
+        .format(value)
+        .replace(/,00$/, ",-");
+};
+
+export const columns: ColumnDef<InSupplierProduct>[] = [
+    {
+        accessorKey: "id",
+        header: "ID",
+    },
+    {
+        id: "supplier",
+        accessorKey: "supplier.name",
+        header: "Supplier",
+    },
+    {
+        accessorKey: "supply_date",
+        header: "Date",
+    },
+    {
+        accessorKey: "product.name",
+        header: "Product",
+    },
+    {
+        accessorKey: "supply_quantity",
+        header: "Quantity",
+    },
+    {
+        accessorKey: "total_amount",
+        header: "Total",
+        cell: ({ row }) => {
+            const { total_amount } = row.original;
+            return formatRupiah(total_amount);
+        },
+    },
+    {
+        id: "actions",
+        header: "Actions",
+        cell: ({ row }) => {
+            const transaction = row.original;
+
+            return (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                            <span className="sr-only">Open menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Print</DropdownMenuLabel>
+                        <Link
+                            as="button"
+                            className="w-full"
+                            href={route(
+                                "backsite.transaction.selling.product.print",
+                                transaction.id,
+                            )}
+                        >
+                            <DropdownMenuItem>Receipt Note</DropdownMenuItem>
+                        </Link>
+                        <DropdownMenuSeparator />
+                        <Link
+                            href={route(
+                                "backsite.transaction.selling.delete",
+                                transaction.id,
+                            )}
+                            method="delete"
+                            className="w-full"
+                            as="button"
+                            onClick={(e) => {
+                                if (
+                                    !confirm(
+                                        "Are you sure you want to delete this product?",
+                                    )
+                                ) {
+                                    e.preventDefault();
+                                }
+                            }}
+                        >
+                            <DropdownMenuItem className="text-red-500">
+                                Delete
+                            </DropdownMenuItem>
+                        </Link>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            );
+        },
+    },
+];

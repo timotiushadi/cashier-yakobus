@@ -56,7 +56,7 @@ Route::prefix('/frontsite')->name('frontsite.')->middleware(['auth', 'verified']
 
     Route::prefix('/in')->name("in.")->group(function () {
         Route::prefix('/product')->name('product.')->group(function () {
-            Route::get('/index', [InSupplierProductTransactionController::class, 'index'])->name('index');
+            Route::get('/input', [InSupplierProductTransactionController::class, 'input'])->name('input');
             Route::post('/update', [InSupplierProductTransactionController::class, 'update'])->name('update');
         });
     });
@@ -103,6 +103,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         });
 
         Route::prefix('/in')->name('in.')->group(function () {
+            Route::get('/index', [InSupplierProductTransactionController::class, 'index'])->name('index');
             Route::get('/print/{id}', [InSupplierProductTransactionController::class, 'print'])->name('print');
         });
     });

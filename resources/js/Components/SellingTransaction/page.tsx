@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ProductSellingTransaction, columns } from "./columns";
 import { DataTable } from "./data-table";
 
-const ProductPage: React.FC = () => {
+const ProductSellingTransactionPage: React.FC = () => {
     const [data, setData] = useState<ProductSellingTransaction[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -48,4 +48,4 @@ const ProductPage: React.FC = () => {
     );
 };
 
-export default ProductPage;
+export default ProductSellingTransactionPage;

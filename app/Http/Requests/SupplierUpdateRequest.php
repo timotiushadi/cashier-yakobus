@@ -22,24 +22,28 @@ class SupplierUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'id' => 'nullable|integer',
             'name' => 'required|string|max:255',
-            'contact' => 'max:255',
-            'address' => 'string|max:255',
-            'charity_rate' => 'required',
-            'bca_account_name' => 'string',
-            'bca_account_number' => 'string',
+            'contact' => 'required_if:id,!1,!60|nullable|string|max:255',
+            'address' => 'required_if:id,!1,!60|nullable|string|max:255',
+            'charity_rate' => 'required_if:id,!1,!60|nullable|integer|min:0',
+            'bca_account_name' => 'required_if:id,!1,!60|nullable|string|max:255',
+            'bca_account_number' => 'required_if:id,!1,!60|nullable|numeric',
         ];
     }
 
-    /**
-     * Customize the error messages.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
-            'contact.unique' => 'This phone number is already registered.',
+            'name.required' => 'The name field is required.',
+            'contact.required_if' => 'The contact field is required unless the supplier ID is 1 or 60.',
+            'address.required_if' => 'The address field is required unless the supplier ID is 1 or 60.',
+            'charity_rate.required_if' => 'The charity rate is required unless the supplier ID is 1 or 60.',
+            'bca_account_name.required_if' => 'The BCA account name is required unless the supplier ID is 1 or 60.',
+            'bca_account_number.required_if' => 'The BCA account number is required unless the supplier ID is 1 or 60.',
+            'bca_account_number.numeric' => 'The BCA account number must be numeric.',
+            'charity_rate.integer' => 'The charity rate must be an integer.',
+            'charity_rate.min' => 'The charity rate must be at least 0.',
         ];
     }
 }

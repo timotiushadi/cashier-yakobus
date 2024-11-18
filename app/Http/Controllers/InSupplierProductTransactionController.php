@@ -13,6 +13,11 @@ class InSupplierProductTransactionController extends Controller
 {
     public function index()
     {
+        return Inertia::render('Backsite/Operational/Transaction/InSupplierProduct/Index');
+    }
+
+    public function input()
+    {
         return Inertia::render('Frontsite/Operational/Transaction/InSupplierProduct/Index');
     }
 
@@ -48,9 +53,7 @@ class InSupplierProductTransactionController extends Controller
 
             // get current selling transaction id after created
             return response()->json([
-                'status' => 'success',
                 'message' => 'Success to create transaction.',
-                'id' => InSupplierProductTransaction::where('created_at', Carbon::today())
             ], 200);
         } catch (\Throwable $e) {
             // send error message to log
@@ -68,5 +71,14 @@ class InSupplierProductTransactionController extends Controller
         return Inertia::render('Backsite/Operational/Transaction/InProductSupplier/Print', [
             'transaction' => $id
         ]);
+    }
+
+    public function apiGetList()
+    {
+        // dd(InSupplierProductTransaction::all());
+        return InSupplierProductTransaction::with([
+            'product:id,name',
+            'supplier:id,name',
+        ])->get();
     }
 }

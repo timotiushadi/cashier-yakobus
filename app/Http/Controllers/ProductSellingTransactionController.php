@@ -18,9 +18,11 @@ class ProductSellingTransactionController extends Controller
     public function index()
     {
         $product = Product::select('id', 'name', 'selling_price', 'stock_quantity', 'category_id', 'supplier_id')->where('stock_quantity', '>', 'last_quantity')->where('is_selling', true)->with(['product_category:id,name', 'supplier:id,name'])->get();
+        $session = SellingSession::all();
 
         return Inertia::render('Frontsite/Operational/Transaction/ProductSelling/Index', [
-            'product' => $product
+            'product' => $product,
+            'session' => $session
         ]);
     }
 
@@ -111,6 +113,18 @@ class ProductSellingTransactionController extends Controller
 
         return Inertia::render('Backsite/Operational/Transaction/ProductSelling/Print', [
             'transaction' => $id
+        ]);
+    }
+
+    // API
+    public function apiGetListFromUserID(Request $request)
+    {
+        SellingTransaction::where('created_by', $request->id)->with([
+            'user:id,name',
+            'product_selling_transaction:product_id,selling_transaction_id,quantity',
+            'product:id,name',
+            'selling_session:id,name',
+            'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
         ]);
     }
 }

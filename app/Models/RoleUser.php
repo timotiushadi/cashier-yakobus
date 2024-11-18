@@ -22,10 +22,7 @@ class RoleUser extends Model
         'updated_at'
     ];
 
-    protected $casts = [
-        'created_at' => 'datetime:d-m-Y H:i:s',
-        'updated_at' => 'datetime:d-m-Y H:i:s',
-    ];
+
 
     /**
      * Get the user that owns the RoleUser
