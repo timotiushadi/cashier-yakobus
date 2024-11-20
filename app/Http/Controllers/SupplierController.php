@@ -109,7 +109,7 @@ class SupplierController extends Controller
     public function printAllProductBarcode()
     {
         // Fetch suppliers with their products
-        $suppliers = Supplier::with(['product'])->get();
+        $suppliers = Supplier::with(['product'])->whereNotIn('id', [1, 60])->get();
 
         $barcodes = [];
 
