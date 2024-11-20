@@ -198,6 +198,10 @@ export const columns = (
         header: "Category",
     },
     {
+        accessorKey: "barcode_quota",
+        header: "Barcode Quota",
+    },
+    {
         accessorKey: "selling_price",
         header: "Selling Price",
     },

@@ -41,6 +41,7 @@ class InSupplierProductTransactionController extends Controller
                             'total_amount' => $item['quantity'] * $item['selling_price'],
                         ]);
                         Product::where('id', $item['id'])->first()->update([
+                            'initial_quantity' => $item['quantity'],
                             'stock_quantity' => $item['quantity'],
                         ]);
                     } catch (\Throwable $e) {

@@ -106,6 +106,36 @@ class SupplierController extends Controller
         $id->forceDelete();
     }
 
+    public function printAllProductBarcode()
+    {
+        // Fetch suppliers with their products
+        $suppliers = Supplier::with(['product'])->get();
+
+        $barcodes = [];
+
+        foreach ($suppliers as $supplier) {
+            foreach ($supplier->product as $product) {
+                // Iterate for the total count of `barcode_quota`
+                for ($i = 0; $i < $product->barcode_quota; $i++) {
+                    $barcodes[$supplier->id][] = [
+                        'supplier' => $supplier->name,
+                        'product' => $product->name,
+                        'barcode' => $product->barcode,
+                        'barcode_image' => (new DNS1D)->getBarcodePNG($product->barcode, 'C128'), // Assuming this is a valid barcode
+                        'selling_price' => $product->selling_price,
+                        'id' => $product->id,
+                    ];
+                }
+            }
+        }
+
+        return Inertia::render('Backsite/MasterData/Supplier/All', [
+            'supplier' => $suppliers,
+            'barcodes' => $barcodes,
+        ]);
+    }
+
+
     public function printAllSupplierProductBarcode(Supplier $id)
     {
         $id->load('product');

@@ -76,7 +76,7 @@ export const columns: ColumnDef<Supplier>[] = [
                     <DropdownMenuContent align="end">
                         <a
                             href={route(
-                                "backsite.supplier.print.product.all",
+                                "backsite.supplier.print.product.related",
                                 supplier.id,
                             )}
                             target="_blank"

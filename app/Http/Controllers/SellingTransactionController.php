@@ -7,6 +7,7 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use App\Models\SellingTransaction;
 use App\Exports\MonthlyReportExport;
+use App\Models\SellingSession;
 use Maatwebsite\Excel\Facades\Excel;
 
 class SellingTransactionController extends Controller

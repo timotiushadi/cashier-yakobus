@@ -1,0 +1,41 @@
+/* Prevent splitting of barcode container when printing */
+.barcode-container {
+    page-break-inside: avoid; /* Prevent splitting inside the container */
+    break-inside: avoid; /* For newer browsers */
+}
+
+/* Media print settings */
+@media print {
+    /* Set paper size and margins */
+    @page {
+        size: A4; /* Change to 'letter' for letter size */
+        margin: 0cm; /* Top and bottom margin for the entire page */
+        padding-top: 1.5mm;
+    }
+
+    /* Hide elements that shouldn't appear in print */
+    .no-print {
+        display: none !important;
+    }
+
+    /* Adjust container width for print */
+    .container {
+        width: 100%;
+    }
+
+    /* Adjust print grid layout */
+    .print:grid-cols-5 {
+        grid-template-columns: repeat(5, 1fr);
+    }
+
+    /* Remove buttons and unnecessary elements in print */
+    button {
+        display: none !important;
+    }
+
+    /* Prevent splitting of barcode container across pages */
+    .barcode-container {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+}

@@ -1,0 +1,60 @@
+import InputError from "@/Components/InputError";
+import TextInput from "@/Components/TextInput";
+import { ScanBarcode } from "lucide-react";
+import { useState } from "react";
+import { Button } from "../ui/button";
+
+export default function BarcodeCard({
+    barcodeInputRef,
+    onBarcodeSubmit,
+    loading,
+}) {
+    const [tempBarcode, setTempBarcode] = useState("");
+    const [errors, setErrors] = useState("");
+
+    const handleBarcodeChange = (e) => {
+        setTempBarcode(e.target.value);
+    };
+
+    const handleBarcodeKeyPress = async (e) => {
+        if (e.key === "Enter" && tempBarcode.trim()) {
+            try {
+                await onBarcodeSubmit(tempBarcode); // Pass tempBarcode here
+                setTempBarcode(""); // Clear input after successful submission
+            } catch (error) {
+                setErrors("Failed to process the barcode. Try again.");
+            } finally {
+                barcodeInputRef.current.focus();
+            }
+        }
+    };
+
+    return (
+        <div className="rounded-lg bg-white border p-4 w-full">
+            <h4 className="font-medium text-center text-xl text-muted-foreground leading-none mb-2">
+                Barcode
+            </h4>
+            <div className="flex flex-row justify-between gap-4">
+                <div className="w-full">
+                    <TextInput
+                        id="barcode"
+                        type="text"
+                        inputMode="numeric"
+                        className="block w-full"
+                        value={tempBarcode}
+                        onChange={handleBarcodeChange}
+                        onKeyDown={handleBarcodeKeyPress} // Trigger on Enter key press
+                        placeholder="Input the barcode or use scanner..."
+                        ref={barcodeInputRef}
+                        disabled={loading}
+                    />
+                    <InputError className="mt-2" message={errors} />
+                </div>
+                <Button type="submit" disabled={loading}>
+                    <ScanBarcode />
+                    Search
+                </Button>
+            </div>
+        </div>
+    );
+}

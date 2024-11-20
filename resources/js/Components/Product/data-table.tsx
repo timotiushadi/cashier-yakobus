@@ -128,6 +128,26 @@ export function DataTable<TData, TValue>({
         }
     };
 
+    const handleSync = async () => {
+        setIsUpdating(true);
+        try {
+            const response = await axios.patch(route("backsite.product.sync"));
+            console.log(response);
+            await onRefresh(); // Re-fetch the data from server
+        } catch (error) {
+            console.error("Error updating all products barcode_quota :", error);
+            toast({
+                title: "Error",
+                description:
+                    "An error occurred while updating the product status.",
+                variant: "destructive",
+                duration: 1000,
+            });
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
     return (
         <div>
             <div className="flex justify-center">
@@ -241,6 +261,15 @@ export function DataTable<TData, TValue>({
                         size="sm"
                     >
                         {isUpdating ? "Updating..." : "Sell All"}
+                    </Button>
+                    <Button
+                        onClick={handleSync}
+                        disabled={isUpdating}
+                        variant="outline"
+                        size="sm"
+                        className="bg-green-300 hover:bg-green-500 text-white hover:text-white"
+                    >
+                        {isUpdating ? "Updating..." : "Sync"}
                     </Button>
                     <Select
                         value={`${table.getState().pagination.pageSize}`}

@@ -18,6 +18,7 @@ class Product extends Model
         'supplier_id',
         'category_id',
         'name',
+        'barcode_quota',
         'selling_price',
         'initial_quantity',
         'stock_quantity',

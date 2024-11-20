@@ -16,8 +16,8 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained('product_category')->onUpdate('CASCADE')->onDelete('CASCADE');
             $table->string('name', 255);
             $table->decimal('selling_price', 20, 0, true);
-            $table->unsignedSmallInteger('stock_quantity');
-            $table->unsignedSmallInteger('initial_quantity')->default(0);
+            $table->unsignedSmallInteger('stock_quantity')->default(0)->nullable();
+            $table->unsignedSmallInteger('initial_quantity')->default(0)->nullable();
             $table->string('barcode', 8)->startingValue('10000000')->unique();
             $table->decimal('return_price', 20, 0, true);
             $table->boolean('is_selling')->default(false);

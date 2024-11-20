@@ -24,6 +24,7 @@ import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 
 export default function Index({ session, auth }) {
+    // console.log(session);
     const barcodeInputRef = useRef(null);
     const { toast } = useToast();
     const [optionPayment, setOptionPayment] = useState([]);
@@ -272,7 +273,7 @@ export default function Index({ session, auth }) {
         refocus();
     }, []);
 
-    console.log(session);
+    // console.log(session);
     useEffect(() => {
         calculateTotalPayment();
     }, [cart]);

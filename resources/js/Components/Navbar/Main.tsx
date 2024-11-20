@@ -37,7 +37,7 @@ export default function Navbar({
                                         description={item.description}
                                     >
                                         {item.icon ? (
-                                            <div className="flex h-full w-full flex-col justify-end rounded-lg p-6 no-underline outline">
+                                            <div className="flex h-full w-full flex-col justify-end rounded-lg p-2 no-underline outline">
                                                 <img
                                                     src={item.icon}
                                                     className="h-8 w-8"

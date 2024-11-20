@@ -1,7 +1,7 @@
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
-import BarcodeCard from "@/Components/ProductSelling/BarcodeCard";
-import ButtonWithAlert from "@/Components/SellingTransaction/ConfirmButton";
+import BarcodeCard from "@/Components/InSupplierProductTransaction/BarcodeCard";
+import ButtonWithAlert from "@/Components/InSupplierProductTransaction/ConfirmButton";
 import TextInput from "@/Components/TextInput";
 import { Button } from "@/Components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -218,8 +218,8 @@ export default function Index({ auth }) {
                         </h4>
                         <div className="max-h-[400px] h-full overflow-y-auto">
                             {cart.length === 0 ? (
-                                <div className="flex justify-center items-center min-h-full">
-                                    <h4 className="text-gray-300 font-medium">
+                                <div className="flex justify-center items-center min-h-full ">
+                                    <h4 className="text-gray-300 font-medium my-4">
                                         No item here, please add using scanner
                                         or input barcode in Barcode Field
                                     </h4>

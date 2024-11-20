@@ -8,6 +8,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\ProductSellingTransactionController;
 use App\Http\Controllers\SellingSessionController;
 use App\Http\Controllers\SellingTransactionController;
 use App\Models\InSupplierProductTransaction;
@@ -65,5 +66,5 @@ Route::prefix('/in')->name('api.in.')->group(function () {
 });
 
 Route::prefix('/front')->name('api.front.')->group(function () {
-    Route::get('/history-by-userID', [SellingTransactionController::class, 'apiGetListFromUserID'])->name('history.user');
+    Route::get('/history-by-userID', [ProductSellingTransactionController::class, 'apiGetHistoryByUserID'])->name('history.user');
 });

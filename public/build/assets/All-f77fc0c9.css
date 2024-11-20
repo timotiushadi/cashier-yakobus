@@ -1,0 +1,1 @@
+.barcode-container{page-break-inside:avoid;-moz-column-break-inside:avoid;break-inside:avoid}@media print{@page{size:A4;margin:0;padding-top:1.5mm}.no-print{display:none!important}.container{width:100%}.print:grid-cols-5{grid-template-columns:repeat(5,1fr)}button{display:none!important}.barcode-container{page-break-inside:avoid;-moz-column-break-inside:avoid;break-inside:avoid}}

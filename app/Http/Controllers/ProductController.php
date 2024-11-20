@@ -179,6 +179,21 @@ class ProductController extends Controller
         }
     }
 
+    public function sync()
+    {
+        // Retrieve products where `initial_quantity` and `barcode_quota` are not equal
+        $products = Product::whereColumn('initial_quantity', '!=', 'barcode_quota')->get();
+
+        // dd($products->toJson(JSON_PRETTY_PRINT));
+        // Update `barcode_quota` to match `initial_quantity`
+        foreach ($products as $product) {
+            $product->update([
+                'barcode_quota' => $product->initial_quantity,
+            ]);
+        }
+    }
+
+
     // Function here
     function generateBarcodeNumber($attempts = 0)
     {

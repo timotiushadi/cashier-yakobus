@@ -135,8 +135,10 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
 
         foreach ($row['product'] as $index => $product) {
 
+            // Initial quatity
+            $initialQuantities = $this->checkProduct($product['id']) ? $product['initial_quantity'] : "0";
+
             // Initialize session quantities for 3 sessions
-            $initialQuantities = $product['initial_quantity'];
             $sessionQuantities = [
                 1 => 0, // Session 1
                 2 => 0, // Session 2
@@ -248,5 +250,12 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                 $sheet->freezePane('A3');
             },
         ];
+    }
+
+    // Function
+    function checkProduct($id)
+    {
+        $allowedIds = [1, 2, 3, 4, 5, 147, 148, 149, 150, 151, 152];
+        return in_array($id, $allowedIds, true);
     }
 }

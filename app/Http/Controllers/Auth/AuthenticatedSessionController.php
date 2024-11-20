@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Providers\RouteServiceProvider;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,7 +35,14 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(RouteServiceProvider::HOME);
+        // Generate a token for the authenticated user
+        $token = $request->user()->createToken('API Token')->plainTextToken;
+
+        // Store the token in the session
+        $request->session()->put('authToken', $token);
+
+        // Redirect to the dashboard
+        return redirect()->route('dashboard');
     }
 
     /**
@@ -43,6 +51,13 @@ class AuthenticatedSessionController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
+
+        if ($request->user()) {
+            $request->user()->currentAccessToken()->delete();
+
+            // Or to revoke all tokens (if needed)
+            // $request->user()->tokens()->delete();
+        }
 
         $request->session()->invalidate();
 

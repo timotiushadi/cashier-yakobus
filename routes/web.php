@@ -81,6 +81,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
             [ProductController::class, 'updateIsSelling']
         )->name('updateIsSelling');
         Route::patch('/sell-all', [ProductController::class, 'sell_all'])->name('sell-all');
+        Route::patch('/sync', [ProductController::class, 'sync'])->name('sync');
     });
 
     Route::prefix('/session')->name('session.')->group(function () {
@@ -118,7 +119,8 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::delete('/delete/{id}', [SupplierController::class, 'delete'])->name('delete');
         Route::prefix('/print')->name('print.')->group(function () {
             Route::prefix('/product')->name('product.')->group(function () {
-                Route::get('/all/{id}', [SupplierController::class, 'printAllSupplierProductBarcode'])->name('all');
+                Route::get('/related/{id}', [SupplierController::class, 'printAllSupplierProductBarcode'])->name('related');
+                Route::get('/all', [SupplierController::class, 'printAllProductBarcode'])->name('all');
             });
         });
     });

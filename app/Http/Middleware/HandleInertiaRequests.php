@@ -40,6 +40,7 @@ class HandleInertiaRequests extends Middleware
                     })->map(function ($permission) {
                         return [$permission['title'] => auth()->user()->can($permission['title'])];
                     })->collapse()->all(),
+                'token' => $request->session()->get('authToken'),
             ]
         ];
     }

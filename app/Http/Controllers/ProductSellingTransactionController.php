@@ -117,14 +117,19 @@ class ProductSellingTransactionController extends Controller
     }
 
     // API
-    public function apiGetListFromUserID(Request $request)
+    public function apiGetHistoryByUserID(Request $request)
     {
-        SellingTransaction::where('created_by', $request->id)->with([
-            'user:id,name',
-            'product_selling_transaction:product_id,selling_transaction_id,quantity',
-            'product:id,name',
-            'selling_session:id,name',
-            'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
-        ]);
+        $transactions = SellingTransaction::where('session_id', $request->session_id)
+            ->where('created_by', $request->user_id)
+            // ->whereDate('created_at', Carbon::today()) // Use whereDate for better precision
+            ->with([
+                'product_selling_transaction:product_id,selling_transaction_id,quantity',
+                'product:id,name',
+                'selling_session:id,name',
+                'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
+            ])
+            ->get(); // Execute the query to fetch results
+
+        return response()->json($transactions); // Return as JSON
     }
 }

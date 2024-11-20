@@ -1,8 +1,17 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { PageProps } from "@/types";
 import { Head } from "@inertiajs/react";
+import { useEffect } from "react";
 
 export default function Dashboard({ auth }: PageProps) {
+    const authToken = auth.token;
+    // console.log(auth);
+    useEffect(() => {
+        if (authToken) {
+            sessionStorage.setItem("authToken", authToken);
+        }
+    }, [authToken]);
+
     return (
         <AuthenticatedLayout
             user={auth.user}

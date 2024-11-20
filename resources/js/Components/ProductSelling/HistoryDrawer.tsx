@@ -20,7 +20,7 @@ HistoryDrawer.propTypes = {
 export default function HistoryDrawer({ session, user_id }) {
     return (
         <div className="rounded-lg bg-white border p-4 w-[20%]">
-            <div className="flex h-full justify-center items-center p-4">
+            <div className="flex h-full justify-center items-center ">
                 <Drawer>
                     <DrawerTrigger>
                         <Button>
@@ -28,7 +28,7 @@ export default function HistoryDrawer({ session, user_id }) {
                             <History />
                         </Button>
                     </DrawerTrigger>
-                    <DrawerContent>
+                    <DrawerContent className="px-8">
                         <DrawerHeader>
                             <p className="text-2xl font-bold text-center">
                                 History
@@ -40,11 +40,10 @@ export default function HistoryDrawer({ session, user_id }) {
                             </p>
                         </DrawerDescription>
                         <Separator />
-                        <SessionAccordion session={session} />
+                        <SessionAccordion session={session} user_id={user_id} />
                         <DrawerFooter>
-                            <Button>Submit</Button>
                             <DrawerClose>
-                                <Button variant="outline" className="w-full">
+                                <Button variant="secondary" className="w-full">
                                     Close
                                 </Button>
                             </DrawerClose>
