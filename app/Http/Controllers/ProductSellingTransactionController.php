@@ -121,7 +121,7 @@ class ProductSellingTransactionController extends Controller
     {
         $transactions = SellingTransaction::where('session_id', $request->session_id)
             ->where('created_by', $request->user_id)
-            // ->whereDate('created_at', Carbon::today()) // Use whereDate for better precision
+            ->whereDate('created_at', Carbon::today()) // Use whereDate for better precision
             ->with([
                 'product_selling_transaction:product_id,selling_transaction_id,quantity',
                 'product:id,name',
