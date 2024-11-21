@@ -16,16 +16,25 @@ export default function BarcodeCard({
         setTempBarcode(e.target.value);
     };
 
-    const handleBarcodeKeyPress = async (e) => {
-        if (e.key === "Enter" && tempBarcode.trim()) {
+    const handleBarcodeSubmit = async () => {
+        if (tempBarcode.trim()) {
             try {
                 await onBarcodeSubmit(tempBarcode); // Pass tempBarcode here
                 setTempBarcode(""); // Clear input after successful submission
+                setErrors(""); // Clear any previous errors
             } catch (error) {
                 setErrors("Failed to process the barcode. Try again.");
             } finally {
                 barcodeInputRef.current.focus();
             }
+        } else {
+            setErrors("Barcode cannot be empty.");
+        }
+    };
+
+    const handleBarcodeKeyPress = async (e) => {
+        if (e.key === "Enter") {
+            handleBarcodeSubmit(); // Reuse the same logic
         }
     };
 
@@ -50,7 +59,11 @@ export default function BarcodeCard({
                     />
                     <InputError className="mt-2" message={errors} />
                 </div>
-                <Button type="submit" disabled={loading}>
+                <Button
+                    type="submit"
+                    onClick={handleBarcodeSubmit}
+                    disabled={loading}
+                >
                     <ScanBarcode />
                     Search
                 </Button>

@@ -131,6 +131,15 @@ export default function Index({ session, auth }) {
     // function to handle payment method
     const handlePaymentMethodChange = (value) => {
         setSelectedPayment(value);
+        if (value === "1" || value === "3") {
+            // For Tf via BCA or QRIS
+            setAmountReceived(totalPayment);
+            setRefund(0); // No refund when total payment matches amount received
+        } else if (value === "2") {
+            // For cash/tunai
+            setAmountReceived(0);
+            setRefund(0); // Reset refund for cash
+        }
     };
 
     const handleSendTransaction = async (event) => {
@@ -202,6 +211,14 @@ export default function Index({ session, auth }) {
                 route("api.product.item", barcode),
             );
             const product = response.data;
+
+            if (response.status == 200) {
+                toast({
+                    title: "Success",
+                    description: "Stock Available: " + product.stock_quantity,
+                    duration: 2000,
+                });
+            }
             // console.log("Product details:", product);
 
             // If product quantity = 0, show error message
@@ -275,6 +292,7 @@ export default function Index({ session, auth }) {
 
     // console.log(session);
     useEffect(() => {
+        handlePaymentMethodChange(selectedPayment);
         calculateTotalPayment();
     }, [cart]);
 

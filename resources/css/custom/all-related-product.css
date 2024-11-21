@@ -10,7 +10,7 @@
     @page {
         size: A4; /* Change to 'letter' for letter size */
         margin: 0cm; /* Top and bottom margin for the entire page */
-        padding-top: 1.5mm;
+        padding-top: 2mm;
     }
 
     /* Hide elements that shouldn't appear in print */

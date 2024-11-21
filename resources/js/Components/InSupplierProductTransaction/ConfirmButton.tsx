@@ -12,7 +12,6 @@ import { Button } from "@/Components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import axios from "axios";
 import { useState } from "react";
-import { ToastAction } from "../ui/toast";
 
 export default function ButtonWithAlert({ formData, resetForm }) {
     const { toast } = useToast();
@@ -38,19 +37,19 @@ export default function ButtonWithAlert({ formData, resetForm }) {
                     title: "Success",
                     description: "Transaction completed successfully.",
                     duration: 5000,
-                    action: (
-                        <ToastAction altText="Print">
-                            <a
-                                href={route(
-                                    "backsite.transaction.selling.product.print",
-                                    response.data.id,
-                                )}
-                                target="_blank"
-                            >
-                                Print
-                            </a>
-                        </ToastAction>
-                    ),
+                    // action: (
+                    //     <ToastAction altText="Print">
+                    //         <a
+                    //             href={route(
+                    //                 "backsite.transaction.selling.product.print",
+                    //                 response.data.id,
+                    //             )}
+                    //             target="_blank"
+                    //         >
+                    //             Print
+                    //         </a>
+                    //     </ToastAction>
+                    // ),
                 });
 
                 resetForm(); // Reset the form after successful submission

@@ -110,6 +110,7 @@ class SupplierController extends Controller
     {
         // Fetch suppliers with their products
         $suppliers = Supplier::with(['product'])->whereNotIn('id', [1, 60])->get();
+        $totalProducts = Product::whereNotIn('supplier_id', [1, 60])->count();
 
         $barcodes = [];
 
@@ -132,6 +133,7 @@ class SupplierController extends Controller
         return Inertia::render('Backsite/MasterData/Supplier/All', [
             'supplier' => $suppliers,
             'barcodes' => $barcodes,
+            'total_products' => $totalProducts
         ]);
     }
 

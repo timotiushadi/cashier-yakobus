@@ -20,9 +20,9 @@ import { toast } from "@/hooks/use-toast";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Transition } from "@headlessui/react";
 import { Head, Link, useForm } from "@inertiajs/react";
+import { useEffect } from "react";
 
 export default function ProductEdit({ auth, supplier, categories }) {
-    console.log(supplier);
     const { data, setData, patch, errors, processing, recentlySuccessful } =
         useForm({
             id: supplier.id,
@@ -116,6 +116,25 @@ export default function ProductEdit({ auth, supplier, categories }) {
             },
         });
     };
+
+    const calculateReturnPrice = (sellingPrice, charityRate) => {
+        const parsedPrice = parseFloat(sellingPrice) || 0;
+        const deductionRate = 1 - (parseFloat(charityRate) || 0) / 100; // Deduction based on charity rate
+        return Math.floor(parsedPrice * deductionRate).toString();
+    };
+
+    useEffect(() => {
+        const updatedProducts = data.products.map((product) => {
+            const calculatedReturnPrice = calculateReturnPrice(
+                product.selling_price,
+                data.charity_rate, // Use supplier's charity rate
+            );
+            return { ...product, return_price: calculatedReturnPrice };
+        });
+
+        // Update the state with the recalculated return prices
+        setData("products", updatedProducts);
+    }, [data.products, data.charity_rate]);
 
     return (
         <Authenticated
@@ -476,29 +495,55 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                                                     className="mt-1 block w-full"
                                                                     onChange={(
                                                                         e,
-                                                                    ) =>
-                                                                        setData(
-                                                                            "products",
+                                                                    ) => {
+                                                                        const newSellingPrice =
+                                                                            parseFloat(
+                                                                                e.target.value.replace(
+                                                                                    /\D/g,
+                                                                                    "",
+                                                                                ),
+                                                                            ) ||
+                                                                            0; // Remove non-numeric characters
+                                                                        const updatedProducts =
                                                                             data.products.map(
                                                                                 (
                                                                                     p,
-                                                                                ) =>
-                                                                                    p.id ===
-                                                                                    product.id
-                                                                                        ? {
-                                                                                              ...p,
-                                                                                              selling_price:
-                                                                                                  e
-                                                                                                      .target
-                                                                                                      .value,
-                                                                                          }
-                                                                                        : p,
-                                                                            ),
-                                                                        )
-                                                                    }
+                                                                                ) => {
+                                                                                    if (
+                                                                                        p.id ===
+                                                                                        product.id
+                                                                                    ) {
+                                                                                        const calculatedReturnPrice =
+                                                                                            newSellingPrice -
+                                                                                            (newSellingPrice *
+                                                                                                data.charity_rate) /
+                                                                                                100;
+                                                                                        return {
+                                                                                            ...p,
+                                                                                            selling_price:
+                                                                                                newSellingPrice,
+                                                                                            return_price:
+                                                                                                calculatedReturnPrice, // Update return_price dynamically
+                                                                                        };
+                                                                                    }
+                                                                                    return p;
+                                                                                },
+                                                                            );
+
+                                                                        setData(
+                                                                            "products",
+                                                                            updatedProducts,
+                                                                        ); // Update state
+                                                                    }}
                                                                     value={
                                                                         product.selling_price
                                                                     }
+                                                                    mask={{
+                                                                        alias: "numeric",
+                                                                        groupSeparator:
+                                                                            ",",
+                                                                        prefix: "Rp ",
+                                                                    }}
                                                                 />
                                                                 <InputError
                                                                     className="mt-2"
@@ -507,6 +552,37 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                                                             `products.${product.id}.selling_price`
                                                                         ]
                                                                     }
+                                                                />
+                                                            </div>
+
+                                                            {/* Return Price */}
+                                                            <div>
+                                                                <InputLabel
+                                                                    htmlFor={`return_price-${product.id}`}
+                                                                    value="Return Price"
+                                                                />
+                                                                <TextInput
+                                                                    id={`return_price-${product.id}`}
+                                                                    value={
+                                                                        product.return_price ||
+                                                                        ""
+                                                                    }
+                                                                    className="mt-1 block w-full"
+                                                                    readOnly
+                                                                    mask={{
+                                                                        alias: "numeric",
+                                                                        groupSeparator:
+                                                                            ",",
+                                                                        prefix: "Rp ",
+                                                                    }}
+                                                                />
+                                                                <InputError
+                                                                    message={
+                                                                        errors[
+                                                                            `products.${product.id}.return_price`
+                                                                        ]
+                                                                    }
+                                                                    className="mt-2"
                                                                 />
                                                             </div>
 
