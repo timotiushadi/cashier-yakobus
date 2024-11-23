@@ -12,7 +12,8 @@
 
     /* Set print orientation */
     @page {
-        size: 80mm potrait;
+        size: 80mm auto;
+        margin: 0px 0px 0px 0px !important;
     }
 
     body {
@@ -26,5 +27,20 @@
         flex-direction: column;
         margin: 0;
         padding: 0;
+    }
+
+    .w-[80mm] {
+        padding-top: 0;
+    }
+
+    .w-[80mm]::before {
+        content: "";
+        display: block;
+        height: 0;
+        margin: 0;
+    }
+
+    .exact {
+        print-color-adjust: exact;
     }
 }

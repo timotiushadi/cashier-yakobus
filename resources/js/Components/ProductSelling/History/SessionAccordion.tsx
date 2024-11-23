@@ -92,7 +92,7 @@ export default function SessionAccordion({ session, user_id }) {
                                 </div>
 
                                 {/* Transaction Details */}
-                                <div className="flex flex-row gap-4 overflow-x-auto">
+                                <div className="flex flex-row gap-2 overflow-x-auto">
                                     {fetchedSessions[sessionItem.id].map(
                                         (historyItem) => (
                                             <SessionHistoryCard

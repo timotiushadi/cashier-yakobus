@@ -2,11 +2,11 @@
     "methods": [
         {
             "id": 1,
-            "name": "Tf via BCA"
+            "name": "Cash/Tunai"
         },
         {
             "id": 2,
-            "name": "Cash/Tunai"
+            "name": "Transfer Via BCA"
         },
         {
             "id": 3,

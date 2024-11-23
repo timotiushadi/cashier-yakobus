@@ -1,6 +1,6 @@
 export default function SessionHistoryCard({ data }) {
     return (
-        <div className="bg-slate-600 rounded-lg border p-4 space-y-4">
+        <div className="bg-slate-600 rounded-lg min-w-64 border p-4 space-y-2">
             {/* Transaction Info */}
             <div className="flex justify-between items-center gap-2">
                 <div className="text-white p-2 border rounded-lg">

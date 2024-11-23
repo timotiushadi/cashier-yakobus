@@ -1,4 +1,4 @@
-import { Head } from "@inertiajs/react";
+import { Separator } from "@/Components/ui/separator";
 import dayjs from "dayjs";
 import "dayjs/locale/id";
 import localizedFormat from "dayjs/plugin/localizedFormat";
@@ -31,63 +31,86 @@ export default function PrintReceipt({ transaction }) {
 
     return (
         <>
-            {/* title set to transaction id */}
-            <Head title={transaction?.id} />
-            <div className="container mx-auto pb-4">
-                <div className="w-[80mm] mx-auto border p-2 pb-4">
+            <div className="container mx-auto">
+                <div className="w-[80mm] to-print mx-auto border p-2 ">
                     <div className="text-center">
-                        <p className="text-lg font-bold">Cafe Yakobus</p>
-                        <p className="text-sm">Puri Widya Kencana Blok</p>
-                        <p className="text-sm">LL01-06</p>
-                        <p className="text-sm">Citraland, Surabaya</p>
+                        <p className="text-xl font-bold">Cafe Yakobus</p>
+                        <p className="text-sm font-medium">
+                            Puri Widya Kencana Blok
+                        </p>
+                        <p className="text-sm font-medium">
+                            LL01-06, Citraland, Surabaya
+                        </p>
+                        <Separator className="exact my-1 h-[3px] bg-black exact rounded-3xl" />
                     </div>
                     <div className="flex justify-between">
                         <p className="text-sm">
                             Operator: {transaction.user?.name}
                         </p>
-                        <p className="text-sm">{transaction?.created_at}</p>
+                        <p className="text-sm">
+                            {new Intl.DateTimeFormat("en-US", {
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                                timeZone: "Asia/Jakarta",
+                                hour12: false,
+                            }).format(new Date(transaction?.created_at))}
+                        </p>
                     </div>
-                    <div className="flex flex-col my-4 space-y-2">
+                    <Separator className="exact my-1 h-[3px] bg-black exact rounded-3xl" />
+                    <div className="flex flex-col my-2 ">
                         {/* Header for item list */}
-                        <div className="flex justify-between font-bold text-sm border-b pb-2">
+                        <div className="flex justify-between font-bold text-sm">
                             <h1 className="flex-1">Item</h1>
-                            <h1 className="flex-1 text-center">Quantity</h1>
-                            <h1 className="flex-1 text-right">Price</h1>
+                            <h1 className="flex-1 text-center">Qty</h1>
+                            <h1 className="flex-1 text-center">Price</h1>
+                            <h1 className="flex-1 text-right">Total</h1>
                         </div>
 
                         {/* Iterate each product in transaction */}
                         {transaction.product_selling_transaction?.map(
                             (transaction, index) => (
-                                <div
-                                    key={index}
-                                    className="flex justify-between items-center text-sm"
-                                >
-                                    <span className="flex-1">
-                                        {data.relatedProducts[index].name}
-                                    </span>
-                                    <span className="flex-1 text-center ">
-                                        {transaction.quantity}
-                                    </span>
-                                    <span className="flex-1 text-right">
-                                        {formatRupiah(
-                                            data.relatedProducts[index]
-                                                .selling_price,
-                                        )}
-                                    </span>
-                                </div>
+                                console.log("transaction:", transaction),
+                                (
+                                    <div
+                                        key={index}
+                                        className="flex justify-between items-center text-sm"
+                                    >
+                                        <span className="flex-1">
+                                            {data.relatedProducts[index].name}
+                                        </span>
+                                        <span className="flex-1 text-center ">
+                                            {transaction.quantity}
+                                        </span>
+                                        <span className="flex-1 text-center">
+                                            {formatRupiah(
+                                                data.relatedProducts[index]
+                                                    ?.selling_price || 0, // Add safe navigation and fallback
+                                            )}
+                                        </span>
+                                        {/* Columns for total, quantity * price */}
+                                        <span className="flex-1 text-right">
+                                            {formatRupiah(
+                                                transaction.quantity *
+                                                    data.relatedProducts[index]
+                                                        ?.selling_price || 0, // Add safe navigation and fallback
+                                            )}
+                                        </span>
+                                    </div>
+                                )
                             ),
                         )}
-                        <div
-                            className="font-bold text-sm border-t pt-2
-                    "
-                        >
-                            <div className="flex justify-between items-center text-sm font-bold mt-4 border-t pt-2">
+                        <div className="font-bold text-sm">
+                            <div className="flex justify-between items-center text-sm font-bold mt-2">
                                 <h1>Total</h1>
                                 <h1>
                                     {formatRupiah(
                                         transaction.selling_payment.amount,
                                     )}
                                 </h1>
+                            </div>
+                            <div className="flex justify-between items-center text-sm mt-2">
+                                <h1>Payment Method</h1>
+                                <h1>{data.relatedPayment?.payment_method}</h1>
                             </div>
                             <div className="flex justify-between items-center text-sm">
                                 <h1>Paid</h1>
@@ -109,19 +132,24 @@ export default function PrintReceipt({ transaction }) {
                                 </div>
                             </div>
                         </div>
-                        <div className="text-center font-medium text-sm pt-2">
+                        <Separator className="exact my-1 h-[3px] bg-black exact rounded-3xl" />
+                        <div className="text-center font-medium text-sm space-y-2">
                             <p>
                                 Terima kasih telah berbelanja di <br />
                                 Cafe St. Yakobus
+                            </p>
+                            <p className="text-xs text-white bg-black exact rounded-lg p-2">
+                                Barang yang sudah dibeli, tidak dapat
+                                dikembalikan ataupun ditukar
                             </p>
                         </div>
                     </div>
                 </div>
             </div>
-            <div>
+            <div className="no-print">
                 <button
                     onClick={printWindow}
-                    className="mt-6 bg-blue-500 text-white px-4 py-2 rounded-md no-print"
+                    className="mt-6 bg-blue-500 text-white px-4 py-2 rounded-md "
                 >
                     Print Barcodes
                 </button>

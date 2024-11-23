@@ -131,79 +131,79 @@ export default function Index({ session, auth }) {
     // function to handle payment method
     const handlePaymentMethodChange = (value) => {
         setSelectedPayment(value);
-        if (value === "1" || value === "3") {
+        if (value === "2" || value === "3") {
             // For Tf via BCA or QRIS
             setAmountReceived(totalPayment);
             setRefund(0); // No refund when total payment matches amount received
-        } else if (value === "2") {
+        } else if (value === "1") {
             // For cash/tunai
             setAmountReceived(0);
             setRefund(0); // Reset refund for cash
         }
     };
 
-    const handleSendTransaction = async (event) => {
-        event.preventDefault();
-        if (!cart.length) {
-            setErrors((prevErrors) => ({
-                ...prevErrors,
-                cart: "Please add items to the cart.",
-            }));
-            return;
-        }
-        if (!selectedPayment) {
-            setErrors((prevErrors) => ({
-                ...prevErrors,
-                payment_method: "Please select a payment method.",
-            }));
-            return;
-        }
+    // const handleSendTransaction = async (event) => {
+    //     event.preventDefault();
+    //     if (!cart.length) {
+    //         setErrors((prevErrors) => ({
+    //             ...prevErrors,
+    //             cart: "Please add items to the cart.",
+    //         }));
+    //         return;
+    //     }
+    //     if (!selectedPayment) {
+    //         setErrors((prevErrors) => ({
+    //             ...prevErrors,
+    //             payment_method: "Please select a payment method.",
+    //         }));
+    //         return;
+    //     }
 
-        const data = {
-            items: cart,
-            payment_method: selectedPayment,
-            total_payment: totalPayment,
-            amount_received: amountReceived,
-            refund: refund,
-            created_by: auth.user.id,
-        };
+    //     const data = {
+    //         items: cart,
+    //         payment_method: selectedPayment,
+    //         total_payment: totalPayment,
+    //         amount_received: amountReceived,
+    //         refund: refund,
+    //         created_by: auth.user.id,
+    //     };
 
-        try {
-            // console.log("Final data to be sent:", data);
-            const response = await axios.post(
-                route("frontsite.selling.product.store"),
-                {
-                    data,
-                },
-            );
+    //     try {
+    //         console.log("Final data to be sent:", data);
+    //         const response = await axios.post(
+    //             route("frontsite.selling.product.store"),
+    //             {
+    //                 data,
+    //             },
+    //         );
 
-            if (response.status === 200) {
-                // console.log("Success:", response.data);
-                // Show success toast
-                toast({
-                    title: "Success",
-                    description: response.data.message,
-                    duration: 800,
-                });
+    //         if (response.status === 200) {
+    //             // console.log("Success:", response.data);
+    //             // Show success toast
+    //             toast({
+    //                 title: "Success",
+    //                 description: response.data.message,
+    //                 duration: 800,
+    //             });
 
-                // Reset cart
-                setCart([]);
-                setTotalPayment(0);
-                setAmountReceived(0);
-                setRefund(0);
-                setTemp({ barcode: "" });
-                await fetchProducts();
-            } else {
-                console.error("Error:", response.data);
-            }
-        } catch (err) {
-            if (err.response && err.response.data.errors) {
-                setErrors(err.response.data.errors); // Set specific error messages
-            } else {
-                console.error("Transaction error:", err);
-            }
-        }
-    };
+    //             // Reset cart
+    //             setCart([]);
+    //             setTotalPayment(0);
+    //             setAmountReceived(0);
+    //             setRefund(0);
+    //             setTemp({ barcode: "" });
+    //             await fetchProducts();
+    //         } else {
+    //             console.error("Error:", response.data);
+    //         }
+    //     } catch (err) {
+    //         if (err.response && err.response.data.errors) {
+    //             setErrors(err.response.data.errors); // Set specific error messages
+    //         } else {
+    //             console.error("Transaction error:", err);
+    //         }
+    //     }
+    // };
 
     const fetchProductDetails = async (barcode) => {
         try {
@@ -310,7 +310,7 @@ export default function Index({ session, auth }) {
                 {/* History */}
                 <HistoryDrawer session={session} user_id={auth.user.id} />
             </div>
-            <form onSubmit={handleSendTransaction}>
+            <form>
                 <div className="w-full my-4 gap-4 flex justify-between px-4 flex-col lg:flex-row">
                     {/* Left Section */}
                     <div className="w-full lg:w-[70%] rounded-lg bg-white border p-4">
@@ -555,16 +555,16 @@ export default function Index({ session, auth }) {
                                 className="w-full"
                             >
                                 <TabsList className="w-full flex flex-wrap min-h-fit justify-between">
-                                    {Object.keys(products).map(
-                                        (categoryName) => (
+                                    {Object.keys(products)
+                                        .sort((a, b) => a.localeCompare(b)) // Sort alphabetically
+                                        .map((categoryName) => (
                                             <TabsTrigger
                                                 key={categoryName}
                                                 value={categoryName}
                                             >
                                                 {categoryName}
                                             </TabsTrigger>
-                                        ),
-                                    )}
+                                        ))}
                                 </TabsList>
                                 {Object.keys(products).map((categoryName) => (
                                     <TabsContent
