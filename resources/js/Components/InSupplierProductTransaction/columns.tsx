@@ -18,6 +18,8 @@ export type InSupplierProduct = {
     supply_quantity: number;
     base_price: number;
     total_amount: number;
+    supplier_id: number;
+    product_id: number;
     supplier: {
         id: number;
         name: string;
@@ -47,6 +49,11 @@ export const columns: ColumnDef<InSupplierProduct>[] = [
         id: "supplier",
         accessorKey: "supplier.name",
         header: "Supplier",
+        cell: ({ row }) => {
+            const supplier = row.original.supplier;
+            console.log(supplier);
+            return supplier.name;
+        },
     },
     {
         accessorKey: "supply_date",
@@ -97,7 +104,7 @@ export const columns: ColumnDef<InSupplierProduct>[] = [
                         <DropdownMenuSeparator />
                         <Link
                             href={route(
-                                "backsite.transaction.selling.delete",
+                                "backsite.transaction.in.delete",
                                 transaction.id,
                             )}
                             method="delete"

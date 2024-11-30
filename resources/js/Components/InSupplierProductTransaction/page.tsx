@@ -15,7 +15,7 @@ const InSupplierProductPage: React.FC = () => {
                     throw new Error("Failed to fetch selling transaction list");
                 }
                 const selling_transaction = await response.json();
-                // console.log(selling_transaction);
+                console.log(selling_transaction);
                 setData(selling_transaction);
             } catch (err: any) {
                 setError(err.message || "An error occurred");

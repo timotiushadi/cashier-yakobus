@@ -40,9 +40,6 @@ export default function BarcodeCard({
 
     return (
         <div className="rounded-lg bg-white border p-4 w-full">
-            <h4 className="font-medium text-center text-xl text-muted-foreground leading-none mb-2">
-                Barcode
-            </h4>
             <div className="flex flex-row justify-between gap-4">
                 <div className="w-full">
                     <TextInput

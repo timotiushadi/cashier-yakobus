@@ -29,17 +29,6 @@
         padding: 0;
     }
 
-    .w-[80mm] {
-        padding-top: 0;
-    }
-
-    .w-[80mm]::before {
-        content: "";
-        display: block;
-        height: 0;
-        margin: 0;
-    }
-
     .exact {
         print-color-adjust: exact;
     }

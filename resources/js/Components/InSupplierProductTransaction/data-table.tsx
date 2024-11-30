@@ -68,6 +68,9 @@ export function DataTable<TData, TValue>({
                     className="max-w-sm"
                 />
                 <div className="flex justify-between space-x-4">
+                    <Link href={route("backsite.transaction.in.print")}>
+                        <Button variant="outline">Print today Input</Button>
+                    </Link>
                     <Link href={route("frontsite.in.product.input")}>
                         <Button>Input</Button>
                     </Link>

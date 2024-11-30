@@ -286,7 +286,7 @@ export default function Index({ session, session_id, auth }) {
         <SellingLayout user={auth.user}>
             <Head title="Product Selling" />
 
-            <div className="px-4 flex flex-col justify-between md:flex-row gap-4">
+            <div className="px-4 flex flex-col justify-between md:flex-row gap-2">
                 {/* Barcode */}
                 <BarcodeCard
                     barcodeInputRef={barcodeInputRef}

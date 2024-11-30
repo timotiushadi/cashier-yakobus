@@ -126,17 +126,6 @@ export default function Index({ auth }) {
             const product = response.data;
             console.log("Product details:", product);
 
-            // If product quantity = 0, show error message
-            if (product.stock_quantity === 0) {
-                // Show error toast
-                return toast({
-                    title: "Error",
-                    description: `Product ${product.name} is out of stock`,
-                    variant: "destructive",
-                    duration: 2000,
-                });
-            }
-
             // Create a product object to add to the cart
             const newProduct = {
                 barcode: product.barcode,
@@ -191,14 +180,6 @@ export default function Index({ auth }) {
         <SellingLayout user={auth.user}>
             <Head title="Product Selling" />
 
-            <div className="px-4 mb-4">
-                <div className="rounded-lg bg-white border p-4 text-center">
-                    <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
-                        Early Morning Bulk Update
-                    </h4>
-                </div>
-            </div>
-
             {/* Barcode Card */}
             <div className="px-4 mb-4">
                 <BarcodeCard
@@ -214,7 +195,7 @@ export default function Index({ auth }) {
                     <div className="w-full lg:w-[70%] rounded-lg bg-white border p-4">
                         {/* Card Heading */}
                         <h4 className="font-medium text-center text-xl text-muted-foreground leading-none mb-2">
-                            Cart
+                            List
                         </h4>
                         <div className="max-h-[400px] h-full overflow-y-auto">
                             {cart.length === 0 ? (

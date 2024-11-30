@@ -28,27 +28,48 @@ class InSupplierProductTransactionController extends Controller
 
         try {
             foreach ($validated['data']['items'] as $item) {
+                // dd($item);
                 try {
                     // Fetch the product to update stock and initial quantity
                     $product = Product::where('id', $item['id'])->first();
 
                     if ($product) {
-                        // Update stock and initial quantity by incrementing
-                        $product->update([
-                            'initial_quantity' => $product->initial_quantity + $item['quantity'],
-                            'stock_quantity' => $product->stock_quantity + $item['quantity'],
-                        ]);
-                    }
+                        // Check if there is already a transaction for this product today
+                        $existingTransaction = InSupplierProductTransaction::where('product_id', $item['id'])
+                            ->whereDate('supply_date', Carbon::today())
+                            ->where('supplier_id', $item['supplier']['id'])
+                            ->first();
 
-                    // Log the supply transaction
-                    InSupplierProductTransaction::create([
-                        'supply_date' => Carbon::today(),
-                        'supplier_id' => $item['supplier']['id'],
-                        'product_id' => $item['id'],
-                        'supply_quantity' => $item['quantity'],
-                        'base_price' => $item['selling_price'],
-                        'total_amount' => $item['quantity'] * $item['selling_price'],
-                    ]);
+                        if ($existingTransaction) {
+                            // Update the existing transaction
+                            $existingTransaction->update([
+                                'supply_quantity' => $existingTransaction->supply_quantity + $item['quantity'],
+                                'total_amount' => $existingTransaction->total_amount + ($item['quantity'] * $item['selling_price']),
+                            ]);
+
+                            // Update product quantities
+                            $product->update([
+                                'initial_quantity' => $product->initial_quantity + $item['quantity'],
+                                'stock_quantity' => $product->stock_quantity + $item['quantity'],
+                            ]);
+                        } else {
+                            // If no transaction exists, create a new one
+                            InSupplierProductTransaction::create([
+                                'supply_date' => Carbon::today(),
+                                'supplier_id' => $item['supplier']['id'],
+                                'product_id' => $item['id'],
+                                'supply_quantity' => $item['quantity'],
+                                'base_price' => $item['selling_price'],
+                                'total_amount' => $item['quantity'] * $item['selling_price'],
+                            ]);
+
+                            // Update product quantities
+                            $product->update([
+                                'initial_quantity' => $product->initial_quantity + $item['quantity'],
+                                'stock_quantity' => $product->stock_quantity + $item['quantity'],
+                            ]);
+                        }
+                    }
                 } catch (\Throwable $e) {
                     Log::error("Error processing item ID {$item['id']}: {$e->getMessage()}");
                 }
@@ -67,16 +88,20 @@ class InSupplierProductTransactionController extends Controller
         }
     }
 
-
-    public function print(InSupplierProductTransaction $id)
+    public function delete(InSupplierProductTransaction $id)
     {
-        $id->load([
-            'product:id,name,selling_price',
-            'supplier:id,name',
-        ]);
+        $id->forceDelete();
 
-        return Inertia::render('Backsite/Operational/Transaction/InProductSupplier/Print', [
-            'transaction' => $id
+        return redirect()->back();
+    }
+
+    public function print()
+    {
+        $transactions = InSupplierProductTransaction::whereDate('created_at', Carbon::today())->with(['product:id,name', 'supplier:id,name'])->orderBy('created_at', 'desc')->get();
+        // dd($transactions);
+
+        return Inertia::render('Backsite/Operational/Transaction/InSupplierProduct/Print', [
+            'transactions' => $transactions
         ]);
     }
 
