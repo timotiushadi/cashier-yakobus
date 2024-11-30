@@ -7,10 +7,6 @@
         {
             "id": 2,
             "name": "Transfer Via BCA"
-        },
-        {
-            "id": 3,
-            "name": "QRIS"
         }
     ]
 }

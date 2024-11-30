@@ -1,4 +1,4 @@
-import { ShoppingBasket } from "lucide-react";
+import { Ban, ShoppingBasket } from "lucide-react";
 import { Button } from "../ui/button";
 import {
     Card,
@@ -73,12 +73,12 @@ export default function ProductCard({ product, onAddToCart, cart }) {
             </CardContent>
             <CardFooter className="mt-auto">
                 <Button
-                    className="w-full"
+                    className={`w-full ${isOutOfStock ? "bg-red-500" : ""}`}
                     onClick={() => onAddToCart(product)}
                     disabled={isOutOfStock}
                 >
-                    Add to Cart
-                    <ShoppingBasket />
+                    {`${isOutOfStock ? "Out of Stock" : "Add to Cart"}`}
+                    {isOutOfStock ? <Ban /> : <ShoppingBasket />}
                 </Button>
             </CardFooter>
         </Card>

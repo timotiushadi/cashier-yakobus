@@ -27,7 +27,6 @@ import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 
 export default function Index({ session, session_id, auth }) {
-    console.log(session_id);
     const barcodeInputRef = useRef(null);
     const { toast } = useToast();
     const [optionPayment, setOptionPayment] = useState([]);
@@ -63,73 +62,73 @@ export default function Index({ session, session_id, auth }) {
         }
     };
 
-    // const addToCart = (product) => {
-    //     setCart((prevCart) => {
-    //         const existingProduct = prevCart.find(
-    //             (item) => item.id === product.id,
-    //         );
-    //         if (existingProduct) {
-    //             // If the product already exists, increase the quantity and update total price
-    //             return prevCart.map((item) =>
-    //                 item.id === product.id
-    //                     ? {
-    //                           ...item,
-    //                           quantity: item.quantity + 1,
-    //                           total_price:
-    //                               (item.quantity + 1) * item.selling_price,
-    //                       }
-    //                     : item,
-    //             );
-    //         }
-
-    //         // If it's a new product, add it to the cart
-    //         return [
-    //             ...prevCart,
-    //             { ...product, quantity: 1, total_price: product.selling_price },
-    //         ];
-    //     });
-    //     calculateTotalPayment();
-    // };
-
     const addToCart = (product) => {
         setCart((prevCart) => {
             const existingProduct = prevCart.find(
                 (item) => item.id === product.id,
             );
-
             if (existingProduct) {
-                // If the product already exists, ensure it doesn't exceed stock quantity
-                if (existingProduct.quantity < product.stock_quantity) {
-                    return prevCart.map((item) =>
-                        item.id === product.id
-                            ? {
-                                  ...item,
-                                  quantity: item.quantity + 1,
-                                  total_price:
-                                      (item.quantity + 1) * item.selling_price,
-                              }
-                            : item,
-                    );
-                }
-                return prevCart; // Return unchanged cart if stock exceeded
+                // If the product already exists, increase the quantity and update total price
+                return prevCart.map((item) =>
+                    item.id === product.id
+                        ? {
+                              ...item,
+                              quantity: item.quantity + 1,
+                              total_price:
+                                  (item.quantity + 1) * item.selling_price,
+                          }
+                        : item,
+                );
             }
 
             // If it's a new product, add it to the cart
-            if (product.stock_quantity > 0) {
-                return [
-                    ...prevCart,
-                    {
-                        ...product,
-                        quantity: 1,
-                        total_price: product.selling_price,
-                    },
-                ];
-            }
-
-            return prevCart; // Return unchanged cart if out of stock
+            return [
+                ...prevCart,
+                { ...product, quantity: 1, total_price: product.selling_price },
+            ];
         });
         calculateTotalPayment();
     };
+
+    // const addToCart = (product) => {
+    //     setCart((prevCart) => {
+    //         const existingProduct = prevCart.find(
+    //             (item) => item.id === product.id,
+    //         );
+
+    //         if (existingProduct) {
+    //             // If the product already exists, ensure it doesn't exceed stock quantity
+    //             if (existingProduct.quantity < product.stock_quantity) {
+    //                 return prevCart.map((item) =>
+    //                     item.id === product.id
+    //                         ? {
+    //                               ...item,
+    //                               quantity: item.quantity + 1,
+    //                               total_price:
+    //                                   (item.quantity + 1) * item.selling_price,
+    //                           }
+    //                         : item,
+    //                 );
+    //             }
+    //             return prevCart; // Return unchanged cart if stock exceeded
+    //         }
+
+    //         // If it's a new product, add it to the cart
+    //         if (product.stock_quantity > 0) {
+    //             return [
+    //                 ...prevCart,
+    //                 {
+    //                     ...product,
+    //                     quantity: 1,
+    //                     total_price: product.selling_price,
+    //                 },
+    //             ];
+    //         }
+
+    //         return prevCart; // Return unchanged cart if out of stock
+    //     });
+    //     calculateTotalPayment();
+    // };
 
     const handleQuantityChange = (index: number, quantity: number) => {
         if (quantity < 1) return;
@@ -199,7 +198,7 @@ export default function Index({ session, session_id, auth }) {
                     duration: 2000,
                 });
             }
-            // console.log("Product details:", product);
+            console.log("Product details:", product);
 
             // If product quantity = 0, show error message
             if (product.stock_quantity === 0) {
@@ -228,6 +227,7 @@ export default function Index({ session, session_id, auth }) {
                 name: product.name,
                 selling_price: product.selling_price,
                 quantity: 1, // default quantity
+                stock_quantity: product.stock_quantity,
                 total_price: parseFloat(product.selling_price), // initial total price is price * quantity
             };
 
@@ -280,6 +280,8 @@ export default function Index({ session, session_id, auth }) {
         setRefund(amountReceived - totalPayment);
     }, [amountReceived, totalPayment]);
 
+    console.log("Session:", session_id);
+    console.log("Cart:", cart);
     return (
         <SellingLayout user={auth.user}>
             <Head title="Product Selling" />
@@ -387,7 +389,7 @@ export default function Index({ session, session_id, auth }) {
                                                 <Button
                                                     type="button"
                                                     variant="outline"
-                                                    className="w-8 h-8"
+                                                    className={`w-8 h-8 text-white ${product.stock_quantity <= product.quantity ? "bg-red-500" : "bg-green-500"}`}
                                                     onClick={() =>
                                                         handleQuantityChange(
                                                             index,
@@ -396,8 +398,8 @@ export default function Index({ session, session_id, auth }) {
                                                         )
                                                     }
                                                     disabled={
-                                                        product.quantity >=
-                                                        product.stock_quantity
+                                                        product.stock_quantity <=
+                                                        product.quantity
                                                     }
                                                 >
                                                     +

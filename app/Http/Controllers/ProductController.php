@@ -256,7 +256,7 @@ class ProductController extends Controller
     public function apiGetItem($barcode)
     {
         // dd($barcode);
-        $product = Product::where('barcode', $barcode)->with(['supplier: id,name', 'product_category:id,name'])->first();
+        $product = Product::where('barcode', $barcode)->with(['supplier:id,name', 'product_category:id,name'])->first();
         if ($product) {
             return response()->json($product);
         } else {
