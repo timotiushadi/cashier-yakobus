@@ -25,7 +25,9 @@ export default function SessionHistoryCard({ data }) {
                             <li key={product.id}>
                                 {product.name} -{" "}
                                 <span className="font-bold">
-                                    {transaction ? transaction.quantity : 0}
+                                    {transaction
+                                        ? parseInt(transaction.quantity, 10)
+                                        : 0}
                                 </span>{" "}
                                 pcs
                             </li>

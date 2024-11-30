@@ -15,14 +15,14 @@ use Illuminate\Support\Facades\Log;
 
 class ProductSellingTransactionController extends Controller
 {
-    public function index()
+    public function index(SellingSession $session_id)
     {
-        $product = Product::select('id', 'name', 'selling_price', 'stock_quantity', 'category_id', 'supplier_id')->where('stock_quantity', '>', 'last_quantity')->where('is_selling', true)->with(['product_category:id,name', 'supplier:id,name'])->get();
+        // dd($session_id->toJson(JSON_PRETTY_PRINT));
         $session = SellingSession::all();
 
-        return Inertia::render('Frontsite/Operational/Transaction/ProductSelling/Index', [
-            'product' => $product,
-            'session' => $session
+        return Inertia::render('Frontsite/Operational/Transaction/ProductSelling/Session/Index', [
+            'session' => $session,
+            'session_id' => $session_id
         ]);
     }
 
@@ -32,11 +32,10 @@ class ProductSellingTransactionController extends Controller
         // dd($validated);
 
         try {
-            $session = $this->check_session();
             // create selling session
             SellingTransaction::create([
                 'created_by' => auth()->user()->id,
-                'session_id' => $session,
+                'session_id' => $validated['data']['session_id'],
             ]);
 
             // iterate through each items in cart
@@ -81,26 +80,6 @@ class ProductSellingTransactionController extends Controller
         }
     }
 
-    function check_session()
-    {
-        // if now time is between 06.00 - 07.59, return session enum = 1
-        if (now()->between(Carbon::createFromTime(6, 0), Carbon::createFromTime(7, 59, 59))) {
-            return 1;
-        }
-
-        // if now time is between 08.00 - 09.59, return session enum = 2
-        if (now()->between(Carbon::createFromTime(8, 0), Carbon::createFromTime(9, 59, 59))) {
-            return 2;
-        }
-
-        // if now time is between 10.00 - 11.59, return session enum = 3
-        if (now()->between(Carbon::createFromTime(10, 0), Carbon::createFromTime(11, 59, 59))) {
-            return 3;
-        }
-
-        return 4;
-    }
-
     public function print(SellingTransaction $id)
     {
         $id->load([
@@ -119,16 +98,19 @@ class ProductSellingTransactionController extends Controller
     // API
     public function apiGetHistoryByUserID(Request $request)
     {
+        // dd(Carbon::today());
         $transactions = SellingTransaction::where('session_id', $request->session_id)
             ->where('created_by', $request->user_id)
             ->whereDate('created_at', Carbon::today()) // Use whereDate for better precision
             ->with([
                 'product_selling_transaction:product_id,selling_transaction_id,quantity',
                 'product:id,name',
-                'selling_session:id,name',
+                'selling_session:id,name,created_at',
                 'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
             ])
             ->get(); // Execute the query to fetch results
+
+        // dd($transactions);
 
         return response()->json($transactions); // Return as JSON
     }

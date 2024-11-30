@@ -12,6 +12,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 class MonthlyReportExport implements WithMultipleSheets
@@ -89,7 +90,7 @@ class MonthlyReportExport implements WithMultipleSheets
         return $sheets;
     }
 }
-class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithHeadings, ShouldAutoSize, WithEvents
+class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithHeadings, ShouldAutoSize, WithEvents, WithColumnWidths
 {
     private $suppliers;
     private $weekStart;
@@ -136,7 +137,7 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
         foreach ($row['product'] as $index => $product) {
 
             // Initial quatity
-            $initialQuantities = $this->checkProduct($product['id']) ? $product['initial_quantity'] : "0";
+            $initialQuantities = $this->checkProduct($product['id']) ? $product['initial_quantity'] : '0';
 
             // Initialize session quantities for 3 sessions
             $sessionQuantities = [
@@ -243,12 +244,23 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                 $sheet->getStyle('A1:N2')->getFont()->setBold(true);
 
                 // Center align all data rows
-                $sheet->getStyle("A3:N" . ($rowCounter - 1))->getAlignment()->setHorizontal('center');
                 $sheet->getStyle("A3:N" . ($rowCounter - 1))->getAlignment()->setVertical('center');
+                $sheet->getStyle("A3:A" . ($rowCounter - 1))->getAlignment()->setHorizontal('center');
 
                 // Freeze pane
-                $sheet->freezePane('A3');
+                $sheet->freezePane('C3');
+
+                // Autosize
+                // $sheet->setAutoSize(true);
             },
+        ];
+    }
+
+    public function columnWidths(): array
+    {
+        return [
+            'B' => 26,
+            'C' => 28,
         ];
     }
 

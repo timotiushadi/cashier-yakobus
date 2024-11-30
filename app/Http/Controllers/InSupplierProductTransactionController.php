@@ -25,43 +25,48 @@ class InSupplierProductTransactionController extends Controller
     public function update(InSupplierProductTransactionCreateRequest $request)
     {
         $validated = $request->validated();
-        // dd($validated);
 
         try {
-            try {
-                // iterate through each items in cart
-                foreach ($validated['data']['items'] as $item) {
-                    // dd($item);
-                    try {
-                        InSupplierProductTransaction::create([
-                            'supply_date' => Carbon::today(),
-                            'supplier_id' => $item['supplier']['id'],
-                            'product_id' => $item['id'],
-                            'supply_quantity' => $item['quantity'],
-                            'base_price' => $item['selling_price'],
-                            'total_amount' => $item['quantity'] * $item['selling_price'],
+            foreach ($validated['data']['items'] as $item) {
+                try {
+                    // Fetch the product to update stock and initial quantity
+                    $product = Product::where('id', $item['id'])->first();
+
+                    if ($product) {
+                        // Update stock and initial quantity by incrementing
+                        $product->update([
+                            'initial_quantity' => $product->initial_quantity + $item['quantity'],
+                            'stock_quantity' => $product->stock_quantity + $item['quantity'],
                         ]);
-                        Product::where('id', $item['id'])->first()->update([
-                            'initial_quantity' => $item['quantity'],
-                            'stock_quantity' => $item['quantity'],
-                        ]);
-                    } catch (\Throwable $e) {
-                        Log::error($e->getMessage());
                     }
+
+                    // Log the supply transaction
+                    InSupplierProductTransaction::create([
+                        'supply_date' => Carbon::today(),
+                        'supplier_id' => $item['supplier']['id'],
+                        'product_id' => $item['id'],
+                        'supply_quantity' => $item['quantity'],
+                        'base_price' => $item['selling_price'],
+                        'total_amount' => $item['quantity'] * $item['selling_price'],
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::error("Error processing item ID {$item['id']}: {$e->getMessage()}");
                 }
-            } catch (\Throwable $e) {
-                Log::error($e->getMessage());
             }
 
-            // get current selling transaction id after created
             return response()->json([
+                'status' => 'success',
                 'message' => 'Success to create transaction.',
             ], 200);
         } catch (\Throwable $e) {
-            // send error message to log
-            Log::error($e->getMessage());
+            Log::error("Transaction Update Error: {$e->getMessage()}");
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to create transaction.',
+            ], 500);
         }
     }
+
 
     public function print(InSupplierProductTransaction $id)
     {

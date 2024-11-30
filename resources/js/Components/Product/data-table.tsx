@@ -29,6 +29,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "../ui/select";
+import ResetWithAlert from "./Reset/ResetWithAlert";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
@@ -142,6 +143,41 @@ export function DataTable<TData, TValue>({
                     "An error occurred while updating the product status.",
                 variant: "destructive",
                 duration: 1000,
+            });
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
+    const handleReset = async () => {
+        setIsUpdating(true);
+        try {
+            const response = await axios.post(route("backsite.product.reset"));
+
+            console.log(response);
+
+            if (response.status === 200) {
+                toast({
+                    title: "Success",
+                    description:
+                        response.data.message ||
+                        "All product quantities have been reset.",
+                    duration: 2000,
+                });
+            }
+
+            // Refresh or update the UI state after reset
+            onRefresh(); // Assuming this function reloads the product list
+        } catch (error) {
+            console.error("Error resetting quantities:", error);
+
+            toast({
+                title: "Error",
+                description:
+                    error.response?.data?.message ||
+                    "An error occurred while resetting quantities.",
+                variant: "destructive",
+                duration: 2000,
             });
         } finally {
             setIsUpdating(false);
@@ -271,6 +307,7 @@ export function DataTable<TData, TValue>({
                     >
                         {isUpdating ? "Updating..." : "Sync"}
                     </Button>
+                    <ResetWithAlert handleReset={handleReset} />
                     <Select
                         value={`${table.getState().pagination.pageSize}`}
                         onValueChange={(value) => {

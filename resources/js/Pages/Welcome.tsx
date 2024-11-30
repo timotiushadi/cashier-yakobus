@@ -1,5 +1,5 @@
-import { Link, Head } from "@inertiajs/react";
 import { PageProps } from "@/types";
+import { Head, Link } from "@inertiajs/react";
 
 export default function Welcome({
     auth,
@@ -19,12 +19,12 @@ export default function Welcome({
                             >
                                 Dashboard
                             </Link>
-                            <Link
+                            {/* <Link
                                 href={route("frontsite.selling.product.index")}
                                 className="font-semibold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus:outline focus:outline-2 focus:rounded-sm focus:outline-red-500"
                             >
                                 Start Selling
-                            </Link>
+                            </Link> */}
                             <Link
                                 href={route("logout")}
                                 method="post"

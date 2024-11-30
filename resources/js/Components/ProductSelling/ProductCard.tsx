@@ -39,8 +39,11 @@ const getCategoryBgColor = (category) => {
     }
 };
 
-export default function ProductCard({ product, onAddToCart }) {
+export default function ProductCard({ product, onAddToCart, cart }) {
     // console.log(product);
+    const existingProduct = cart.find((item) => item.id === product.id);
+    const isOutOfStock =
+        existingProduct && existingProduct.quantity >= product.stock_quantity;
     return (
         <Card
             className={`${getCategoryBgColor(product.product_category.name)} shadow-lg rounded-lg overflow-hidden w-full h-min`}
@@ -69,7 +72,11 @@ export default function ProductCard({ product, onAddToCart }) {
                 </div>
             </CardContent>
             <CardFooter className="mt-auto">
-                <Button className="w-full" onClick={() => onAddToCart(product)}>
+                <Button
+                    className="w-full"
+                    onClick={() => onAddToCart(product)}
+                    disabled={isOutOfStock}
+                >
                     Add to Cart
                     <ShoppingBasket />
                 </Button>

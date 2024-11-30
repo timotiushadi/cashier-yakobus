@@ -55,6 +55,15 @@ const formatRupiah = (value: number) => {
         .replace(/,00$/, ",-");
 };
 
+const formatDate = (timestamp: number) => {
+    const date = new Date(timestamp);
+    return date.toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+    });
+};
+
 export const columns: ColumnDef<ProductSellingTransaction>[] = [
     {
         accessorKey: "id",
@@ -99,19 +108,11 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
                         <>
                             {product_selling_transaction.map(
                                 (transaction, index) => {
-                                    console.log("Transaction:", transaction);
-                                    console.log("Index:", index);
-
                                     // Find the related product based on product_id
                                     const relatedProduct = product.find(
                                         (prod) =>
                                             String(prod.id) ===
                                             String(transaction.product_id),
-                                    );
-
-                                    console.log(
-                                        "Related Product:",
-                                        relatedProduct,
                                     );
 
                                     return relatedProduct ? (
@@ -168,6 +169,10 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
                     <ArrowUpDown className="h-3" />
                 </Button>
             );
+        },
+        cell: ({ row }) => {
+            const { created_at } = row.original;
+            return formatDate(created_at);
         },
     },
     {

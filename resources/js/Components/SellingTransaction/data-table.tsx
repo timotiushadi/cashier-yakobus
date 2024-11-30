@@ -87,10 +87,7 @@ export function DataTable<TData, TValue>({
                     className="max-w-sm"
                 />
                 <div className="flex justify-between space-x-4">
-                    <Link
-                        href={route("frontsite.selling.product.index")}
-                        className=""
-                    >
+                    <Link href={route("frontsite.start.index")} className="">
                         <Button>Start Selling</Button>
                     </Link>
                     <ExportAlertDialog />

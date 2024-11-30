@@ -7,9 +7,9 @@ import {
     DrawerHeader,
     DrawerTrigger,
 } from "@/Components/ui/drawer";
+import { DialogTitle } from "@radix-ui/react-dialog";
 import { History } from "lucide-react";
 import PropTypes from "prop-types";
-import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";
 import SessionAccordion from "./History/SessionAccordion";
 
@@ -19,38 +19,30 @@ HistoryDrawer.propTypes = {
 
 export default function HistoryDrawer({ session, user_id }) {
     return (
-        <div className="rounded-lg bg-white border p-4 w-[20%]">
-            <div className="flex h-full justify-center items-center ">
-                <Drawer>
-                    <DrawerTrigger>
-                        <Button>
-                            History
-                            <History />
-                        </Button>
-                    </DrawerTrigger>
-                    <DrawerContent className="px-8">
-                        <DrawerHeader>
-                            <p className="text-2xl font-bold text-center">
-                                History
-                            </p>
-                        </DrawerHeader>
-                        <DrawerDescription>
-                            <p className="text-center mb-4">
-                                Summary of you transaction created today
-                            </p>
-                        </DrawerDescription>
-                        <Separator />
-                        <SessionAccordion session={session} user_id={user_id} />
-                        <DrawerFooter>
-                            <DrawerClose>
-                                <Button variant="secondary" className="w-full">
-                                    Close
-                                </Button>
-                            </DrawerClose>
-                        </DrawerFooter>
-                    </DrawerContent>
-                </Drawer>
-            </div>
-        </div>
+        <Drawer>
+            <DrawerTrigger className="w-full flex justify-center rounded-lg py-2 px-2 bg-primary text-white font-semibold gap-2">
+                History
+                <History />
+            </DrawerTrigger>
+            <DrawerContent className="px-8">
+                <DrawerHeader>
+                    <DialogTitle className="font-bold text-2xl ">
+                        History
+                    </DialogTitle>
+                    <DrawerDescription>
+                        Summary of you transaction created today
+                    </DrawerDescription>
+                </DrawerHeader>
+                <Separator />
+                <SessionAccordion session={session} user_id={user_id} />
+                <DrawerFooter>
+                    <DrawerClose>
+                        <div className="p-4 text-white bg-primary rounded-lg">
+                            Close
+                        </div>
+                    </DrawerClose>
+                </DrawerFooter>
+            </DrawerContent>
+        </Drawer>
     );
 }

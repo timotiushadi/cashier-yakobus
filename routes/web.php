@@ -15,6 +15,8 @@ use App\Http\Controllers\SellingSessionController;
 use App\Http\Controllers\SellingTransactionController;
 use App\Http\Controllers\ProductSellingTransactionController;
 use App\Http\Controllers\InSupplierProductTransactionController;
+use App\Http\Controllers\ProductSellingTransactionPageController;
+use App\Models\ProductSellingTransaction;
 
 /*
 |--------------------------------------------------------------------------
@@ -46,10 +48,14 @@ Route::prefix('/google')->name('google.')->group(function () {
     Route::any('/callback', [GoogleController::class, 'callback'])->name('callback');
 });
 
-Route::prefix('/frontsite')->name('frontsite.')->middleware(['auth', 'verified'])->group(function () {
+Route::name('frontsite.')->middleware(['auth', 'verified'])->group(function () {
+    Route::prefix('/start')->name('start.')->group(function () {
+        Route::get('/', [ProductSellingTransactionPageController::class, 'index'])->name('index');
+    });
+
     Route::prefix('/selling')->name('selling.')->group(function () {
-        Route::prefix('/product')->name('product.')->group(function () {
-            Route::get('/index', [ProductSellingTransactionController::class, 'index'])->name('index');
+        Route::name('product.')->group(function () {
+            Route::get('/{session_id}', [ProductSellingTransactionController::class, 'index'])->name('index');
             Route::post('/store', [ProductSellingTransactionController::class, 'store'])->name('store');
         });
     });
@@ -64,7 +70,7 @@ Route::prefix('/frontsite')->name('frontsite.')->middleware(['auth', 'verified']
 
 Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])->group(function () {
     Route::prefix('/product')->name('product.')->group(function () {
-        Route::get('/index', [ProductController::class, 'index'])->name('index');
+        Route::get('/', [ProductController::class, 'index'])->name('index');
         Route::get('/create', [ProductController::class, 'create'])->name('create');
         Route::post('/store', [ProductController::class, 'store'])->name('store');
         Route::get('/edit/{id}', [ProductController::class, 'edit'])->name('edit');
@@ -82,10 +88,11 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         )->name('updateIsSelling');
         Route::patch('/sell-all', [ProductController::class, 'sell_all'])->name('sell-all');
         Route::patch('/sync', [ProductController::class, 'sync'])->name('sync');
+        Route::post('/reset', [ProductController::class, 'resetProductQuantities'])->name('reset');
     });
 
     Route::prefix('/session')->name('session.')->group(function () {
-        Route::get('/index', [SellingSessionController::class, 'index'])->name('index');
+        Route::get('/', [SellingSessionController::class, 'index'])->name('index');
         Route::get('/create', [SellingSessionController::class, 'create'])->name('create');
         Route::post('/store', [SellingSessionController::class, 'store'])->name('store');
         Route::get('/edit/{id}', [SellingSessionController::class, 'edit'])->name('edit');
@@ -96,7 +103,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
     Route::prefix('/transaction')->name('transaction.')->group(function () {
         Route::prefix('/selling')->name('selling.')->group(function () {
             Route::prefix('/product')->name('product.')->group(function () {
-                Route::get('/index', [SellingTransactionController::class, 'index'])->name('index');
+                Route::get('/', [SellingTransactionController::class, 'index'])->name('index');
                 Route::get('/print/{id}', [SellingTransactionController::class, 'print'])->name('print');
             });
             Route::get('/export', [SellingTransactionController::class, 'export'])->name('export');
@@ -104,13 +111,13 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         });
 
         Route::prefix('/in')->name('in.')->group(function () {
-            Route::get('/index', [InSupplierProductTransactionController::class, 'index'])->name('index');
+            Route::get('/', [InSupplierProductTransactionController::class, 'index'])->name('index');
             Route::get('/print/{id}', [InSupplierProductTransactionController::class, 'print'])->name('print');
         });
     });
 
     Route::prefix('/supplier')->name('supplier.')->group(function () {
-        Route::get('/index', [SupplierController::class, 'index'])->name('index');
+        Route::get('/', [SupplierController::class, 'index'])->name('index');
         Route::get('/create', [SupplierController::class, 'create'])->name('create');
         Route::post('/store', [SupplierController::class, 'store'])->name('store');
         Route::get('/edit/{id}', [SupplierController::class, 'edit'])->name('edit');

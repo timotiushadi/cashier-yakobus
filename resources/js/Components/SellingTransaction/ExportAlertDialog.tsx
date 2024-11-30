@@ -64,63 +64,56 @@ export default function ExportAlertDialog() {
                 <AlertDialogHeader>
                     <AlertDialogTitle>Input Export Date</AlertDialogTitle>
                     <AlertDialogDescription>
-                        <p className="mb-4">
-                            Input the month and year you want to export.
-                            <br />
-                            <span className="text-red-500">
-                                {" "}
-                                Only type number!
-                            </span>
-                        </p>
-                        <form>
-                            <div className="flex flex-row justify-between">
-                                <div>
-                                    <InputLabel
-                                        htmlFor="month"
-                                        className="text-sm text-center font-medium text-gray-700"
-                                    >
-                                        Month
-                                    </InputLabel>
-                                    <Input
-                                        type="text"
-                                        inputMode="numeric"
-                                        id="month"
-                                        name="month"
-                                        min="1"
-                                        max="12"
-                                        value={month}
-                                        onChange={(e) =>
-                                            setMonth(e.target.value)
-                                        }
-                                        className="mt-1 w-full rounded-md  shadow-sm sm:text-sm"
-                                        required
-                                    />
-                                </div>
-                                <div>
-                                    <InputLabel
-                                        htmlFor="year"
-                                        className="text-sm text-center font-medium text-gray-700"
-                                    >
-                                        Year
-                                    </InputLabel>
-                                    <Input
-                                        type="text"
-                                        inputMode="numeric"
-                                        id="year"
-                                        name="year"
-                                        min="2024"
-                                        value={year}
-                                        onChange={(e) =>
-                                            setYear(e.target.value)
-                                        }
-                                        className="mt-1 w-full rounded-md  shadow-sm sm:text-sm"
-                                        required
-                                    />
-                                </div>
-                            </div>
-                        </form>
+                        Input the month and year you want to export.
+                        <br />
+                        <span className="text-red-500">Only type number!</span>
                     </AlertDialogDescription>
                 </AlertDialogHeader>
+                <div className="mt-4">
+                    <form>
+                        <div className="flex flex-row justify-between gap-4">
+                            <div>
+                                <InputLabel
+                                    htmlFor="month"
+                                    className="text-sm text-center font-medium text-gray-700"
+                                >
+                                    Month
+                                </InputLabel>
+                                <Input
+                                    type="text"
+                                    inputMode="numeric"
+                                    id="month"
+                                    name="month"
+                                    min="1"
+                                    max="12"
+                                    value={month}
+                                    onChange={(e) => setMonth(e.target.value)}
+                                    className="mt-1 w-full rounded-md shadow-sm sm:text-sm"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <InputLabel
+                                    htmlFor="year"
+                                    className="text-sm text-center font-medium text-gray-700"
+                                >
+                                    Year
+                                </InputLabel>
+                                <Input
+                                    type="text"
+                                    inputMode="numeric"
+                                    id="year"
+                                    name="year"
+                                    min="2024"
+                                    value={year}
+                                    onChange={(e) => setYear(e.target.value)}
+                                    className="mt-1 w-full rounded-md shadow-sm sm:text-sm"
+                                    required
+                                />
+                            </div>
+                        </div>
+                    </form>
+                </div>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <AlertDialogAction onClick={handleExport}>

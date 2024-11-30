@@ -193,6 +193,36 @@ class ProductController extends Controller
         }
     }
 
+    public function resetProductQuantities()
+    {
+        try {
+            // Step 1: Backup current product data for auditing (optional)
+            $products = Product::all(['id', 'name', 'stock_quantity', 'initial_quantity']);
+            Log::info('Backup of product quantities before reset:', $products->toArray());
+
+            // Step 2: Reset stock_quantity and initial_quantity to 0
+            Product::query()->update([
+                'stock_quantity' => 0,
+                'initial_quantity' => 0,
+            ]);
+
+            // Step 3: Log success message
+            Log::info('All product quantities have been reset to 0.');
+
+            return response()->json([
+                'message' => 'Product quantities have been successfully reset.',
+            ], 200);
+        } catch (\Throwable $e) {
+            // Log error and return response
+            Log::error('Error resetting product quantities: ' . $e->getMessage());
+
+            return response()->json([
+                'message' => 'Failed to reset product quantities.',
+            ], 500);
+        }
+    }
+
+
 
     // Function here
     function generateBarcodeNumber($attempts = 0)
@@ -226,7 +256,7 @@ class ProductController extends Controller
     public function apiGetItem($barcode)
     {
         // dd($barcode);
-        $product = Product::where('barcode', $barcode)->with(['supplier', 'product_category'])->first();
+        $product = Product::where('barcode', $barcode)->with(['supplier: id,name', 'product_category:id,name'])->first();
         if ($product) {
             return response()->json($product);
         } else {
@@ -236,6 +266,6 @@ class ProductController extends Controller
 
     public function apiFetchProduct()
     {
-        return Product::where('is_selling', true)->where('stock_quantity', '>', 0)->with(['supplier', 'product_category'])->get()->groupBy('product_category.name');
+        return Product::select(['id', 'name', 'selling_price', 'stock_quantity', 'supplier_id', 'category_id'])->where('is_selling', true)->where('stock_quantity', '>', 0)->with(['supplier:id,name', 'product_category:id,name'])->get()->groupBy('product_category.name');
     }
 }
