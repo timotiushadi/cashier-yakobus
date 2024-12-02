@@ -203,6 +203,29 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
                         </Link>
                         <DropdownMenuSeparator />
                         <Link
+                            as="button"
+                            className="w-full"
+                            href={route(
+                                "backsite.transaction.selling.revert",
+                                transaction.id,
+                            )}
+                            method="post"
+                            onClick={(e) => {
+                                if (
+                                    !confirm(
+                                        "Are you sure you want to revert this transaction?",
+                                    )
+                                ) {
+                                    e.preventDefault();
+                                }
+                            }}
+                        >
+                            <DropdownMenuItem className="text-orange-500">
+                                Revert
+                            </DropdownMenuItem>
+                        </Link>
+                        <DropdownMenuSeparator />
+                        <Link
                             href={route(
                                 "backsite.transaction.selling.delete",
                                 transaction.id,

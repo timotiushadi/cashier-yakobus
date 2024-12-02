@@ -22,17 +22,20 @@ import {
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import { Link } from "@inertiajs/react";
+import { RefreshCcw } from "lucide-react";
 import React from "react";
 import ExportAlertDialog from "./ExportAlertDialog";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
     data: TData[];
+    onRefresh: () => void;
 }
 
 export function DataTable<TData, TValue>({
     columns,
     data,
+    onRefresh,
 }: DataTableProps<TData, TValue>) {
     const [columnFilters, setColumnFilters] =
         React.useState<ColumnFiltersState>([]);
@@ -67,7 +70,7 @@ export function DataTable<TData, TValue>({
         <div>
             <div className="flex justify-center">
                 <span className="font-bold text-2xl">
-                    Selling Transaction list
+                    Sell Transaction list
                 </span>
             </div>
             {/* Search */}
@@ -88,9 +91,12 @@ export function DataTable<TData, TValue>({
                 />
                 <div className="flex justify-between space-x-4">
                     <Link href={route("frontsite.start.index")} className="">
-                        <Button>Start Selling</Button>
+                        <Button>New</Button>
                     </Link>
                     <ExportAlertDialog />
+                    <Button onClick={onRefresh} className="bg-green-400 gap-2">
+                        Refresh <RefreshCcw />
+                    </Button>
                 </div>
             </div>
 

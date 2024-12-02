@@ -109,7 +109,6 @@ export default function CloseSession({ session_id, user_id }) {
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
-            <div></div>
         </AlertDialog>
     );
 }

@@ -97,7 +97,7 @@ class InSupplierProductTransactionController extends Controller
 
     public function print()
     {
-        $transactions = InSupplierProductTransaction::whereDate('created_at', Carbon::today())->with(['product:id,name', 'supplier:id,name'])->orderBy('created_at', 'desc')->get();
+        $transactions = InSupplierProductTransaction::whereDate('created_at', Carbon::today())->with(['product:id,name', 'supplier:id,name'])->orderBy('supplier_id', 'asc')->get();
         // dd($transactions);
 
         return Inertia::render('Backsite/Operational/Transaction/InSupplierProduct/Print', [

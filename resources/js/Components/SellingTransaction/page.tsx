@@ -7,23 +7,22 @@ const ProductSellingTransactionPage: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const response = await fetch(route("api.selling.list"));
-                if (!response.ok) {
-                    throw new Error("Failed to fetch selling transaction list");
-                }
-                const selling_transaction = await response.json();
-                // console.log(selling_transaction);
-                setData(selling_transaction);
-            } catch (err: any) {
-                setError(err.message || "An error occurred");
-            } finally {
-                setLoading(false);
+    const fetchData = async () => {
+        try {
+            const response = await fetch(route("api.selling.list"));
+            if (!response.ok) {
+                throw new Error("Failed to fetch selling transaction list");
             }
-        };
-
+            const selling_transaction = await response.json();
+            // console.log(selling_transaction);
+            setData(selling_transaction);
+        } catch (err: any) {
+            setError(err.message || "An error occurred");
+        } finally {
+            setLoading(false);
+        }
+    };
+    useEffect(() => {
         fetchData();
     }, []);
 
@@ -43,7 +42,7 @@ const ProductSellingTransactionPage: React.FC = () => {
 
     return (
         <div className="container mx-auto py-4">
-            <DataTable columns={columns} data={data} />
+            <DataTable columns={columns} data={data} onRefresh={fetchData} />
         </div>
     );
 };

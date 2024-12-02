@@ -13,12 +13,10 @@ export default function TotalEachPaymentCard({
     // Calculate totals for each payment method
     const paymentSummary: PaymentSummary = transactions.reduce(
         (summary, transaction) => {
-            const { payment_method, amount, refund } =
-                transaction.selling_payment;
-
-            // Ensure the amount and refund are parsed as numbers
-            const totalAmount = parseFloat(amount || "0");
-            const totalRefund = parseFloat(refund || "0");
+            const payment = transaction.selling_payment || {};
+            const payment_method = payment.payment_method || "Unknown";
+            const totalAmount = parseFloat(payment.amount || "0");
+            const totalRefund = parseFloat(payment.refund || "0");
 
             // Initialize the payment method key if it doesn't exist
             if (!summary[payment_method]) {
@@ -32,7 +30,7 @@ export default function TotalEachPaymentCard({
             return summary;
         },
         {} as PaymentSummary,
-    ); // Explicitly cast the initial value to the defined type
+    );
 
     return (
         <div className="bg-slate-700 w-full text-white p-4 rounded-lg">

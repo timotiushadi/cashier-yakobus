@@ -1,7 +1,10 @@
 export default function SummaryCard({ data }) {
+    console.log("Data SummaryCard: ", data);
+
     const calculateTotal = (transactions, key) => {
         return transactions.reduce((total, transaction) => {
-            return total + parseFloat(transaction.selling_payment[key] || 0);
+            const payment = transaction.selling_payment || {}; // Handle null safely
+            return total + parseFloat(payment[key] || "0");
         }, 0);
     };
 

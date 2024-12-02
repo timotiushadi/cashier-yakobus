@@ -83,7 +83,7 @@ export default function SessionAccordion({ session, user_id }) {
                                                     parseFloat(
                                                         transaction
                                                             .selling_payment
-                                                            .amount,
+                                                            ?.amount || "0",
                                                     ),
                                                 0,
                                             ),
@@ -104,7 +104,7 @@ export default function SessionAccordion({ session, user_id }) {
                                             const amount =
                                                 parseFloat(
                                                     transaction.selling_payment
-                                                        .amount || "0",
+                                                        ?.amount || "0",
                                                 ) || 0;
 
                                             if (
@@ -137,7 +137,7 @@ export default function SessionAccordion({ session, user_id }) {
                                                         parseFloat(
                                                             transaction
                                                                 .selling_payment
-                                                                .amount || "0",
+                                                                ?.amount || "0",
                                                         ) || 0;
 
                                                     if (

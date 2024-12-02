@@ -1,6 +1,6 @@
 import InputError from "@/Components/InputError";
 import TextInput from "@/Components/TextInput";
-import { ScanBarcode } from "lucide-react";
+import { ScanBarcode, ScanSearch } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/button";
 
@@ -8,6 +8,7 @@ export default function BarcodeCard({
     barcodeInputRef,
     onBarcodeSubmit,
     loading,
+    refocus,
 }) {
     const [tempBarcode, setTempBarcode] = useState("");
     const [errors, setErrors] = useState("");
@@ -41,6 +42,12 @@ export default function BarcodeCard({
     return (
         <div className="rounded-lg bg-white border p-4 sm:w-full md:w-[80%]">
             <div className="flex flex-col md:flex-row justify-between gap-4">
+                <Button
+                    className="bg-green-400 text-primary gap-1"
+                    onClick={refocus}
+                >
+                    Refocus <ScanSearch />
+                </Button>
                 <div className="w-full">
                     <TextInput
                         id="barcode"
@@ -57,12 +64,13 @@ export default function BarcodeCard({
                     <InputError className="mt-2" message={errors} />
                 </div>
                 <Button
+                    className="gap-1"
                     type="submit"
                     onClick={handleBarcodeSubmit}
                     disabled={loading}
                 >
-                    <ScanBarcode />
                     Search
+                    <ScanBarcode />
                 </Button>
             </div>
         </div>

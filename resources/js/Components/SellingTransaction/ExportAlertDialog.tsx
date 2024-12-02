@@ -12,6 +12,7 @@ import {
 import { Button } from "@/Components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import axios from "axios";
+import { FileDown } from "lucide-react";
 import { useState } from "react";
 import InputLabel from "../InputLabel";
 import { Input } from "../ui/input";
@@ -58,7 +59,9 @@ export default function ExportAlertDialog() {
     return (
         <AlertDialog>
             <AlertDialogTrigger asChild>
-                <Button variant="outline">Export</Button>
+                <Button variant="outline" className="gap-2">
+                    Export <FileDown />
+                </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>

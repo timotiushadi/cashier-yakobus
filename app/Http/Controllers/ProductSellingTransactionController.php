@@ -11,6 +11,9 @@ use App\Models\SellingSession;
 use App\Models\SellingTransaction;
 use App\Models\ProductSellingTransaction;
 use App\Http\Requests\ProductSellingTransactionCreateRequest;
+use Exception;
+use Throwable;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Log;
 
 class ProductSellingTransactionController extends Controller
@@ -76,7 +79,7 @@ class ProductSellingTransactionController extends Controller
             ]);
         } catch (\Throwable $e) {
             // send error message to log
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
         }
     }
 

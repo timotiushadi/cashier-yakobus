@@ -201,7 +201,7 @@ export default function Index({ session, session_id, auth }) {
             console.log("Product details:", product);
 
             // If product quantity = 0, show error message
-            if (product.stock_quantity === 0) {
+            if (product.stock_quantity === "0") {
                 // Show error toast
                 return toast({
                     title: "Error",
@@ -211,7 +211,7 @@ export default function Index({ session, session_id, auth }) {
                 });
             }
 
-            if (product.is_selling === 0) {
+            if (product.is_selling === "0") {
                 return toast({
                     title: "Error",
                     description: `Product ${product.name} is not selling`,
@@ -286,17 +286,23 @@ export default function Index({ session, session_id, auth }) {
         <SellingLayout user={auth.user}>
             <Head title="Product Selling" />
 
-            <div className="px-4 flex flex-col justify-between md:flex-row gap-2">
+            {/* Session Name */}
+            <div className="p-4">
+                <div className="bg-primary py-2 rounded-lg h-full w-full text-center text-white font-semibold">
+                    {session_id.name}
+                </div>
+            </div>
+            <div className="px-4 flex flex-col justify-between md:flex-row gap-4">
                 {/* Barcode */}
                 <BarcodeCard
                     barcodeInputRef={barcodeInputRef}
                     onBarcodeSubmit={fetchProductDetails}
                     loading={loading}
+                    refocus={refocus}
                 />
-                <div className="rounded-lg bg-white border p-4 flex items-center">
+                {/* History */}
+                <div className="flex justify-between rounded-lg bg-white border p-4 gap-4">
                     <HistoryDrawer session={session} user_id={auth.user.id} />
-                </div>
-                <div className="rounded-lg bg-white border p-4 flex items-center">
                     <CloseSession
                         session_id={session_id.id}
                         user_id={auth.user.id}

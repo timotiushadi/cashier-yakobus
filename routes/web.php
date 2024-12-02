@@ -108,6 +108,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
             });
             Route::get('/export', [SellingTransactionController::class, 'export'])->name('export');
             Route::delete('/delete/{id}', [SellingTransactionController::class, 'destroy'])->name('delete');
+            Route::post('/revert/{id}', [SellingTransactionController::class, 'revert'])->name('revert');
         });
 
         Route::prefix('/in')->name('in.')->group(function () {

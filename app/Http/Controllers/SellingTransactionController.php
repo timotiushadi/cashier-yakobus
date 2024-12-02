@@ -7,7 +7,10 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use App\Models\SellingTransaction;
 use App\Exports\MonthlyReportExport;
+use App\Models\Product;
 use App\Models\SellingSession;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
 
 class SellingTransactionController extends Controller
@@ -33,6 +36,68 @@ class SellingTransactionController extends Controller
             ], 400);
         }
         return Excel::download(new MonthlyReportExport($month, $year), 'Rekap Hasil Penjualan Bulan ' . $month . ' Tahun ' . $year . '.xlsx');
+    }
+
+    public function revert($transactionId)
+    {
+        try {
+            // Use database transaction to ensure data consistency
+            DB::transaction(function () use ($transactionId) {
+                // Fetch the specific selling transaction by ID
+                $transaction = SellingTransaction::with(['product_selling_transaction', 'selling_payment'])
+                    ->findOrFail($transactionId);
+
+                if (!$transaction) {
+                    throw new Exception("Transaction with ID $transactionId not found.");
+                }
+
+                // Revert product stock based on the product_selling_transaction records
+                foreach ($transaction->product_selling_transaction as $productTransaction) {
+                    // Check if the product exists
+                    $product = Product::find($productTransaction->product_id);
+                    if (!$product) {
+                        Log::warning("Product with ID {$productTransaction->product_id} not found while reverting transaction $transactionId.");
+                        continue; // Skip this product and proceed to the next
+                    }
+
+                    // Increment the stock back
+                    $product->increment('stock_quantity', $productTransaction->quantity);
+
+                    // Delete the product selling transaction record
+                    $productTransaction->delete();
+                }
+
+                // Delete the selling payment record
+                if ($transaction->selling_payment) {
+                    $transaction->selling_payment->delete();
+                } else {
+                    Log::warning("Selling payment not found for transaction $transactionId.");
+                }
+
+                // Finally, delete the selling transaction record
+                $transaction->delete();
+
+                Log::info("Successfully reverted transaction with ID $transactionId.");
+            });
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Transaction $transactionId reverted successfully.",
+            ], 200);
+        } catch (ModelNotFoundException $e) {
+            Log::error("Transaction $transactionId not found: " . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => "Transaction with ID $transactionId does not exist.",
+            ], 404);
+        } catch (Throwable $e) {
+            Log::error("Error reverting transaction $transactionId: " . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An unexpected error occurred while reverting the transaction.',
+                'details' => $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function destroy(SellingTransaction $id)
