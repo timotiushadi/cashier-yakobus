@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import axios from "axios";
 import { useState } from "react";
 
-export default function ButtonWithAlert({ formData, resetForm }) {
+export default function ButtonWithAlert({ formData, resetForm, refresh }) {
     const { toast } = useToast();
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -53,6 +53,7 @@ export default function ButtonWithAlert({ formData, resetForm }) {
                 });
 
                 resetForm(); // Reset the form after successful submission
+                refresh();
             } else {
                 throw new Error("Server responded with an error.");
             }

@@ -52,7 +52,7 @@ export default function BarcodeCard({
                     <TextInput
                         id="barcode"
                         type="text"
-                        inputMode="numeric"
+                        inputMode="none"
                         className="block w-full"
                         value={tempBarcode}
                         onChange={handleBarcodeChange}

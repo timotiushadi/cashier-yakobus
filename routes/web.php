@@ -115,6 +115,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
             Route::get('/', [InSupplierProductTransactionController::class, 'index'])->name('index');
             Route::get('/print', [InSupplierProductTransactionController::class, 'print'])->name('print');
             Route::delete('/delete/{id}', [InSupplierProductTransactionController::class, 'delete'])->name('delete');
+            Route::post('/revert/{id}', [InSupplierProductTransactionController::class, 'revert'])->name('revert');
         });
     });
 

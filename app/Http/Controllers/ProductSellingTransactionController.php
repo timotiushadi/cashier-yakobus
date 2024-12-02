@@ -111,6 +111,7 @@ class ProductSellingTransactionController extends Controller
                 'selling_session:id,name,created_at',
                 'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
             ])
+            ->orderBy('created_at', 'desc')
             ->get(); // Execute the query to fetch results
 
         // dd($transactions);

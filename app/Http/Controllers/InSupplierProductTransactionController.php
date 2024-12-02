@@ -51,6 +51,7 @@ class InSupplierProductTransactionController extends Controller
                             $product->update([
                                 'initial_quantity' => $product->initial_quantity + $item['quantity'],
                                 'stock_quantity' => $product->stock_quantity + $item['quantity'],
+                                'is_selling' => true
                             ]);
                         } else {
                             // If no transaction exists, create a new one
@@ -67,6 +68,7 @@ class InSupplierProductTransactionController extends Controller
                             $product->update([
                                 'initial_quantity' => $product->initial_quantity + $item['quantity'],
                                 'stock_quantity' => $product->stock_quantity + $item['quantity'],
+                                'is_selling' => true
                             ]);
                         }
                     }
@@ -88,6 +90,51 @@ class InSupplierProductTransactionController extends Controller
         }
     }
 
+    public function revert($id)
+    {
+        try {
+            // Fetch the transaction to be reverted
+            $transaction = InSupplierProductTransaction::find($id);
+
+            if (!$transaction) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Transaction not found.',
+                ], 404);
+            }
+
+            // Fetch the associated product
+            $product = Product::find($transaction->product_id);
+
+            if (!$product) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Associated product not found.',
+                ], 404);
+            }
+
+            // Revert the product quantities
+            $product->update([
+                'initial_quantity' => max(0, $product->initial_quantity - $transaction->supply_quantity),
+                'stock_quantity' => max(0, $product->stock_quantity - $transaction->supply_quantity),
+            ]);
+
+            $transaction->delete();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Transaction successfully reverted.',
+            ], 200);
+        } catch (\Throwable $e) {
+            Log::error("Revert Transaction Error: {$e->getMessage()}");
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to revert transaction.',
+            ], 500);
+        }
+    }
+
+
     public function delete(InSupplierProductTransaction $id)
     {
         $id->forceDelete();
@@ -105,10 +152,23 @@ class InSupplierProductTransactionController extends Controller
         ]);
     }
 
+    // API
     public function apiGetList()
     {
         // dd(InSupplierProductTransaction::all());
         return InSupplierProductTransaction::with([
+            'product:id,name',
+            'supplier:id,name',
+        ])->get();
+    }
+
+    public function apiGetTodayHistory()
+    {
+        // dd(InSupplierProductTransaction::whereDate('created_at', '2024-12-02')->with([
+        //     'product:id,name',
+        //     'supplier:id,name',
+        // ])->get()->tojson(JSON_PRETTY_PRINT));
+        return InSupplierProductTransaction::whereDate('created_at', '2024-12-02')->with([
             'product:id,name',
             'supplier:id,name',
         ])->get();

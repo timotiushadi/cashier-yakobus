@@ -63,6 +63,7 @@ Route::prefix('/role')->name('api.role.')->group(function () {
 
 Route::prefix('/in')->name('api.in.')->group(function () {
     Route::get('/supplier-product', [InSupplierProductTransactionController::class, 'apiGetList'])->name('list');
+    Route::get('/history', [InSupplierProductTransactionController::class, 'apiGetTodayHistory'])->name('history');
 });
 
 Route::prefix('/front')->name('api.front.')->group(function () {

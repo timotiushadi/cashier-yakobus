@@ -2,6 +2,7 @@ import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import BarcodeCard from "@/Components/InSupplierProductTransaction/BarcodeCard";
 import ButtonWithAlert from "@/Components/InSupplierProductTransaction/ConfirmButton";
+import HistoryCard from "@/Components/InSupplierProductTransaction/HistoryCard";
 import TextInput from "@/Components/TextInput";
 import { Button } from "@/Components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -13,6 +14,7 @@ import { useEffect, useRef, useState } from "react";
 export default function Index({ auth }) {
     const barcodeInputRef = useRef(null);
     const { toast } = useToast();
+    const [history, setHistory] = useState([]);
     const [cart, setCart] = useState([]);
     const [temp, setTemp] = useState({
         barcode: "",
@@ -106,6 +108,8 @@ export default function Index({ auth }) {
                 // Reset cart
                 setCart([]);
                 setTemp({ barcode: "" });
+                // Refresh history
+                // fetchHistory();
             } else {
                 console.error("Error:", response.data);
             }
@@ -155,6 +159,19 @@ export default function Index({ auth }) {
             });
         }
         refocus();
+        fetchHistory();
+    };
+
+    const fetchHistory = async () => {
+        setLoading(true);
+        try {
+            const response = await axios.get(route("api.in.history"));
+            setHistory(response.data);
+        } catch (error) {
+            console.error("Error fetching history:", error);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const formatRupiah = (value: number) => {
@@ -174,11 +191,31 @@ export default function Index({ auth }) {
 
     useEffect(() => {
         refocus();
+        fetchHistory();
     }, []);
 
     return (
         <SellingLayout user={auth.user}>
             <Head title="Product Selling" />
+
+            {history.length > 0 && (
+                <div className="px-4 mb-4">
+                    <div className="rounded-lg bg-white p-4 text-center">
+                        <span className="font-semibold text-lg bg-primary text-white py-2 px-4 rounded-lg">
+                            History Today Supply
+                        </span>
+                        <div className="w-full overflow-x-hidden">
+                            {history.map((item, index) => (
+                                <HistoryCard
+                                    key={index}
+                                    item={item}
+                                    refresh={fetchHistory}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Barcode Card */}
             <div className="px-4 mb-4">
@@ -186,6 +223,7 @@ export default function Index({ auth }) {
                     barcodeInputRef={barcodeInputRef}
                     onBarcodeSubmit={fetchProductDetails}
                     loading={loading}
+                    refocus={refocus}
                 />
             </div>
 
@@ -350,6 +388,7 @@ export default function Index({ auth }) {
                                         setCart([]);
                                         setTemp({ barcode: "" });
                                     }}
+                                    refresh={fetchHistory}
                                 />
                             </div>
                         </div>
