@@ -1,6 +1,6 @@
 import InputError from "@/Components/InputError";
 import TextInput from "@/Components/TextInput";
-import { ScanBarcode, ScanSearch } from "lucide-react";
+import { Keyboard, ScanBarcode, ScanSearch } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/button";
 
@@ -12,6 +12,11 @@ export default function BarcodeCard({
 }) {
     const [tempBarcode, setTempBarcode] = useState("");
     const [errors, setErrors] = useState("");
+    const [isKeyboardEnabled, setKeyboardEnabled] = useState(false);
+
+    const toggleKeyboard = () => {
+        setKeyboardEnabled((prev) => !prev);
+    };
 
     const handleBarcodeChange = (e) => {
         setTempBarcode(e.target.value);
@@ -48,11 +53,22 @@ export default function BarcodeCard({
                 >
                     Refocus <ScanSearch />
                 </Button>
+                <Button
+                    type="button"
+                    onClick={toggleKeyboard}
+                    className="flex items-center px-3 text-gray-500 hover:text-gray-700"
+                >
+                    {isKeyboardEnabled ? (
+                        <Keyboard size={20} />
+                    ) : (
+                        <ScanBarcode size={20} />
+                    )}
+                </Button>
                 <div className="w-full">
                     <TextInput
                         id="barcode"
                         type="text"
-                        inputMode="none"
+                        inputMode={isKeyboardEnabled ? "numeric" : "none"}
                         className="block w-full"
                         value={tempBarcode}
                         onChange={handleBarcodeChange}
@@ -63,6 +79,7 @@ export default function BarcodeCard({
                     />
                     <InputError className="mt-2" message={errors} />
                 </div>
+
                 <Button
                     className="gap-1"
                     type="submit"
@@ -70,7 +87,7 @@ export default function BarcodeCard({
                     disabled={loading}
                 >
                     Search
-                    <ScanBarcode />
+                    <ScanSearch />
                 </Button>
             </div>
         </div>
