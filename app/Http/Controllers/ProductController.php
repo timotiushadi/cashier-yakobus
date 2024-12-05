@@ -38,7 +38,7 @@ class ProductController extends Controller
     public function store(ProductCreateRequest $request)
     {
         $validated = $request->validated();
-        $barcode = $this->generateBarcodeNumber();
+        $barcode = $this->generateBarcode($validated['supplier_id']);
 
         Product::create([
             'category_id' => $validated['category_id'],
@@ -222,27 +222,21 @@ class ProductController extends Controller
         }
     }
 
-
-
     // Function here
-    function generateBarcodeNumber($attempts = 0)
+    private function generateBarcode($supplierId)
     {
-        if ($attempts > 10) {  // Limit recursion depth
-            throw new \Exception("Unable to generate unique barcode after 10 attempts. Please try again");
-        }
+        // Find the latest product for the supplier
+        $lastProduct = Product::where('supplier_id', $supplierId)
+            ->orderBy('id', 'desc') // Assuming `id` is sequential
+            ->first();
 
-        $number = str_pad(rand(10000000, 99999999), 8, '0', STR_PAD_LEFT);
+        // Determine the next sequential number
+        $nextSequence = $lastProduct
+            ? intval(substr($lastProduct->barcode, -3)) + 1
+            : 1; // Start at 1 if no products exist
 
-        if ($this->barcodeNumberExists($number)) {
-            return $this->generateBarcodeNumber($attempts + 1);
-        }
-
-        return $number;
-    }
-
-    function barcodeNumberExists($number)
-    {
-        return Product::where('barcode', $number)->exists();
+        // Generate the barcode: "125" + supplier ID (padded to 2 digits) + sequence (padded to 4 digits)
+        return sprintf('125%02d%04d', $supplierId, $nextSequence);
     }
 
 

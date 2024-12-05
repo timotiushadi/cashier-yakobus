@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->boolean('is_operator')->default(false)->after('password');
+        Schema::table('supplier', function (Blueprint $table) {
+            $table->unsignedSmallInteger('year')->nullable()->after('no');
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn('is_operator');
+        Schema::table('supplier', function (Blueprint $table) {
+            $table->dropColumn('year');
         });
     }
 };

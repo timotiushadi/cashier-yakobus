@@ -48,10 +48,6 @@ class ProductSellingTransactionCreateRequest extends FormRequest
     public function messages()
     {
         return [
-            'data.amount_received.required' => 'The amount received is required.',
-            'data.amount_received.numeric' => 'The amount received must be a numeric value.',
-            'data.amount_received.min' => 'The amount received must be at least 1.',
-
             'data.items.required' => 'The items field is required.',
             'data.items.array' => 'The items must be a valid array.',
             'data.items.min' => 'At least one item is required.',
@@ -71,6 +67,10 @@ class ProductSellingTransactionCreateRequest extends FormRequest
             'data.items.*.total_price.required' => 'The total price is required for each item.',
             'data.items.*.total_price.numeric' => 'The total price must be a numeric value.',
             'data.items.*.total_price.min' => 'The total price must be at least 1.',
+
+            'data.amount_received.required' => 'The amount received is required.',
+            'data.amount_received.numeric' => 'The amount received must be a numeric value.',
+            'data.amount_received.min' => 'The amount received must be at least 1000.',
 
             'data.payment_method.required' => 'The payment method is required.',
             'data.payment_method.in' => 'The selected payment method is invalid.',

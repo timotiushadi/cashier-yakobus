@@ -1,6 +1,4 @@
 export default function SummaryCard({ data }) {
-    console.log("Data SummaryCard: ", data);
-
     const calculateTotal = (transactions, key) => {
         return transactions.reduce((total, transaction) => {
             const payment = transaction.selling_payment || {}; // Handle null safely

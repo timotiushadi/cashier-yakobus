@@ -35,6 +35,7 @@ class ProductSellingTransactionController extends Controller
         // dd($validated);
 
         try {
+            $start = microtime(true);
             // create selling session
             SellingTransaction::create([
                 'created_by' => auth()->user()->id,
@@ -68,6 +69,8 @@ class ProductSellingTransactionController extends Controller
                 'amount_received' => $validated['data']['amount_received'],
                 'refund' => $validated['data']['refund'],
             ]);
+            $time = microtime(true) - $start;
+            // dd($time);
 
             // get current selling transaction id after created
             return SellingTransaction::latest()->first()->load([
@@ -101,21 +104,45 @@ class ProductSellingTransactionController extends Controller
     // API
     public function apiGetHistoryByUserID(Request $request)
     {
-        // dd(Carbon::today());
-        $transactions = SellingTransaction::where('session_id', $request->session_id)
-            ->where('created_by', $request->user_id)
-            ->whereDate('created_at', Carbon::today()) // Use whereDate for better precision
-            ->with([
-                'product_selling_transaction:product_id,selling_transaction_id,quantity',
-                'product:id,name',
-                'selling_session:id,name,created_at',
-                'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
-            ])
-            ->orderBy('created_at', 'desc')
-            ->get(); // Execute the query to fetch results
+        $data = $this->measureExecutionTime(function () use ($request) {
+            return
+                SellingTransaction::select('id', 'session_id', 'created_by', 'created_at')
+                ->where('session_id', $request->session_id)
+                ->where('created_by', $request->user_id)
+                ->whereDate('created_at', Carbon::today())
+                ->with([
+                    'product_selling_transaction' => function ($query) {
+                        $query->select('product_selling_transaction.id', 'product_id', 'selling_transaction_id', 'quantity');
+                    },
+                    'product' => function ($query) {
+                        $query->select('product.id', 'name');
+                    },
+                    'selling_session' => function ($query) {
+                        $query->select('selling_session.id', 'name');
+                    },
+                    'selling_payment' => function ($query) {
+                        $query->select('selling_payment.id', 'selling_transaction_id', 'amount', 'payment_method', 'amount_received', 'refund');
+                    },
+                ])
+                ->orderBy('created_at', 'desc')
+                ->get();
+        });
 
-        // dd($transactions);
+        return response()->json([
+            'transactions' => $data['result'],
+            'time' => $data['execution_time'],
+        ]); // Return as JSON
+    }
 
-        return response()->json($transactions); // Return as JSON
+    function measureExecutionTime(callable $callback)
+    {
+        $start = microtime(true);
+        $result = $callback(); // Execute the passed function
+        $executionTime = microtime(true) - $start;
+
+        return [
+            'result' => $result, // Return the query result or output of the callback
+            'execution_time' => $executionTime, // Return the execution time
+        ];
     }
 }

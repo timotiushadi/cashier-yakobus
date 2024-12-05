@@ -32,13 +32,13 @@ export default function CloseSession({ session_id, user_id }) {
                     user_id: user_id,
                 }),
             );
-            console.log(response);
             const data = await response.json();
 
+            console.warn(data.time);
             // Update fetchedSessions with the fetched data
             setFetchedSessions((prev) => ({
                 ...prev,
-                [sessionId]: data,
+                [sessionId]: data.transactions,
             }));
         } catch (error) {
             console.error("Error fetching session data:", error);
@@ -70,32 +70,29 @@ export default function CloseSession({ session_id, user_id }) {
                     {loading ? (
                         <p>Loading session details...</p>
                     ) : sessionData.length > 0 ? (
-                        (console.log("sessionData:", sessionData),
-                        (
-                            <div className="space-y-4">
-                                {/* Session Summary */}
-                                <div className="flex flex-col gap-2">
-                                    {/* Summary */}
-                                    <SummaryCard data={sessionData} />
-                                    {/* Total Each Payment Method */}
-                                    <TotalEachPaymentCard
-                                        transactions={sessionData}
-                                    />
-                                </div>
+                        <div className="space-y-4">
+                            {/* Session Summary */}
+                            <div className="flex flex-col gap-2">
+                                {/* Summary */}
+                                <SummaryCard data={sessionData} />
+                                {/* Total Each Payment Method */}
+                                <TotalEachPaymentCard
+                                    transactions={sessionData}
+                                />
+                            </div>
 
-                                {/* Transaction Details */}
-                                <div>
-                                    <div className="flex flex-row gap-2 overflow-x-auto">
-                                        {sessionData.map((transaction) => (
-                                            <CloseSessionCard
-                                                key={transaction.id}
-                                                transaction={transaction}
-                                            />
-                                        ))}
-                                    </div>
+                            {/* Transaction Details */}
+                            <div>
+                                <div className="flex flex-row gap-2 overflow-x-auto">
+                                    {sessionData.map((transaction) => (
+                                        <CloseSessionCard
+                                            key={transaction.id}
+                                            transaction={transaction}
+                                        />
+                                    ))}
                                 </div>
                             </div>
-                        ))
+                        </div>
                     ) : (
                         <p>No data available for this session.</p>
                     )}

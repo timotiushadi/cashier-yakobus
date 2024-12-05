@@ -23,10 +23,12 @@ export default function SessionAccordion({ session, user_id }) {
             );
             const data = await response.json();
 
+            console.log("Response Json: ", data);
+
             // Update fetchedSessions with the fetched data
             setFetchedSessions((prev) => ({
                 ...prev,
-                [sessionId]: data,
+                [sessionId]: data.transactions,
             }));
         } catch (error) {
             console.error("Error fetching session data:", error);

@@ -58,13 +58,31 @@ export default function ButtonWithAlert({ formData, resetForm }) {
                 throw new Error("Server responded with an error.");
             }
         } catch (error) {
-            // console.log(error);
-            toast({
-                title: "Error",
-                description: "Failed to complete the transaction.",
-                variant: "destructive",
-                duration: 800,
-            });
+            console.log(error);
+            if (error.response && error.response.status === 422) {
+                // Validation errors
+                const validationErrors = error.response.data.errors;
+                console.log("Validation errors:", validationErrors);
+
+                // Display errors using toast or other UI
+                Object.keys(validationErrors).forEach((key) => {
+                    toast({
+                        title: "Validation Error",
+                        description: validationErrors[key].join(" "), // Join messages if multiple for the same field
+                        variant: "destructive",
+                        duration: 5000,
+                    });
+                });
+            } else {
+                // Other errors
+                console.error("Error:", error);
+                toast({
+                    title: "Error",
+                    description: "Failed to complete the transaction.",
+                    variant: "destructive",
+                    duration: 800,
+                });
+            }
         } finally {
             setIsSubmitting(false);
         }

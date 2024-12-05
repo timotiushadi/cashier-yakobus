@@ -33,10 +33,13 @@ class ProductCategorySeeder extends Seeder
                 'name' => 'Lauk',
             ],
             [
-                'name' => 'Buah',
+                'name' => 'Dessert',
             ],
             [
-                'name' => 'Tas',
+                'name' => 'Sayuran',
+            ],
+            [
+                'name' => 'Lain-lain',
             ]
         ];
 

@@ -67,8 +67,20 @@ export default function Index({ session, session_id, auth }) {
             const existingProduct = prevCart.find(
                 (item) => item.id === product.id,
             );
+
             if (existingProduct) {
-                // If the product already exists, increase the quantity and update total price
+                // Check if the quantity in the cart is already equal to the available stock
+                if (existingProduct.quantity >= product.stock_quantity) {
+                    toast({
+                        title: "Limit Reached",
+                        description: `You cannot add more of "${product.name}". Stock available: ${product.stock_quantity}`,
+                        variant: "destructive",
+                        duration: 2000,
+                    });
+                    return prevCart; // Return unchanged cart if stock exceeded
+                }
+
+                // If the product already exists and stock is available, increase the quantity and update total price
                 return prevCart.map((item) =>
                     item.id === product.id
                         ? {
@@ -81,11 +93,19 @@ export default function Index({ session, session_id, auth }) {
                 );
             }
 
-            // If it's a new product, add it to the cart
-            return [
-                ...prevCart,
-                { ...product, quantity: 1, total_price: product.selling_price },
-            ];
+            // If it's a new product, check if stock is available
+            if (product.stock_quantity > "0") {
+                return [
+                    ...prevCart,
+                    {
+                        ...product,
+                        quantity: 1,
+                        total_price: product.selling_price,
+                    },
+                ];
+            }
+
+            return prevCart; // Return unchanged cart if out of stock
         });
         calculateTotalPayment();
     };
@@ -309,7 +329,7 @@ export default function Index({ session, session_id, auth }) {
                     />
                 </div>
             </div>
-            <form>
+            <form autoComplete="off">
                 <div className="w-full my-4 gap-4 flex justify-between px-4 flex-col lg:flex-row">
                     {/* Left Section */}
                     <div className="w-full lg:w-[70%] rounded-lg bg-white border p-4">

@@ -15,7 +15,7 @@ export default function SessionHistoryCard({ data }) {
             {/* Product Transactions */}
             <div className="text-white p-2 border rounded-lg">
                 <strong>Products Sold:</strong>
-                <ul className="list-disc list-inside mt-2 space-y-2">
+                <ul className="list-disc list-inside mt-2 space-y-2 h-36 max-h-36 overflow-y-auto">
                     {data.product.map((product) => {
                         const transaction =
                             data.product_selling_transaction.find(

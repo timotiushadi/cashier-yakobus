@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use App\Models\ProductCategory;
 use App\Http\Requests\SupplierUpdateRequest;
 use App\Http\Requests\SupplierProductUpdateRequest;
+use App\Models\FutureProduct;
+use App\Models\FutureSupplier;
 
 class SupplierController extends Controller
 {
@@ -109,8 +111,8 @@ class SupplierController extends Controller
     public function printAllProductBarcode()
     {
         // Fetch suppliers with their products
-        $suppliers = Supplier::with(['product'])->whereNotIn('id', [1, 60])->get();
-        $totalProducts = Product::whereNotIn('supplier_id', [1, 60])->count();
+        $suppliers = FutureSupplier::with(['product'])->whereNotIn('id', [72, 73])->get();
+        $totalProducts = FutureProduct::whereNotIn('supplier_id', [72, 73])->count();
 
         $barcodes = [];
 

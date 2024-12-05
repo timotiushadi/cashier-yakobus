@@ -168,7 +168,7 @@ class InSupplierProductTransactionController extends Controller
         //     'product:id,name',
         //     'supplier:id,name',
         // ])->get()->tojson(JSON_PRETTY_PRINT));
-        return InSupplierProductTransaction::whereDate('created_at', '2024-12-02')->with([
+        return InSupplierProductTransaction::whereDate('created_at', Carbon::today())->with([
             'product:id,name',
             'supplier:id,name',
         ])->get();

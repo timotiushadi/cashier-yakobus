@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
+use App\Models\FutureProduct;
+use App\Models\FutureSupplier;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\ProductCategory;
@@ -27,8 +29,10 @@ class DatabaseSeeder extends Seeder
             SellingSessionSeeder::class,
             SupplierSeeder::class,
             ProductCategorySeeder::class,
+            FutureSupplierSeeder::class,
+            FutureProductSeeder::class,
             // ProductSeeder::class,
         ]);
-        SellingExpenses::factory()->count(5)->create();
+        // SellingExpenses::factory()->count(5)->create();
     }
 }
