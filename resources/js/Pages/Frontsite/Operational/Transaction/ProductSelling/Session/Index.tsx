@@ -209,7 +209,8 @@ export default function Index({ session, session_id, auth }) {
             const response = await axios.get(
                 route("api.product.item", barcode),
             );
-            const product = response.data;
+            console.log("Response", response);
+            const product = response.data.transactions.original;
 
             if (response.status == 200) {
                 toast({
@@ -218,7 +219,6 @@ export default function Index({ session, session_id, auth }) {
                     duration: 2000,
                 });
             }
-            console.log("Product details:", product);
 
             // If product quantity = 0, show error message
             if (product.stock_quantity === "0") {
@@ -280,7 +280,6 @@ export default function Index({ session, session_id, auth }) {
 
     const refocus = () => {
         barcodeInputRef.current?.focus();
-        console.log("Refocusing...");
     };
 
     useEffect(() => {
@@ -299,9 +298,6 @@ export default function Index({ session, session_id, auth }) {
     useEffect(() => {
         setRefund(amountReceived - totalPayment);
     }, [amountReceived, totalPayment]);
-
-    console.log("Session:", session_id);
-    console.log("Cart:", cart);
     return (
         <SellingLayout user={auth.user}>
             <Head title="Product Selling" />
@@ -348,7 +344,7 @@ export default function Index({ session, session_id, auth }) {
                             ) : (
                                 cart.map((product, index) => (
                                     <div
-                                        key={product.barcode}
+                                        key={product.id}
                                         className="grid grid-cols-5 gap-4 w-full border rounded-md p-4 bg-white shadow-sm mb-4 items-center"
                                     >
                                         {/* Item Properties */}

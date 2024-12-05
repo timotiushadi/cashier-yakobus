@@ -222,8 +222,39 @@ class ProductController extends Controller
         }
     }
 
+    // API
+    public function apiGetList()
+    {
+        return Product::with(['supplier', 'product_category'])->get();
+    }
+
+    public function apiGetItem($barcode)
+    {
+        $data = $this->measureExecutionTime(
+            function () use ($barcode) {
+
+                $product = Product::select(['id', 'name', 'selling_price', 'stock_quantity', 'is_selling', 'supplier_id', 'category_id'])->where('barcode', $barcode)->with(['supplier:id,name', 'product_category:id,name'])->first();
+                if ($product) {
+                    return response()->json($product);
+                } else {
+                    return response()->json(['error' => 'Product not found'], 404);
+                }
+            }
+        );
+
+        return response()->json([
+            'transactions' => $data['result'],
+            'time' => $data['execution_time'],
+        ], 200); // Return as JSON
+    }
+
+    public function apiFetchProduct()
+    {
+        return Product::select(['id', 'name', 'selling_price', 'stock_quantity', 'supplier_id', 'category_id'])->where('is_selling', true)->where('stock_quantity', '>', 0)->with(['supplier:id,name', 'product_category:id,name'])->get()->groupBy('product_category.name');
+    }
+
     // Function here
-    private function generateBarcode($supplierId)
+    function generateBarcode($supplierId)
     {
         // Find the latest product for the supplier
         $lastProduct = Product::where('supplier_id', $supplierId)
@@ -239,27 +270,15 @@ class ProductController extends Controller
         return sprintf('125%02d%04d', $supplierId, $nextSequence);
     }
 
-
-
-    // API
-    public function apiGetList()
+    function measureExecutionTime(callable $callback)
     {
-        return Product::with(['supplier', 'product_category'])->get();
-    }
+        $start = microtime(true);
+        $result = $callback(); // Execute the passed function
+        $executionTime = microtime(true) - $start;
 
-    public function apiGetItem($barcode)
-    {
-        // dd($barcode);
-        $product = Product::where('barcode', $barcode)->with(['supplier:id,name', 'product_category:id,name'])->first();
-        if ($product) {
-            return response()->json($product);
-        } else {
-            return response()->json(['error' => 'Product not found'], 404);
-        }
-    }
-
-    public function apiFetchProduct()
-    {
-        return Product::select(['id', 'name', 'selling_price', 'stock_quantity', 'supplier_id', 'category_id'])->where('is_selling', true)->where('stock_quantity', '>', 0)->with(['supplier:id,name', 'product_category:id,name'])->get()->groupBy('product_category.name');
+        return [
+            'result' => $result, // Return the query result or output of the callback
+            'execution_time' => $executionTime, // Return the execution time
+        ];
     }
 }

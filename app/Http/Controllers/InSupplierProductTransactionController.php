@@ -117,6 +117,7 @@ class InSupplierProductTransactionController extends Controller
             $product->update([
                 'initial_quantity' => max(0, $product->initial_quantity - $transaction->supply_quantity),
                 'stock_quantity' => max(0, $product->stock_quantity - $transaction->supply_quantity),
+                'is_selling' => false
             ]);
 
             $transaction->delete();
@@ -155,11 +156,10 @@ class InSupplierProductTransactionController extends Controller
     // API
     public function apiGetList()
     {
-        // dd(InSupplierProductTransaction::all());
         return InSupplierProductTransaction::with([
             'product:id,name',
             'supplier:id,name',
-        ])->get();
+        ])->orderBy('created_at', 'desc')->get();
     }
 
     public function apiGetTodayHistory()
@@ -171,6 +171,6 @@ class InSupplierProductTransactionController extends Controller
         return InSupplierProductTransaction::whereDate('created_at', Carbon::today())->with([
             'product:id,name',
             'supplier:id,name',
-        ])->get();
+        ])->orderBy('created_at', 'desc')->get();
     }
 }
