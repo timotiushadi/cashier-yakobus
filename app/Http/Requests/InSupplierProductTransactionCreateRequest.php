@@ -23,7 +23,6 @@ class InSupplierProductTransactionCreateRequest extends FormRequest
     {
         return [
             'data.items' => 'required|array|min:1',
-            'data.items.*.barcode' => 'required|string|max:255',
             'data.items.*.id' => 'required|integer|exists:product,id',
             'data.items.*.name' => 'required|string|max:255',
             'data.items.*.selling_price' => 'required|numeric|min:0',
@@ -41,10 +40,6 @@ class InSupplierProductTransactionCreateRequest extends FormRequest
             'data.items.required' => 'The items array is required.',
             'data.items.array' => 'The items must be an array.',
             'data.items.min' => 'At least one item is required.',
-
-            'data.items.*.barcode.required' => 'The barcode is required.',
-            'data.items.*.barcode.string' => 'The barcode must be a string.',
-            'data.items.*.barcode.max' => 'The barcode may not be greater than 255 characters.',
 
             'data.items.*.id.required' => 'The product ID is required.',
             'data.items.*.id.integer' => 'The product ID must be an integer.',

@@ -57,6 +57,12 @@ export default function BarcodeCard({
         <div className="rounded-lg bg-white border p-4 sm:w-full md:w-[80%]">
             <div className="flex flex-col md:flex-row justify-between gap-4">
                 <Button
+                    className="bg-green-400 text-primary gap-1"
+                    onClick={refocus}
+                >
+                    Refocus <ScanSearch />
+                </Button>
+                <Button
                     type="button"
                     onClick={toggleKeyboard}
                     className="flex items-center px-3 text-gray-500 hover:text-gray-700"

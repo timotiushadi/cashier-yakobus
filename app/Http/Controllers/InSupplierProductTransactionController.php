@@ -72,6 +72,7 @@ class InSupplierProductTransactionController extends Controller
                             ]);
                         }
                     }
+                    Log::info("Item ID {$item['id']} processed successfully.");
                 } catch (\Throwable $e) {
                     Log::error("Error processing item ID {$item['id']}: {$e->getMessage()}");
                 }
@@ -121,6 +122,7 @@ class InSupplierProductTransactionController extends Controller
             ]);
 
             $transaction->delete();
+            Log::info("Transaction {$id} reverted successfully.");
 
             return response()->json([
                 'status' => 'success',
@@ -139,7 +141,7 @@ class InSupplierProductTransactionController extends Controller
     public function delete(InSupplierProductTransaction $id)
     {
         $id->forceDelete();
-
+        Log::alert("Transaction {$id->id} deleted successfully.");
         return redirect()->back();
     }
 
@@ -164,10 +166,6 @@ class InSupplierProductTransactionController extends Controller
 
     public function apiGetTodayHistory()
     {
-        // dd(InSupplierProductTransaction::whereDate('created_at', '2024-12-02')->with([
-        //     'product:id,name',
-        //     'supplier:id,name',
-        // ])->get()->tojson(JSON_PRETTY_PRINT));
         return InSupplierProductTransaction::whereDate('created_at', Carbon::today())->with([
             'product:id,name',
             'supplier:id,name',

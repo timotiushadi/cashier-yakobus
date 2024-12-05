@@ -127,12 +127,11 @@ export default function Index({ auth }) {
             const response = await axios.get(
                 route("api.product.item", barcode),
             );
-            const product = response.data;
+            const product = response.data.transactions.original;
             console.log("Product details:", product);
 
             // Create a product object to add to the cart
             const newProduct = {
-                barcode: product.barcode,
                 id: product.id, // assuming `id` is the product identifier
                 name: product.name,
                 selling_price: product.selling_price,
@@ -249,7 +248,7 @@ export default function Index({ auth }) {
                                         console.log(product),
                                         (
                                             <div
-                                                key={product.barcode}
+                                                key={product.id}
                                                 className="grid grid-cols-6 text-base gap-4 w-full border rounded-md p-4 bg-white shadow-sm mb-4 items-center"
                                             >
                                                 {/* Supplier Name */}

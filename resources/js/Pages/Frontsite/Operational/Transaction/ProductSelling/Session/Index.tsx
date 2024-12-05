@@ -375,10 +375,9 @@ export default function Index({ session, session_id, auth }) {
                                                 value="Quantity"
                                             />
                                             <div className="flex flex-row items-center gap-2">
-                                                <Button
+                                                <button
                                                     type="button"
-                                                    variant="outline"
-                                                    className="w-8 h-8"
+                                                    className="w-8 h-8 rounded-lg border disabled:opacity-25"
                                                     onClick={() =>
                                                         handleQuantityChange(
                                                             index,
@@ -391,7 +390,7 @@ export default function Index({ session, session_id, auth }) {
                                                     }
                                                 >
                                                     -
-                                                </Button>
+                                                </button>
                                                 <TextInput
                                                     id={`quantity-${index}`}
                                                     type="number"
@@ -408,10 +407,9 @@ export default function Index({ session, session_id, auth }) {
                                                     }
                                                     required
                                                 />
-                                                <Button
+                                                <button
                                                     type="button"
-                                                    variant="outline"
-                                                    className={`w-8 h-8 text-white ${product.stock_quantity <= product.quantity ? "bg-red-500" : "bg-green-500"}`}
+                                                    className={`w-8 h-8 text-white rounded-lg border ${product.stock_quantity <= product.quantity ? "bg-red-500" : "bg-green-500"}`}
                                                     onClick={() =>
                                                         handleQuantityChange(
                                                             index,
@@ -425,7 +423,7 @@ export default function Index({ session, session_id, auth }) {
                                                     }
                                                 >
                                                     +
-                                                </Button>
+                                                </button>
                                             </div>
                                             <InputError className="mt-1 text-red-500" />
                                         </div>
