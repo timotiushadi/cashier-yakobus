@@ -11,9 +11,7 @@ use App\Models\SellingSession;
 use App\Models\SellingTransaction;
 use App\Models\ProductSellingTransaction;
 use App\Http\Requests\ProductSellingTransactionCreateRequest;
-use Exception;
-use Throwable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Jobs\ProductSellingTransactionJob;
 use Illuminate\Support\Facades\Log;
 
 class ProductSellingTransactionController extends Controller
@@ -32,58 +30,93 @@ class ProductSellingTransactionController extends Controller
     public function store(ProductSellingTransactionCreateRequest $request)
     {
         $validated = $request->validated();
-        // dd($validated);
+        $start = microtime(true);
 
         try {
-            $start = microtime(true);
-            // create selling session
-            SellingTransaction::create([
-                'created_by' => auth()->user()->id,
-                'session_id' => $validated['data']['session_id'],
-            ]);
-
-            // iterate through each items in cart
+            // Step 1: Create selling session
             try {
-                foreach ($validated['data']['items'] as $item) {
-                    // dd($item);
-                    try {
-                        ProductSellingTransaction::create([
-                            'product_id' => $item['id'],
-                            'selling_transaction_id' => SellingTransaction::latest()->first()->id,
-                            'quantity' => $item['quantity'],
-                        ]);
-                        Product::where('id', $item['id'])->first()->decrement('stock_quantity', $item['quantity']);
-                    } catch (\Throwable $e) {
-                        Log::error($e->getMessage());
-                    }
-                }
+                $sellingTransaction = SellingTransaction::create([
+                    'created_by' => auth()->user()->id,
+                    'session_id' => $validated['data']['session_id'],
+                ]);
+
+                Log::info("Selling transaction created with ID {$sellingTransaction->id}.");
             } catch (\Throwable $e) {
-                Log::error($e->getMessage());
+                Log::error("Failed to create selling transaction: {$e->getMessage()}");
+                throw $e; // Exit further processing
             }
 
-            // create payment data
-            SellingPayment::create([
-                'selling_transaction_id' => SellingTransaction::latest()->first()->id,
-                'amount' => $validated['data']['total_payment'],
-                'payment_method' => $validated['data']['payment_method'],
-                'amount_received' => $validated['data']['amount_received'],
-                'refund' => $validated['data']['refund'],
-            ]);
-            $time = microtime(true) - $start;
-            // dd($time);
+            // Step 2: Process each item in the cart
+            foreach ($validated['data']['items'] as $item) {
+                try {
+                    // Create product selling transaction
+                    ProductSellingTransaction::create([
+                        'product_id' => $item['id'],
+                        'selling_transaction_id' => $sellingTransaction->id,
+                        'quantity' => $item['quantity'],
+                    ]);
 
-            // get current selling transaction id after created
-            return SellingTransaction::latest()->first()->load([
+                    // Decrement product stock
+                    Product::where('id', $item['id'])->first()->decrement('stock_quantity', $item['quantity']);
+
+                    Log::info("Processed item with product ID {$item['id']}: quantity {$item['quantity']} decremented.");
+                } catch (\Throwable $e) {
+                    Log::error("Error processing product ID {$item['id']}: {$e->getMessage()}");
+                }
+            }
+
+            // Step 3: Create payment data
+            try {
+                SellingPayment::create([
+                    'selling_transaction_id' => $sellingTransaction->id,
+                    'amount' => $validated['data']['total_payment'],
+                    'payment_method' => $validated['data']['payment_method'],
+                    'amount_received' => $validated['data']['amount_received'],
+                    'refund' => $validated['data']['refund'],
+                ]);
+
+                Log::info("Payment data created for transaction ID {$sellingTransaction->id}.");
+            } catch (\Throwable $e) {
+                Log::error("Failed to create payment data for transaction ID {$sellingTransaction->id}: {$e->getMessage()}");
+                throw $e; // Exit further processing
+            }
+
+            // Log execution time
+            $executionTime = microtime(true) - $start;
+            Log::info("Transaction completed successfully in {$executionTime} seconds.");
+
+            // Step 4: Return response
+            return SellingTransaction::find($sellingTransaction->id)->load([
                 'user:id,name',
                 'product_selling_transaction:product_id,selling_transaction_id,quantity',
                 'product:id,name,selling_price',
                 'selling_session:id,name',
-                'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
+                'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund',
             ]);
         } catch (\Throwable $e) {
-            // send error message to log
-            Log::error($e->getMessage());
+            Log::error("Error occurred during transaction processing: {$e->getMessage()}");
+
+            return response()->json([
+                'message' => 'An error occurred while processing the transaction.',
+                'status' => 'error',
+            ], 500);
         }
+
+        // try {
+        //     // Dispatch the job
+        //     ProductSellingTransactionJob::dispatch($request->validated(), auth()->id());
+
+
+        //     return response()->json([
+        //         'message' => 'Transaction processing started.',
+        //         'status' => 'queued',
+        //     ], 200);
+        // } catch (\Throwable $e) {
+        //     return response()->json([
+        //         'message' => 'Failed to queue the transaction.',
+        //         'status' => 'error',
+        //     ], 500);
+        // }
     }
 
     public function print(SellingTransaction $id)

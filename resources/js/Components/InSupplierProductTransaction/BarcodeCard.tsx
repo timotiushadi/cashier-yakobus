@@ -1,6 +1,7 @@
 import InputError from "@/Components/InputError";
 import TextInput from "@/Components/TextInput";
-import { ScanBarcode, ScanSearch } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import { Keyboard, ScanBarcode, ScanSearch } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/button";
 
@@ -12,6 +13,19 @@ export default function BarcodeCard({
 }) {
     const [tempBarcode, setTempBarcode] = useState("");
     const [errors, setErrors] = useState("");
+    const [isKeyboardEnabled, setKeyboardEnabled] = useState(false);
+
+    const toggleKeyboard = async () => {
+        setKeyboardEnabled((prev) => !prev);
+        refocus();
+        toast({
+            title: "Keyboard",
+            description: isKeyboardEnabled
+                ? "Keyboard disabled"
+                : "Keyboard enabled",
+            duration: 1500,
+        });
+    };
 
     const handleBarcodeChange = (e) => {
         setTempBarcode(e.target.value);
@@ -47,6 +61,17 @@ export default function BarcodeCard({
                     onClick={refocus}
                 >
                     Refocus <ScanSearch />
+                </Button>
+                <Button
+                    type="button"
+                    onClick={toggleKeyboard}
+                    className="flex items-center px-3 text-gray-500 hover:text-gray-700"
+                >
+                    {isKeyboardEnabled ? (
+                        <Keyboard size={20} />
+                    ) : (
+                        <ScanBarcode size={20} />
+                    )}
                 </Button>
                 <div className="w-full">
                     <TextInput

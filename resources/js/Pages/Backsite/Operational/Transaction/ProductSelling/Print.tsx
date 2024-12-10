@@ -32,7 +32,7 @@ export default function PrintReceipt({ transaction }) {
     return (
         <>
             <div className="container mx-auto">
-                <div className="w-[80mm] to-print mx-auto border p-2 ">
+                <div className="w-[80mm] to-print mx-auto border ">
                     <div className="text-center">
                         <p className="text-xl font-bold">Cafe Yakobus</p>
                         <p className="text-sm font-medium">
@@ -61,76 +61,88 @@ export default function PrintReceipt({ transaction }) {
                         {/* Header for item list */}
                         <div className="flex justify-between font-bold text-sm">
                             <h1 className="flex-1">Item</h1>
-                            <h1 className="flex-1 text-center">Qty</h1>
-                            <h1 className="flex-1 text-center">Price</h1>
+                            <h1 className="flex-1 text-right w-1">Qty</h1>
+                            <h1 className="flex-1 text-right">Price</h1>
                             <h1 className="flex-1 text-right">Total</h1>
                         </div>
 
                         {/* Iterate each product in transaction */}
-                        {transaction.product_selling_transaction?.map(
-                            (transaction, index) => (
-                                console.log("transaction:", transaction),
-                                (
-                                    <div
-                                        key={index}
-                                        className="flex justify-between items-center text-sm"
-                                    >
-                                        <span className="flex-1">
-                                            {data.relatedProducts[index].name}
-                                        </span>
-                                        <span className="flex-1 text-center ">
-                                            {transaction.quantity}
-                                        </span>
-                                        <span className="flex-1 text-center">
-                                            {formatRupiah(
-                                                data.relatedProducts[index]
-                                                    ?.selling_price || 0, // Add safe navigation and fallback
-                                            )}
-                                        </span>
-                                        {/* Columns for total, quantity * price */}
-                                        <span className="flex-1 text-right">
-                                            {formatRupiah(
-                                                transaction.quantity *
+                        <ul className="list-disc list-inside">
+                            {transaction.product_selling_transaction?.map(
+                                (transaction, index) => (
+                                    console.log("transaction:", transaction),
+                                    (
+                                        <li
+                                            key={index}
+                                            className="flex justify-between items-center text-sm"
+                                        >
+                                            <div className="flex-1 w-16">
+                                                {
                                                     data.relatedProducts[index]
-                                                        ?.selling_price || 0, // Add safe navigation and fallback
-                                            )}
-                                        </span>
-                                    </div>
-                                )
-                            ),
-                        )}
+                                                        .name
+                                                }
+                                            </div>
+                                            <div className="flex-1 text-right w-1">
+                                                {transaction.quantity}
+                                            </div>
+                                            <div className="flex-1 text-right">
+                                                {
+                                                    data.relatedProducts[index]
+                                                        ?.selling_price || "0" // Add safe navigation and fallback
+                                                }
+                                            </div>
+                                            {/* Columns for total, quantity * price */}
+                                            <div className="flex-1 text-right">
+                                                {
+                                                    transaction.quantity *
+                                                        data.relatedProducts[
+                                                            index
+                                                        ]?.selling_price || "0" // Add safe navigation and fallback
+                                                }
+                                            </div>
+                                        </li>
+                                    )
+                                ),
+                            )}
+                        </ul>
                         <div className="font-bold text-sm">
                             <div className="flex justify-between items-center text-sm font-bold mt-2">
                                 <h1>Total</h1>
                                 <h1>
                                     {formatRupiah(
-                                        transaction.selling_payment.amount,
+                                        transaction.selling_payment?.amount ||
+                                            "0",
                                     )}
                                 </h1>
                             </div>
                             <div className="flex justify-between items-center text-sm mt-2">
                                 <h1>Payment Method</h1>
-                                <h1>{data.relatedPayment?.payment_method}</h1>
+                                <h1>
+                                    {data.relatedPayment?.payment_method || "0"}
+                                </h1>
                             </div>
                             <div className="flex justify-between items-center text-sm">
                                 <h1>Paid</h1>
                                 <h1>
                                     {formatRupiah(
                                         transaction.selling_payment
-                                            .amount_received,
+                                            ?.amount_received || "0",
                                     )}
                                 </h1>
                             </div>
-                            <div className="flex justify-between items-center text-sm">
-                                <h1>Refund</h1>
-                                <div className="flex items-center">
-                                    <h1>
-                                        {formatRupiah(
-                                            transaction.selling_payment.refund,
-                                        )}
-                                    </h1>
+                            {transaction.selling_payment.refund !== "0" && (
+                                <div className="flex justify-between items-center text-sm">
+                                    <h1>Refund</h1>
+                                    <div className="flex items-center">
+                                        <h1>
+                                            {formatRupiah(
+                                                transaction.selling_payment
+                                                    ?.refund || "0",
+                                            )}
+                                        </h1>
+                                    </div>
                                 </div>
-                            </div>
+                            )}
                         </div>
                         <Separator className="exact my-1 h-[3px] bg-black exact rounded-3xl" />
                         <div className="text-center font-medium text-sm space-y-2">
@@ -146,7 +158,7 @@ export default function PrintReceipt({ transaction }) {
                     </div>
                 </div>
             </div>
-            <div className="no-print">
+            <div className="no-print flex justify-end mr-12">
                 <button
                     onClick={printWindow}
                     className="mt-6 bg-blue-500 text-white px-4 py-2 rounded-md "

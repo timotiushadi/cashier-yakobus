@@ -30,36 +30,36 @@ export default function PrintReceipt({ transactions }) {
                     <div className="text-center font-bold my-2 py-1 px-4 rounded-lg bg-black exact text-white">
                         Supply List - {new Date().toLocaleDateString("id-ID")}
                     </div>
-                    <div className="grid gap-4">
+                    <div className="grid gap-2">
                         {/* Header for item list */}
-                        <div className="grid grid-cols-5 font-bold text-sm border-b pb-2">
-                            <h1 className="col-span-1">Item</h1>
-                            <h1 className="col-span-1">Supplier</h1>
-                            <h1 className="col-span-1 text-right">Qty</h1>
-                            <h1 className="col-span-1 text-right">Price</h1>
-                            <h1 className="col-span-1 text-right">Total</h1>
+                        <div className="grid grid-cols-5 font-bold text-sm border-b">
+                            <h1 className="">Supplier</h1>
+                            <h1 className=" text-right">Item</h1>
+                            <h1 className=" text-right">Qty</h1>
+                            <h1 className=" text-right">Price</h1>
+                            <h1 className=" text-right">Total</h1>
                         </div>
 
                         {/* Iterate through each product in transactions */}
                         {transactions.map((transaction, index) => (
                             <div
                                 key={index}
-                                className="grid grid-cols-5 items-center text-sm"
+                                className="grid grid-cols-5 items-center text-sm border-b-2"
                             >
-                                <span className="col-span-1">
-                                    {transaction.product.name}
-                                </span>
-                                <span className="col-span-1">
+                                <span className="truncate text-wrap">
                                     [{transaction.supplier.id}]
                                     {transaction.supplier.name}
                                 </span>
-                                <span className="col-span-1 text-right">
+                                <span className=" text-right">
+                                    {transaction.product.name}
+                                </span>
+                                <span className=" text-right">
                                     {transaction.supply_quantity}
                                 </span>
-                                <span className="col-span-1 text-right">
+                                <span className=" text-right">
                                     {transaction.base_price}
                                 </span>
-                                <span className="col-span-1 text-right">
+                                <span className=" text-right">
                                     {transaction.total_amount}
                                 </span>
                             </div>

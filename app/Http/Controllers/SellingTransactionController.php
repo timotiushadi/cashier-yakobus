@@ -22,21 +22,43 @@ class SellingTransactionController extends Controller
 
     public function export(Request $request)
     {
-        // dd($request);
-        $month = $request->month;
-        $year = $request->year;
-        // Check if the input month and year are in the future
-        $currentYear = Carbon::now()->year;
-        $currentMonth = Carbon::now()->month;
+        try {
+            // Extract month and year from the request
+            $month = $request->month;
+            $year = $request->year;
 
-        if ($year > $currentYear || ($year == $currentYear && $month > $currentMonth)) {
+            // Log the request details
+            Log::info("Export request received for month: {$month}, year: {$year}.");
+
+            // Check if the input month and year are in the future
+            $currentYear = Carbon::now()->year;
+            $currentMonth = Carbon::now()->month;
+
+            if ($year > $currentYear || ($year == $currentYear && $month > $currentMonth)) {
+                Log::warning("Attempted to generate a report for a future period. Month: {$month}, Year: {$year}.");
+
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'You cannot generate a report for a future period.',
+                ], 400);
+            }
+
+            // Attempt to generate and download the report
+            return Excel::download(
+                new MonthlyReportExport($month, $year),
+                'Rekap Hasil Penjualan Bulan ' . $month . ' Tahun ' . $year . '.xlsx'
+            );
+        } catch (\Throwable $e) {
+            // Log the error details
+            Log::error("Error exporting report for month: {$month}, year: {$year}. Exception: {$e->getMessage()}");
+
             return response()->json([
                 'status' => 'error',
-                'message' => 'You cannot generate a report for a future period.',
-            ], 400);
+                'message' => 'An error occurred while generating the report. Please try again later.',
+            ], 500);
         }
-        return Excel::download(new MonthlyReportExport($month, $year), 'Rekap Hasil Penjualan Bulan ' . $month . ' Tahun ' . $year . '.xlsx');
     }
+
 
     public function revert($transactionId)
     {
@@ -102,9 +124,30 @@ class SellingTransactionController extends Controller
 
     public function destroy(SellingTransaction $id)
     {
-        $id->forceDelete();
-        return redirect()->back();
+        try {
+            // Attempt to delete the transaction
+            $transactionId = $id->id;
+            $id->forceDelete();
+
+            // Log success
+            Log::info("Selling transaction with ID {$transactionId} deleted successfully.");
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Transaction deleted successfully.',
+            ], 200);
+        } catch (\Throwable $e) {
+            // Log the error
+            Log::error("Failed to delete selling transaction with ID {$id->id}: {$e->getMessage()}");
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while deleting the transaction. Please try again later.',
+            ], 500);
+        }
     }
+
+
 
     public function print(SellingTransaction $id)
     {

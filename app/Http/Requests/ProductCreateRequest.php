@@ -30,4 +30,20 @@ class ProductCreateRequest extends FormRequest
             'return_price' => ['required'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'supplier_id.required' => 'The supplier field is required.',
+            'category_id.required' => 'The category field is required.',
+            'name.required' => 'The product name is required.',
+            'name.string' => 'The product name must be a valid string.',
+            'name.max' => 'The product name may not exceed 160 characters.',
+            'selling_price.required' => 'The selling price is required.',
+            'stock_quantity.required' => 'The stock quantity is required.',
+            'stock_quantity.numeric' => 'The stock quantity must be a valid number.',
+            'stock_quantity.min' => 'The stock quantity must be at least 1.',
+            'return_price.required' => 'The return price is required.',
+        ];
+    }
 }

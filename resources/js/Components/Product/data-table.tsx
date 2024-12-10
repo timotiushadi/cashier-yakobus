@@ -92,20 +92,19 @@ export function DataTable<TData, TValue>({
             if (response.data.status === "selling_true") {
                 toast({
                     title: "Success",
-                    description: "All products have been marked as selling.",
+                    description: response.data.message,
                     duration: 1000,
                 });
             } else if (response.data.status === "selling_false") {
                 toast({
                     title: "Success",
-                    description:
-                        "All products have been marked as not selling.",
+                    description: response.data.message,
                     duration: 1000,
                 });
             } else {
                 toast({
                     title: "Error",
-                    description: response.data,
+                    description: response.data.message,
                     duration: 1000,
                     variant: "destructive",
                 });

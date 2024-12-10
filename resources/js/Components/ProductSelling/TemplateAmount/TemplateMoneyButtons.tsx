@@ -11,7 +11,7 @@ export default function TemplateMoneyButtons({ setAmountReceived }) {
                     onClick={() =>
                         setAmountReceived((prevAmount) => prevAmount + amount)
                     }
-                    className="px-4 py-2 border rounded-lg bg-green-500 text-white font-semibold shadow hover:bg-green-600 transition duration-200"
+                    className="p-6 text-md border rounded-lg bg-green-500 text-white font-semibold shadow hover:bg-green-600 transition duration-200"
                 >
                     {new Intl.NumberFormat("id-ID", {
                         style: "currency",
@@ -22,7 +22,7 @@ export default function TemplateMoneyButtons({ setAmountReceived }) {
             <Button
                 type="button"
                 onClick={() => setAmountReceived(0)}
-                className="col-span-3 px-4 py-2 border rounded-lg bg-red-500 text-white font-semibold shadow hover:bg-red-600 transition duration-200"
+                className="col-span-3 text-md p-4 border rounded-lg bg-red-500 text-white font-semibold shadow hover:bg-red-600 transition duration-200"
             >
                 Clear Received
             </Button>

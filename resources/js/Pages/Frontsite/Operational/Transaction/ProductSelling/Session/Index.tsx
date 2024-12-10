@@ -3,22 +3,10 @@ import InputLabel from "@/Components/InputLabel";
 import BarcodeCard from "@/Components/ProductSelling/BarcodeCard";
 import CloseSession from "@/Components/ProductSelling/CloseSession/CloseSession";
 import HistoryDrawer from "@/Components/ProductSelling/HistoryDrawer";
-import ProductCard from "@/Components/ProductSelling/ProductCard";
 import TemplateMoneyButtons from "@/Components/ProductSelling/TemplateAmount/TemplateMoneyButtons";
 import ButtonWithAlert from "@/Components/SellingTransaction/ConfirmButton";
 import TextInput from "@/Components/TextInput";
 import { Button } from "@/Components/ui/button";
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectLabel,
-    SelectSeparator,
-    SelectTrigger,
-    SelectValue,
-} from "@/Components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/Components/ui/tabs";
 import PaymentMethod from "@/Data/Json/PaymentMethod.json";
 import { useToast } from "@/hooks/use-toast";
 import SellingLayout from "@/Layouts/SellingLayout";
@@ -193,6 +181,7 @@ export default function Index({ session, session_id, auth }) {
     // function to handle payment method
     const handlePaymentMethodChange = (value: string | null) => {
         setSelectedPayment(value);
+        console.log(value);
         if (value === "2" || value === "3") {
             // For Tf via BCA or QRIS
             setAmountReceived(totalPayment);
@@ -285,7 +274,7 @@ export default function Index({ session, session_id, auth }) {
     useEffect(() => {
         const methods = PaymentMethod.methods || [];
         setOptionPayment(methods);
-        fetchProducts();
+        // fetchProducts();
         refocus();
     }, []);
 
@@ -302,44 +291,50 @@ export default function Index({ session, session_id, auth }) {
         <SellingLayout user={auth.user}>
             <Head title="Product Selling" />
 
-            {/* Session Name */}
+            {/* 1st Row */}
             <div className="p-4">
+                {/* Session Name */}
                 <div className="bg-primary py-2 rounded-lg h-full w-full text-center text-white font-semibold">
                     {session_id.name}
                 </div>
             </div>
+            {/* 2nd Row */}
             <div className="px-4 flex flex-col justify-between md:flex-row gap-4">
-                {/* Barcode */}
-                <BarcodeCard
-                    barcodeInputRef={barcodeInputRef}
-                    onBarcodeSubmit={fetchProductDetails}
-                    loading={loading}
-                    refocus={refocus}
-                />
-                {/* History */}
-                <div className="flex justify-between rounded-lg bg-white border p-4 gap-4">
+                <div className="rounded-lg bg-white border p-4 sm:w-full md:w-[80%]">
+                    {/* Barcode */}
+                    <BarcodeCard
+                        barcodeInputRef={barcodeInputRef}
+                        onBarcodeSubmit={fetchProductDetails}
+                        loading={loading}
+                        refocus={refocus}
+                    />
+                </div>
+                <div className="flex justify-between rounded-lg bg-white border p-4 gap-4 sm:w-full md:w-[20%]">
+                    {/* History */}
                     <HistoryDrawer session={session} user_id={auth.user.id} />
+                    {/* Close Session */}
                     <CloseSession
                         session_id={session_id.id}
                         user_id={auth.user.id}
                     />
                 </div>
             </div>
+            {/* 3rd Row */}
             <form autoComplete="off">
-                <div className="w-full my-4 gap-4 flex justify-between px-4 flex-col lg:flex-row">
+                <div className="w-full my-4 gap-4 flex justify-between px-4 flex-col lg:flex-row ">
                     {/* Left Section */}
-                    <div className="w-full lg:w-[70%] rounded-lg bg-white border p-4">
+                    <div className="w-full lg:w-[60%] rounded-lg bg-white border p-4">
                         {/* Card Heading */}
                         <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
                             Cart
                         </h4>
                         <div className="max-h-[400px] overflow-y-auto">
                             {cart.length === 0 ? (
-                                <div className="flex justify-center items-center min-h-full">
-                                    <h4 className="text-gray-300 font-medium">
+                                <div className="flex justify-center items-center">
+                                    <div className="text-gray-300 font-medium my-auto">
                                         No item here, please add using scanner
                                         or input barcode in Barcode Field
-                                    </h4>
+                                    </div>
                                 </div>
                             ) : (
                                 cart.map((product, index) => (
@@ -462,105 +457,111 @@ export default function Index({ session, session_id, auth }) {
                         </div>
                     </div>
                     {/* Right Section */}
-                    <div className="w-full lg:w-[30%] space-y-4">
+                    <div className="w-full lg:w-[40%] space-y-4">
                         {/* Total Payment Card */}
                         <div className="rounded-lg bg-white border p-4 space-y-4">
                             <h4 className="font-medium text-xl text-muted-foreground  leading-none mb-2">
                                 Payment
                             </h4>
                             {/* Total Product */}
-                            <div className="flex justify-between items-center">
-                                <h5 className="font-semibold">
-                                    Total Product:
-                                </h5>
-                                <span className="font-semibold">
-                                    {/* Count total product here */}
-                                    {cart.reduce(
-                                        (total, product) =>
-                                            total + product.quantity,
-                                        0,
-                                    )}
-                                </span>
+                            <div className="flex justify-between items-center text-lg font-semibold gap-2">
+                                {/* Total quantity of each product */}
+                                <div className="flex flex-row justify-between w-full rounded-lg p-2 bg-secondary border-2 border-primary">
+                                    <h5>Total Item:</h5>
+                                    <span>
+                                        {/* Count total product here */}
+                                        {cart.reduce(
+                                            (total, product) =>
+                                                total + product.quantity,
+                                            0,
+                                        )}
+                                    </span>
+                                </div>
+                                {/* Total Kind of product */}
+                                <div className="flex flex-row justify-between w-full rounded-lg p-2 bg-secondary border-2 border-primary">
+                                    <h5>Total Product:</h5>
+                                    <span>{cart.length}</span>
+                                </div>
                             </div>
                             {/* Amount to Pay */}
-                            <div className="flex justify-between items-center">
-                                <h5 className="font-semibold">
-                                    Amount to Pay:
-                                </h5>
-                                <span className="font-semibold">
+                            <div className="flex justify-between items-center text-lg font-semibold">
+                                <h5>Amount to Pay:</h5>
+                                <div className="w-32 text-right p-2 border-2 border-red-600 rounded-lg">
                                     {formatRupiah(totalPayment)}
-                                </span>
+                                </div>
                             </div>
                             <div>
-                                <Select
-                                    value={selectedPayment}
-                                    onValueChange={handlePaymentMethodChange}
-                                >
-                                    <SelectTrigger className="border-red-600 border-2">
-                                        <SelectValue placeholder="Select a payment method" />
-                                    </SelectTrigger>
-                                    <SelectContent className="overflow-y-hidden max-h-72">
-                                        <SelectGroup>
-                                            <SelectLabel>
-                                                Payment Method
-                                            </SelectLabel>
-                                            <SelectItem value={null}>
-                                                Select Payment Method
-                                            </SelectItem>
-                                            <SelectSeparator />
-                                            {optionPayment.map((method) => (
-                                                <SelectItem
-                                                    key={method.id}
-                                                    value={method.id.toString()}
-                                                >
-                                                    {method.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            {/* Amount Received */}
-                            <div className="flex justify-between items-center">
-                                <h5 className="font-semibold">Received:</h5>
-                                <TextInput
-                                    id="amount_received"
-                                    type="text"
-                                    className="w-32 border-2 border-red-600"
-                                    onChange={handleAmountReceived}
-                                    value={amountReceived}
-                                    mask={{
-                                        alias: "numeric",
-                                        groupSeparator: ",",
-                                    }}
-                                />
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.amount_received}
-                                />
-                            </div>
-                            {/* Template Money Received Section */}
-                            {selectedPayment === "1" && (
-                                <div>
-                                    <TemplateMoneyButtons
-                                        setAmountReceived={setAmountReceived}
-                                    />
+                                <div className="mt-4 flex justify-between gap-4 font-semibold">
+                                    {optionPayment.map((method) => (
+                                        <button
+                                            key={method.id}
+                                            type="button"
+                                            onClick={() =>
+                                                handlePaymentMethodChange(
+                                                    method.id.toString(),
+                                                )
+                                            }
+                                            className={`${
+                                                selectedPayment ===
+                                                method.id.toString()
+                                                    ? "bg-green-500 text-secondary"
+                                                    : "bg-secondary text-primary"
+                                            } px-2 py-4 rounded-lg w-full flex flex-row justify-center`}
+                                        >
+                                            {method.name}
+                                        </button>
+                                    ))}
                                 </div>
-                            )}
-
-                            {/* Refund */}
-                            <div className="flex justify-between items-center">
-                                <h5 className="font-semibold">Refund:</h5>
-                                {refund > 0 ? (
-                                    <span className="text-green-500 font-semibold">
-                                        {formatRupiah(refund)}
-                                    </span>
-                                ) : (
-                                    <span className="text-red-500 font-semibold">
-                                        {formatRupiah(refund)}
-                                    </span>
-                                )}
                             </div>
+                            {selectedPayment === "1" && (
+                                <>
+                                    {/* Amount Received */}
+                                    <div
+                                        className={`flex justify-between items-center font-semibold text-lg ${selectedPayment ? "" : "hidden"}`}
+                                    >
+                                        <h5>Received:</h5>
+                                        <TextInput
+                                            id="amount_received"
+                                            type="text"
+                                            className="w-32 h-12 text-lg border-2 border-red-600"
+                                            onChange={handleAmountReceived}
+                                            value={amountReceived}
+                                            mask={{
+                                                alias: "numeric",
+                                                groupSeparator: ",",
+                                            }}
+                                            disabled={selectedPayment !== "1"}
+                                        />
+                                        <InputError
+                                            className="mt-2"
+                                            message={errors.amount_received}
+                                        />
+                                    </div>
+                                    {/* Template Money Received Section */}
+                                    <div>
+                                        <TemplateMoneyButtons
+                                            setAmountReceived={
+                                                setAmountReceived
+                                            }
+                                        />
+                                    </div>
+                                    {/* Refund */}
+                                    <div className="flex justify-between items-center text-lg">
+                                        <h5 className="font-semibold">
+                                            Refund:
+                                        </h5>
+                                        {refund > 0 ? (
+                                            <span className="text-green-500 font-semibold">
+                                                {formatRupiah(refund)}
+                                            </span>
+                                        ) : (
+                                            <span className="text-red-500 font-semibold">
+                                                {formatRupiah(refund)}
+                                            </span>
+                                        )}
+                                    </div>
+                                </>
+                            )}
                             <div>
                                 <ButtonWithAlert
                                     formData={{
@@ -587,7 +588,7 @@ export default function Index({ session, session_id, auth }) {
                 </div>
             </form>
 
-            <div className="px-4 my-4 ">
+            {/* <div className="px-4 my-4 ">
                 <div className="rounded-lg bg-white border p-4">
                     <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
                         Product List
@@ -635,7 +636,7 @@ export default function Index({ session, session_id, auth }) {
                         </div>
                     )}
                 </div>
-            </div>
+            </div> */}
         </SellingLayout>
     );
 }

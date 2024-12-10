@@ -29,4 +29,16 @@ class ProductUpdateRequest extends FormRequest
             'return_price' => ['numeric'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'category_id.required' => 'The category field is required.',
+            'name.string' => 'The product name must be a valid string.',
+            'name.max' => 'The product name may not exceed 160 characters.',
+            'selling_price.numeric' => 'The selling price must be a valid number.',
+            'stock_quantity.numeric' => 'The stock quantity must be a valid number.',
+            'return_price.numeric' => 'The return price must be a valid number.',
+        ];
+    }
 }

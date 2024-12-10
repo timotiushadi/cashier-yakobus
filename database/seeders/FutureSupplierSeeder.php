@@ -671,6 +671,15 @@ class FutureSupplierSeeder extends Seeder
                 'bca_account_number' => 'nan',
                 'bca_account_name' => 'TUNAI',
             ],
+            [
+                'no' => '74',
+                'year' => 2025,
+                'name' => 'DINI NUFIYAL UMAMI',
+                'contact' => '081331204623',
+                'address' => 'PURI SAFIRA MENGANTI',
+                'bca_account_number' => '6733013945',
+                'bca_account_name' => 'DINI NUFIAYAL UMAMI',
+            ],
         ];
 
         FutureSupplier::insert($supplier);

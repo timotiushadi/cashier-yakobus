@@ -200,13 +200,13 @@ export default function Index({ auth }) {
             {history.length > 0 && (
                 <div className="px-4 mb-4">
                     <div className="rounded-lg bg-white p-4 text-center">
-                        <span className="font-semibold text-lg bg-primary text-white py-2 px-4 rounded-lg">
-                            History Today Supply
-                        </span>
-                        <div className="w-full overflow-x-hidden">
+                        <div className="font-semibold text-lg bg-primary text-white py-2 px-4 mb-2 rounded-lg">
+                            {/* TOday by date history */}
+                            History - {new Date().toLocaleDateString("id-ID")}
+                        </div>
+                        <div className="w-full flex flex-row gap-2 overflow-x-auto">
                             {history.map((item, index) => (
                                 <HistoryCard
-                                    key={index}
                                     item={item}
                                     refresh={fetchHistory}
                                 />

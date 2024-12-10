@@ -37,21 +37,24 @@ export default function TotalEachPaymentCard({
             <h4 className="text-lg font-bold mb-2">Total by Payment Method</h4>
             {Object.entries(paymentSummary).map(
                 ([method, { total, refund }]) => (
-                    <div key={method} className="mb-2">
-                        <p>
+                    <div key={method}>
+                        <div className="flex justify-between">
                             <strong>{method}:</strong>{" "}
                             {new Intl.NumberFormat("id-ID", {
                                 style: "currency",
                                 currency: "IDR",
                             }).format(total)}
-                        </p>
-                        <p className="text-sm text-red-300">
-                            Refund:{" "}
-                            {new Intl.NumberFormat("id-ID", {
-                                style: "currency",
-                                currency: "IDR",
-                            }).format(refund)}
-                        </p>
+                        </div>
+                        {/* If method === cash/tunai render below */}
+                        {method === "Cash/Tunai" && (
+                            <div className="flex justify-between w-full text-sm text-red-400">
+                                <div>Refund:</div>
+                                {new Intl.NumberFormat("id-ID", {
+                                    style: "currency",
+                                    currency: "IDR",
+                                }).format(refund)}
+                            </div>
+                        )}
                     </div>
                 ),
             )}

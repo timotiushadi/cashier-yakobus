@@ -1,3 +1,5 @@
+import { Button } from "@/Components/ui/button";
+
 export default function SessionHistoryCard({ data }) {
     return (
         <div className="bg-slate-600 rounded-lg min-w-64 border p-4 space-y-2">
@@ -15,21 +17,22 @@ export default function SessionHistoryCard({ data }) {
             {/* Product Transactions */}
             <div className="text-white p-2 border rounded-lg">
                 <strong>Products Sold:</strong>
-                <ul className="list-disc list-inside mt-2 space-y-2 h-36 max-h-36 overflow-y-auto">
+                <ul className="list-disc list-inside mt-2 h-20 overflow-y-auto">
                     {data.product.map((product) => {
                         const transaction =
                             data.product_selling_transaction.find(
-                                (t) => t.product_id === product.id,
+                                (t) =>
+                                    String(t.product_id) === String(product.id),
                             );
+                        // Safely extract and convert the quantity
+                        const quantity = transaction
+                            ? parseInt(transaction.quantity, 10)
+                            : 0;
                         return (
                             <li key={product.id}>
                                 {product.name} -{" "}
-                                <span className="font-bold">
-                                    {transaction
-                                        ? parseInt(transaction.quantity, 10)
-                                        : 0}
-                                </span>{" "}
-                                pcs
+                                <span className="font-bold">{quantity}</span>
+                                {" Pcs"}
                             </li>
                         );
                     })}
@@ -37,28 +40,43 @@ export default function SessionHistoryCard({ data }) {
             </div>
 
             {/* Payment Info */}
-            <div className="text-white p-2 border rounded-lg">
+            <div className="text-white p-2 border rounded-lg h-32">
                 <strong>Payment:</strong>
                 <div className="mt-2">
-                    <p>
-                        <strong>Method:</strong>{" "}
-                        {data.selling_payment.payment_method}
-                    </p>
-                    <p>
-                        <strong>Amount:</strong>{" "}
+                    <div className="flex justify-between font-bold">
+                        <div>Method:</div>
+                        <div>{data.selling_payment.payment_method}</div>
+                    </div>
+                    <div className="flex justify-between">
+                        <strong>Amount:</strong>
                         {formatRupiah(data.selling_payment.amount)}
-                    </p>
-                    <p>
-                        <strong>Amount Received:</strong>{" "}
+                    </div>
+                    <div className="flex justify-between">
+                        <strong>Amount Received:</strong>
                         {formatRupiah(data.selling_payment.amount_received)}
-                    </p>
+                    </div>
                     {parseFloat(data.selling_payment.refund) > 0 && (
-                        <p className="text-red-400">
-                            <strong>Refund:</strong>{" "}
+                        <div className="flex justify-between text-red-400">
+                            <strong>Refund:</strong>
                             {formatRupiah(data.selling_payment.refund)}
-                        </p>
+                        </div>
                     )}
                 </div>
+            </div>
+
+            {/* Print */}
+            <div className="text-white p-2 border rounded-lg">
+                <a
+                    href={route(
+                        "backsite.transaction.selling.product.print",
+                        data.id,
+                    )}
+                    target="_blank"
+                >
+                    <Button className="bg-white text-black p-2 rounded-lg w-full hover:text-white">
+                        Print
+                    </Button>
+                </a>
             </div>
         </div>
     );

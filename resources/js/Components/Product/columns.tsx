@@ -33,7 +33,7 @@ export type Product = {
         id: number;
         name: string;
     };
-    is_selling: string;
+    is_selling: string | number;
 };
 
 export const columns = (
@@ -45,7 +45,7 @@ export const columns = (
         cell: ({ row }) => {
             const product = row.original;
             // console.log(product);
-            if (product.is_selling === "1") {
+            if (product.is_selling === "1" || product.is_selling === 1) {
                 return (
                     <Checkbox
                         id="is_selling"

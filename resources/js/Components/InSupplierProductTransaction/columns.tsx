@@ -7,8 +7,10 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/Components/ui/dropdown-menu";
+import { toast } from "@/hooks/use-toast";
 import { Link } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
+import axios from "axios";
 import { MoreHorizontal } from "lucide-react";
 
 // Define the shape of your product data
@@ -51,7 +53,6 @@ export const columns: ColumnDef<InSupplierProduct>[] = [
         header: "Supplier",
         cell: ({ row }) => {
             const supplier = row.original.supplier;
-            console.log(supplier);
             return supplier.name;
         },
     },
@@ -101,6 +102,55 @@ export const columns: ColumnDef<InSupplierProduct>[] = [
                         >
                             <DropdownMenuItem>Receipt Note</DropdownMenuItem>
                         </Link>
+                        <DropdownMenuSeparator />
+                        <button
+                            className="w-full"
+                            onClick={async (e) => {
+                                if (
+                                    !confirm(
+                                        "Are you sure you want to revert this transaction?",
+                                    )
+                                ) {
+                                    e.preventDefault();
+                                    return;
+                                }
+
+                                try {
+                                    // Perform the POST request
+                                    const response = await axios.post(
+                                        route(
+                                            "backsite.transaction.in.revert",
+                                            transaction.id,
+                                        ),
+                                    );
+
+                                    console.log(response);
+
+                                    if (response.status === 200) {
+                                        toast({
+                                            title: "Success",
+                                            description: response.data.message,
+                                            duration: 5000,
+                                        });
+                                    }
+                                } catch (error) {
+                                    console.error(
+                                        "Error reverting transaction:",
+                                        error,
+                                    );
+                                    toast({
+                                        title: "Error",
+                                        description: error.message,
+                                        variant: "destructive",
+                                        duration: 5000,
+                                    });
+                                }
+                            }}
+                        >
+                            <DropdownMenuItem className="text-orange-500">
+                                Revert
+                            </DropdownMenuItem>
+                        </button>
                         <DropdownMenuSeparator />
                         <Link
                             href={route(

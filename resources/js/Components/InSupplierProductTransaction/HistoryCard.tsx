@@ -3,7 +3,7 @@ import axios from "axios";
 import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";
 
-export default function HistoryCard({ key, item, refresh }) {
+export default function HistoryCard({ item, refresh }) {
     const handleRevert = async (e) => {
         e.preventDefault(); // Prevent default behavior initially
 
@@ -51,12 +51,15 @@ export default function HistoryCard({ key, item, refresh }) {
     };
 
     return (
-        <div className="rounded-md w-52 border p-4" key={key}>
-            <div className="flex flex-col space-y-2">
+        <div
+            className="rounded-md border p-4 bg-slate-600 text-white font-semibold"
+            key={item.id}
+        >
+            <div className="flex flex-col space-y-2 w-48 h-64">
                 {/* Header */}
                 <div className="font-semibold space-y-2">
                     <div className="flex justify-between gap-2">
-                        <div className="rounded-lg border p-2 text-lg">
+                        <div className="rounded-lg border p-2 text-lg flex justify-center items-center">
                             {item.id}
                         </div>
                         <div className=" rounded-lg border p-2 text-wrap text-sm">
@@ -71,25 +74,29 @@ export default function HistoryCard({ key, item, refresh }) {
                             )}
                         </div>
                     </div>
-                    <div className="rounded-md text-white p-2 w-full bg-primary">
-                        {item.supplier?.name}
+                    <div className="rounded-md text-sm text-white p-2 w-full bg-primary">
+                        [{item.supplier?.id}] {item.supplier?.name}
                     </div>
                 </div>
                 <Separator className="h-1 rounded-lg" />
                 {/* Content */}
-                <div className="flex flex-row justify-between">
-                    <div className=" rounded-lg border p-2">
+                <div className="flex flex-row justify-between gap-1 h-20 text-sm">
+                    <div className="flex items-center justify-center rounded-lg border p-1 w-[65%]">
                         {item.product.name}
                     </div>
-                    <div className=" rounded-lg border p-2">
-                        {item.supply_quantity}
+                    <div className="flex items-center justify-center rounded-lg border p-1 w-[35%]">
+                        {item.supply_quantity + " Pcs"}
                     </div>
                 </div>
-                {/* <Separator className="h-1 rounded-lg" /> */}
+                <Separator className="h-1 rounded-lg" />
                 {/* Footer */}
-                <div className="flex flex-row justify-between">
-                    <Button>Print</Button>
-                    <Button variant="destructive" onClick={handleRevert}>
+                <div className="flex flex-row justify-between gap-2">
+                    <Button className="w-full">Print</Button>
+                    <Button
+                        variant="destructive"
+                        className="w-full"
+                        onClick={handleRevert}
+                    >
                         Revert
                     </Button>
                 </div>

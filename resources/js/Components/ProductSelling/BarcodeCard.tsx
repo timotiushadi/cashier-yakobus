@@ -1,7 +1,7 @@
 import InputError from "@/Components/InputError";
 import TextInput from "@/Components/TextInput";
 import { toast } from "@/hooks/use-toast";
-import { Keyboard, ScanBarcode, ScanSearch } from "lucide-react";
+import { Delete, Keyboard, ScanBarcode, ScanSearch } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/button";
 
@@ -54,51 +54,58 @@ export default function BarcodeCard({
     };
 
     return (
-        <div className="rounded-lg bg-white border p-4 sm:w-full md:w-[80%]">
-            <div className="flex flex-col md:flex-row justify-between gap-4">
-                <Button
-                    className="bg-green-400 text-primary gap-1"
-                    onClick={refocus}
-                >
-                    Refocus <ScanSearch />
-                </Button>
-                <Button
-                    type="button"
-                    onClick={toggleKeyboard}
-                    className="flex items-center px-3 text-gray-500 hover:text-gray-700"
-                >
-                    {isKeyboardEnabled ? (
-                        <Keyboard size={20} />
-                    ) : (
-                        <ScanBarcode size={20} />
-                    )}
-                </Button>
-                <div className="w-full">
-                    <TextInput
-                        id="barcode"
-                        type="text"
-                        inputMode={isKeyboardEnabled ? "numeric" : "none"}
-                        className="block w-full"
-                        value={tempBarcode}
-                        onChange={handleBarcodeChange}
-                        onKeyDown={handleBarcodeKeyPress} // Trigger on Enter key press
-                        placeholder="Input the barcode or use scanner..."
-                        ref={barcodeInputRef}
-                        disabled={loading}
-                    />
-                    <InputError className="mt-2" message={errors} />
-                </div>
-
-                <Button
-                    className="gap-1"
-                    type="submit"
-                    onClick={handleBarcodeSubmit}
+        <div className="flex flex-col md:flex-row justify-between gap-4">
+            <Button
+                className="bg-green-400 text-primary gap-1"
+                onClick={refocus}
+            >
+                Refocus <ScanSearch />
+            </Button>
+            <Button
+                type="button"
+                onClick={toggleKeyboard}
+                className="flex items-center px-3 text-gray-500 hover:text-gray-700"
+            >
+                {isKeyboardEnabled ? (
+                    <Keyboard color="#ffffff" size={20} />
+                ) : (
+                    <ScanBarcode color="#ffffff" size={20} />
+                )}
+            </Button>
+            <div className="w-full">
+                <TextInput
+                    id="barcode"
+                    type="text"
+                    inputMode={isKeyboardEnabled ? "numeric" : "none"}
+                    className="block w-full"
+                    value={tempBarcode}
+                    onChange={handleBarcodeChange}
+                    onKeyDown={handleBarcodeKeyPress} // Trigger on Enter key press
+                    placeholder="Input the barcode or use scanner..."
+                    ref={barcodeInputRef}
+                    disabled={loading}
+                />
+                <InputError className="mt-2" message={errors} />
+            </div>
+            {/* Clear Button */}
+            <div className="flex items-center">
+                <button
+                    className="p-2 bg-primary rounded-lg text-md border text-white"
+                    onClick={() => setTempBarcode("")}
                     disabled={loading}
                 >
-                    Search
-                    <ScanSearch />
-                </Button>
+                    <Delete color="#ff0000" />
+                </button>
             </div>
+            <Button
+                className="gap-1"
+                type="submit"
+                onClick={handleBarcodeSubmit}
+                disabled={loading}
+            >
+                Search
+                <ScanSearch />
+            </Button>
         </div>
     );
 }

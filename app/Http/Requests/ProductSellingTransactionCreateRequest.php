@@ -40,7 +40,8 @@ class ProductSellingTransactionCreateRequest extends FormRequest
             ],
             'data.total_payment' => 'required|numeric|min:0',
             'data.amount_received' => ['required', 'numeric', 'min:1'],
-            'data.refund' => 'required|numeric|min:0',
+            // refund required if payment method is cash
+            'data.refund' => "required_if:payment_method,'1'|numeric",
         ];
     }
 
