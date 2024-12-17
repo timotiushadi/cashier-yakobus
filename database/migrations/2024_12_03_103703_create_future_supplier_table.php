@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('future_supplier', function (Blueprint $table) {
             $table->id();
             $table->unsignedSmallInteger('no')->from(1)->unique();
-            $table->unsignedSmallInteger('year')->nullable();
+            $table->string('year')->nullable();
             $table->string('name', 255)->nullable();
             $table->string('contact', 255)->nullable();
             $table->text('address')->nullable();

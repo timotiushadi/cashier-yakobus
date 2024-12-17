@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
             PermissionRoleSeeder::class,
             RoleUserSeeder::class,
             SellingSessionSeeder::class,
-            SupplierSeeder::class,
+            // SupplierSeeder::class,
             ProductCategorySeeder::class,
             FutureSupplierSeeder::class,
             FutureProductSeeder::class,

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\FutureSupplier;
+use App\Models\Supplier;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -680,8 +681,17 @@ class FutureSupplierSeeder extends Seeder
                 'bca_account_number' => '6733013945',
                 'bca_account_name' => 'DINI NUFIAYAL UMAMI',
             ],
+            [
+                'no' => '75',
+                'year' => 2025,
+                'name' => 'INGE SILVIA T',
+                'contact' => '083849807999',
+                'address' => 'TAMAN PUSPA RAYA A2/31',
+                'bca_account_number' => '8620520137',
+                'bca_account_name' => 'INGE SILVIA TANUWIJAYA',
+            ],
         ];
 
-        FutureSupplier::insert($supplier);
+        Supplier::insert($supplier);
     }
 }

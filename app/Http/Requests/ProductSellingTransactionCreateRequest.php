@@ -41,7 +41,11 @@ class ProductSellingTransactionCreateRequest extends FormRequest
             'data.total_payment' => 'required|numeric|min:0',
             'data.amount_received' => ['required', 'numeric', 'min:1'],
             // refund required if payment method is cash
-            'data.refund' => "required_if:payment_method,'1'|numeric",
+            'data.refund' => [
+                'required_if:data.payment_method,1',
+                'numeric',
+                'min:0', // Refund cannot be negative
+            ],
         ];
     }
 
@@ -76,9 +80,9 @@ class ProductSellingTransactionCreateRequest extends FormRequest
             'data.payment_method.required' => 'The payment method is required.',
             'data.payment_method.in' => 'The selected payment method is invalid.',
 
-            'data.refund.required' => 'The refund amount is required.',
+            'data.refund.required_if' => 'Refund is required for cash payments.',
             'data.refund.numeric' => 'The refund amount must be a numeric value.',
-            'data.refund.min' => 'The refund amount must be at least 0.',
+            'data.refund.min' => 'Refund cannot be negative.',
 
             'data.total_payment.required' => 'The total payment is required.',
             'data.total_payment.numeric' => 'The total payment must be a numeric value.',

@@ -111,10 +111,16 @@ class SupplierController extends Controller
     public function printAllProductBarcode()
     {
         // Fetch suppliers with their products
-        $suppliers = FutureSupplier::with(['product'])->whereNotIn('id', [72, 73])->get();
-        // $suppliers = FutureSupplier::where('id', 74)->with(['product'])->get();
-        $totalProducts = FutureProduct::whereNotIn('supplier_id', [72, 73])->count();
-        // $totalProducts = FutureProduct::where('id', 74)->count();
+        // $suppliers = FutureSupplier::with(['product'])->whereNotIn('id', [72, 73])->get();
+        // $suppliers = FutureSupplier::where('id', 7)->with(['product'])->get();
+        $suppliers = FutureSupplier::where('id', 7)
+            ->with(['product' => function ($query) {
+                $query->where('id', 20);
+            }])
+            ->get();
+
+        // $totalProducts = FutureProduct::whereNotIn('supplier_id', [72, 73])->count();
+        $totalProducts = FutureProduct::where('id', 20)->where('supplier_id', 7)->count();
 
         $barcodes = [];
 

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\FutureProduct;
+use App\Models\Product;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -42,7 +43,7 @@ class FutureProductSeeder extends Seeder
                 continue; // Skip this entry if category is not found
             }
 
-            FutureProduct::insert([
+            Product::insert([
                 'supplier_id' => (int)$row[0], // from column supplier_id
                 'category_id' => $category, // mapped category
                 'name' => trim($row[2]), // from column menu

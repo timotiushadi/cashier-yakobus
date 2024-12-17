@@ -12,6 +12,7 @@ use App\Models\SellingTransaction;
 use App\Models\ProductSellingTransaction;
 use App\Http\Requests\ProductSellingTransactionCreateRequest;
 use App\Jobs\ProductSellingTransactionJob;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ProductSellingTransactionController extends Controller
@@ -33,6 +34,9 @@ class ProductSellingTransactionController extends Controller
         $start = microtime(true);
 
         try {
+            // Start a database transaction
+            DB::beginTransaction();
+
             // Step 1: Create selling session
             try {
                 $sellingTransaction = SellingTransaction::create([
@@ -49,6 +53,17 @@ class ProductSellingTransactionController extends Controller
             // Step 2: Process each item in the cart
             foreach ($validated['data']['items'] as $item) {
                 try {
+                    // Lock product for update to prevent race conditions
+                    $product = Product::where('id', $item['id'])->lockForUpdate()->first();
+
+                    if (!$product) {
+                        throw new \Exception("Product ID {$item['id']} not found.");
+                    }
+
+                    if ($product->stock_quantity < $item['quantity']) {
+                        throw new \Exception("Insufficient stock for product ID {$item['id']}. Stock available: {$product->stock_quantity}");
+                    }
+
                     // Create product selling transaction
                     ProductSellingTransaction::create([
                         'product_id' => $item['id'],
@@ -57,11 +72,11 @@ class ProductSellingTransactionController extends Controller
                     ]);
 
                     // Decrement product stock
-                    Product::where('id', $item['id'])->first()->decrement('stock_quantity', $item['quantity']);
-
+                    $product->decrement('stock_quantity', $item['quantity']);
                     Log::info("Processed item with product ID {$item['id']}: quantity {$item['quantity']} decremented.");
                 } catch (\Throwable $e) {
                     Log::error("Error processing product ID {$item['id']}: {$e->getMessage()}");
+                    throw $e; // Exit further processing
                 }
             }
 
@@ -80,6 +95,9 @@ class ProductSellingTransactionController extends Controller
                 Log::error("Failed to create payment data for transaction ID {$sellingTransaction->id}: {$e->getMessage()}");
                 throw $e; // Exit further processing
             }
+
+            // Commit the transaction
+            DB::commit();
 
             // Log execution time
             $executionTime = microtime(true) - $start;
@@ -101,22 +119,6 @@ class ProductSellingTransactionController extends Controller
                 'status' => 'error',
             ], 500);
         }
-
-        // try {
-        //     // Dispatch the job
-        //     ProductSellingTransactionJob::dispatch($request->validated(), auth()->id());
-
-
-        //     return response()->json([
-        //         'message' => 'Transaction processing started.',
-        //         'status' => 'queued',
-        //     ], 200);
-        // } catch (\Throwable $e) {
-        //     return response()->json([
-        //         'message' => 'Failed to queue the transaction.',
-        //         'status' => 'error',
-        //     ], 500);
-        // }
     }
 
     public function print(SellingTransaction $id)

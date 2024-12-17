@@ -27,8 +27,8 @@ class SupplierUpdateRequest extends FormRequest
             'contact' => 'required_if:id,!1,!60|nullable|string|max:255',
             'address' => 'required_if:id,!1,!60|nullable|string|max:255',
             'charity_rate' => 'required_if:id,!1,!60|nullable|integer|min:0',
-            'bca_account_name' => 'required_if:id,!1,!60|nullable|string|max:255',
-            'bca_account_number' => 'required_if:id,!1,!60|nullable|numeric',
+            'bca_account_name' => 'required_if:id,!73,!74|nullable|string|max:255',
+            'bca_account_number' => 'required_if:id,!73,!74|nullable|numeric',
         ];
     }
 

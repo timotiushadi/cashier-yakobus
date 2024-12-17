@@ -34,12 +34,14 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'auth' => [
                 'user' => $request->user()?->load('role'),
-                'can' => $request->user()?->loadMissing('role.permission')
-                    ->role->flatMap(function ($role) {
-                        return $role->permission;
-                    })->map(function ($permission) {
-                        return [$permission['title'] => auth()->user()->can($permission['title'])];
-                    })->collapse()->all(),
+                'can' =>
+                $request->user()
+                    ? $request->user()->role
+                    ->flatMap(fn($role) => $role->permission->pluck('title'))
+                    ->unique()
+                    ->values()
+                    ->toArray()
+                    : [],
                 'token' => $request->session()->get('authToken'),
             ]
         ];

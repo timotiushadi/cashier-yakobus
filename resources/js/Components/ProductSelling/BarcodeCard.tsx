@@ -84,6 +84,7 @@ export default function BarcodeCard({
                     placeholder="Input the barcode or use scanner..."
                     ref={barcodeInputRef}
                     disabled={loading}
+                    autoComplete="off"
                 />
                 <InputError className="mt-2" message={errors} />
             </div>

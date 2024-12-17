@@ -550,7 +550,7 @@ export default function Index({ session, session_id, auth }) {
                                         setAmountReceived(0);
                                         setRefund(0);
                                         setTemp({ barcode: "" });
-                                        setSelectedPayment(null);
+                                        setSelectedPayment("");
                                         fetchProducts();
                                     }}
                                 />
