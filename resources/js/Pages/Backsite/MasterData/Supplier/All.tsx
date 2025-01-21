@@ -10,6 +10,8 @@ export default function Barcode({ barcodes, total_products }) {
         window.print();
     };
 
+    // console.dir(barcodes);
+
     return (
         <>
             <div className="flex space-x-4 mt-6 no-print">

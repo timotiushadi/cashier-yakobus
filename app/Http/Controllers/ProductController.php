@@ -444,6 +444,68 @@ class ProductController extends Controller
         }
     }
 
+    public function seedNewUpdatedCsv()
+    {
+        try {
+            // Step 1: Backup current product data for auditing (optional)
+            $products = Product::all(['id', 'name', 'selling_price', 'return_price', 'barcode_quota']);
+            Log::info('Backup of product quantities before reset:', $products->toArray());
+
+            // Step 2: Loop through the CSV file and update the products
+            $csvFile = fopen(base_path('public/DATA_STIKER_BARCODE_FEB.csv'), 'r');
+
+            // Skip the header row
+            fgetcsv($csvFile);
+
+            \DB::transaction(function () use ($csvFile) {
+                while (($row = fgetcsv($csvFile, 1000, ';')) !== FALSE) {
+                    // Map category to ID
+                    $categoryMap = [
+                        'MINUMAN' => 1,
+                        'MAKANAN' => 2,
+                        'SNACK' => 3,
+                        'KUE' => 4,
+                        'NASI' => 5,
+                        'LAUK' => 6,
+                        'DESSERT' => 7,
+                        'SAYURAN' => 8,
+                        'LAIN-LAIN' => 9,
+                    ];
+
+                    $category = isset($categoryMap[$row[3]]) ? $categoryMap[$row[3]] : null;
+
+                    // Log if category is null
+                    if (is_null($category)) {
+                        \Log::warning('Category not found for product: ' . trim($row[2]) . ' with raw category: ' . trim($row[3]));
+                        continue; // Skip this entry if category is not found
+                    }
+
+                    // Find the product by barcode
+                    $product = Product::where('barcode', trim($row[5]))->first();
+
+                    if ($product) {
+                        // Update existing product
+                        $product->update([
+                            'supplier_id' => (int)$row[0], // from column supplier_id
+                            'category_id' => $category, // mapped category
+                            'name' => trim($row[2]), // from column menu
+                            'barcode_quota' => (int)$row[4], // from column barcode_quota
+                            'selling_price' => (int)$row[6], // from column selling_price
+                            'return_price' => (int)$row[7], // from column return_price
+                        ]);
+                    } else {
+                        // Log if the product is not found
+                        \Log::info('Product not found for barcode: ' . trim($row[5]));
+                    }
+                }
+            });
+
+            fclose($csvFile);
+        } catch (\Throwable $e) {
+            Log::error('Error seeding new products from CSV: ' . $e->getMessage());
+        }
+    }
+
     // API
     public function apiGetList()
     {

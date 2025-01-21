@@ -19,7 +19,6 @@ import {
     TableRow,
 } from "@/Components/ui/table";
 import { toast } from "@/hooks/use-toast";
-import { Link } from "@inertiajs/react";
 import axios from "axios";
 import React, { useState } from "react";
 import {
@@ -35,23 +34,12 @@ interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
     data: TData[];
     onRefresh: () => void;
-    auth: {
-        user: {
-            id: number;
-            name: string;
-            // Add any other user properties you need
-        };
-        can: {
-            [permission: string]: boolean;
-        };
-    };
 }
 
 export function DataTable<TData, TValue>({
     columns,
     data,
     onRefresh,
-    auth,
 }: DataTableProps<TData, TValue>) {
     const [columnFilters, setColumnFilters] =
         React.useState<ColumnFiltersState>([]);
@@ -148,6 +136,26 @@ export function DataTable<TData, TValue>({
         }
     };
 
+    const handleSeed = async () => {
+        setIsUpdating(true);
+        try {
+            const response = await axios.get(route("backsite.product.seed"));
+            console.log(response);
+            await onRefresh(); // Re-fetch the data from server
+        } catch (error) {
+            console.error("Error updating all products barcode_quota :", error);
+            toast({
+                title: "Error",
+                description:
+                    "An error occurred while updating the product status.",
+                variant: "destructive",
+                duration: 1000,
+            });
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
     const handleReset = async () => {
         setIsUpdating(true);
         try {
@@ -203,18 +211,6 @@ export function DataTable<TData, TValue>({
                     className="max-w-sm"
                 />
                 <div className="flex gap-2">
-                    {/* check if has permission */}
-                    {auth.can["product_create"] && (
-                        <>
-                            {/* Create new button */}
-                            <Link
-                                href={route("backsite.product.create")}
-                                className=""
-                            >
-                                <Button>New Product</Button>
-                            </Link>
-                        </>
-                    )}
                     <Button
                         onClick={onRefresh}
                         className="px-4 py-2 rounded-md"
@@ -305,6 +301,15 @@ export function DataTable<TData, TValue>({
                         className="bg-green-300 hover:bg-green-500 text-white hover:text-white"
                     >
                         {isUpdating ? "Updating..." : "Sync"}
+                    </Button>
+                    <Button
+                        onClick={handleSeed}
+                        disabled={isUpdating}
+                        variant="outline"
+                        size="sm"
+                        className="bg-red-300 hover:bg-green-500 text-white hover:text-white"
+                    >
+                        {isUpdating ? "Seeding..." : "Seed New Updated Csv"}
                     </Button>
                     <ResetWithAlert handleReset={handleReset} />
                     <Select

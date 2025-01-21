@@ -30,7 +30,7 @@ class FutureProductSeeder extends Seeder
                 'LAUK' => 6,
                 'DESSERT' => 7,
                 'SAYURAN' => 8,
-                'LAIN²' => 9,
+                'LAIN-LAIN' => 9,
             ];
 
             // 1 = Minuman, 2 = Snack, 3 = Kue, 4 = Nasi, 5 = Lauk, 6 = Buah, 7 = Tas, 8 = lain-lain

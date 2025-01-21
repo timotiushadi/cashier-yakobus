@@ -89,6 +89,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::patch('/sell-all', [ProductController::class, 'sell_all'])->name('sell-all');
         Route::patch('/sync', [ProductController::class, 'sync'])->name('sync');
         Route::post('/reset', [ProductController::class, 'resetProductQuantities'])->name('reset');
+        Route::get('/seed', [ProductController::class, 'seedNewUpdatedCsv'])->name('seed');
     });
 
     Route::prefix('/session')->name('session.')->group(function () {

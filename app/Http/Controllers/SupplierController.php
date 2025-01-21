@@ -7,11 +7,12 @@ use App\Models\Product;
 use App\Models\Supplier;
 use Milon\Barcode\DNS1D;
 use Illuminate\Http\Request;
-use App\Models\ProductCategory;
-use App\Http\Requests\SupplierUpdateRequest;
-use App\Http\Requests\SupplierProductUpdateRequest;
 use App\Models\FutureProduct;
 use App\Models\FutureSupplier;
+use App\Models\ProductCategory;
+use Illuminate\Support\Facades\Log;
+use App\Http\Requests\SupplierUpdateRequest;
+use App\Http\Requests\SupplierProductUpdateRequest;
 
 class SupplierController extends Controller
 {
@@ -85,6 +86,7 @@ class SupplierController extends Controller
                     'category_id' => $productData['category_id'],
                     'selling_price' => $productData['selling_price'],
                     'stock_quantity' => $productData['stock_quantity'],
+                    'barcode_quota' => $productData['barcode_quota'],
                     'initial_quantity' => $productData['stock_quantity'],
                     'return_price' => $productData['return_price'],
                     'is_selling' => $productData['is_selling'],
@@ -111,16 +113,18 @@ class SupplierController extends Controller
     public function printAllProductBarcode()
     {
         // Fetch suppliers with their products
-        // $suppliers = FutureSupplier::with(['product'])->whereNotIn('id', [72, 73])->get();
-        // $suppliers = FutureSupplier::where('id', 7)->with(['product'])->get();
-        $suppliers = FutureSupplier::where('id', 7)
+        // $suppliers = Supplier::with(['product'])->whereNotIn('id', [72, 73])->get();
+        // $suppliers = Supplier::where('id', 73)->with(['product'])->get();
+        $suppliers = Supplier::where('id', 60)
             ->with(['product' => function ($query) {
-                $query->where('id', 20);
+                $query->whereIn('id', [185, 186]);
             }])
             ->get();
 
-        // $totalProducts = FutureProduct::whereNotIn('supplier_id', [72, 73])->count();
-        $totalProducts = FutureProduct::where('id', 20)->where('supplier_id', 7)->count();
+        // dd($suppliers->tojson());
+
+        // $totalProducts = Product::whereNotIn('supplier_id', [72, 73])->count();
+        $totalProducts = Product::where('supplier_id', 73)->count();
 
         $barcodes = [];
 

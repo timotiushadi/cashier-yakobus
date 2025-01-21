@@ -38,6 +38,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
                 category_id: product.category_id,
                 selling_price: product.selling_price,
                 stock_quantity: product.stock_quantity,
+                barcode_quota: product.barcode_quota,
                 initial_quantity: product.initial_quantity,
                 barcode: product.barcode,
                 return_price: product.return_price,
@@ -88,6 +89,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
         const formData = {
             name: updatedProduct.name,
             selling_price: updatedProduct.selling_price,
+            barcode_quota: updatedProduct.barcode_quota,
             stock_quantity: updatedProduct.stock_quantity,
             initial_quantity: updatedProduct.initial_quantity,
             barcode: updatedProduct.barcode,
@@ -583,6 +585,52 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                                                         ]
                                                                     }
                                                                     className="mt-2"
+                                                                />
+                                                            </div>
+
+                                                            {/* Barcode Quota */}
+                                                            <div>
+                                                                <InputLabel
+                                                                    htmlFor={`barcode_quota-${product.id}`}
+                                                                    value="Barcode Quota"
+                                                                />
+                                                                <TextInput
+                                                                    id={`barcode_quota-${product.id}`}
+                                                                    type="text"
+                                                                    className="mt-1 block w-full"
+                                                                    onChange={(
+                                                                        e,
+                                                                    ) =>
+                                                                        setData(
+                                                                            "products",
+                                                                            data.products.map(
+                                                                                (
+                                                                                    p,
+                                                                                ) =>
+                                                                                    p.id ===
+                                                                                    product.id
+                                                                                        ? {
+                                                                                              ...p,
+                                                                                              barcode_quota:
+                                                                                                  e
+                                                                                                      .target
+                                                                                                      .value,
+                                                                                          }
+                                                                                        : p,
+                                                                            ),
+                                                                        )
+                                                                    }
+                                                                    value={
+                                                                        product.barcode_quota
+                                                                    }
+                                                                />
+                                                                <InputError
+                                                                    className="mt-2"
+                                                                    message={
+                                                                        errors[
+                                                                            `products.${product.id}.barcode_quota`
+                                                                        ]
+                                                                    }
                                                                 />
                                                             </div>
 
