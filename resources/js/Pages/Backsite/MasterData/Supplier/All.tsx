@@ -1,8 +1,8 @@
 import "../../../../../css/custom/all-related-product.css";
 
-export default function Barcode({ barcodes, total_products }) {
+export default function Barcode({ barcodes, total_products, month, week }) {
     const formatRupiah = (number) => {
-        return `Rp ${parseInt(number, 10).toLocaleString("id-ID")},-`;
+        return `${parseInt(number, 10).toLocaleString("id-ID")},-`;
     };
 
     // Function to trigger the print window
@@ -40,14 +40,19 @@ export default function Barcode({ barcodes, total_products }) {
                                                 className="barcode-container border border-black p-2 text-center"
                                             >
                                                 <div className="flex justify-between mb-1">
-                                                    <p className="font-bold text-sm">
+                                                    <p className="font-bold text-xs">
                                                         {formatRupiah(
                                                             product.selling_price,
                                                         )}
                                                     </p>
-                                                    <p className="border-2 border-solid border-black px-1.5 rounded-md text-xs font-bold">
-                                                        {supplierId}
-                                                    </p>
+                                                    <div className="flex justify-between space-x-0.5">
+                                                        <span className="font-bold text-gray-400 border rounded-md px-1 text-xs">
+                                                            {month}/{week}
+                                                        </span>
+                                                        <span className="border-2 border-solid border-black px-1.5 rounded-md text-xs font-bold">
+                                                            {supplierId}
+                                                        </span>
+                                                    </div>
                                                 </div>
                                                 <img
                                                     src={`data:image/png;base64,${product.barcode_image}`}

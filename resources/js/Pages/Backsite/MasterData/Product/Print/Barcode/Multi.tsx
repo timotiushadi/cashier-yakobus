@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import "../../../../../../../css/custom/multi-barcode-print.css";
 
-export default function Barcode({ product, barcodes }) {
+export default function Barcode({ product, barcodes, forMonth, forWeek }) {
     console.log(product);
     const barcodeContainerRef = useRef(null);
     const formatRupiah = (number) => {
@@ -41,12 +41,17 @@ export default function Barcode({ product, barcodes }) {
                         className="barcode-container border p-2 text-center"
                     >
                         <div className="flex justify-between mb-1">
-                            <p className="font-bold text-sm">
+                            <span className="font-bold text-sm">
                                 {formatRupiah(product.selling_price)}
-                            </p>
-                            <p className="border-2 border-solid border-black px-1.5 rounded-md text-xs font-bold">
-                                {product.supplier.id}
-                            </p>
+                            </span>
+                            <div className="fle justify-between space-x-2">
+                                <span className="font-bold text-gray-400 border rounded-md px-2 text-sm">
+                                    {forMonth}/{forWeek}
+                                </span>
+                                <span className="border-2 border-solid border-black px-1.5 rounded-md text-xs font-bold">
+                                    {product.supplier.id}
+                                </span>
+                            </div>
                         </div>
                         <img
                             src={`data:image/png;base64,${barcode}`}
@@ -54,7 +59,7 @@ export default function Barcode({ product, barcodes }) {
                             className="w-full h-6"
                         />
                         <div className="flex justify-between text-xs/4 gap-2">
-                            <p>{product.barcode}</p>
+                            <span>{product.barcode}</span>
                             <p className="font-bold tracking-tighter truncate ...">
                                 {product.name}
                             </p>

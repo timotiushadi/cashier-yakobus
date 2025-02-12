@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SupplierCreateRequest;
 use Inertia\Inertia;
 use App\Models\Product;
 use App\Models\Supplier;
@@ -26,30 +27,48 @@ class SupplierController extends Controller
         return Inertia::render('Backsite/MasterData/Supplier/Create');
     }
 
-    public function store(Request $request)
+    public function store(SupplierCreateRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|unique:supplier,name',
-            'contact' => 'required|unique:supplier,contact',
-            'address' => 'required',
-            'is_special' => 'required|boolean'
-        ], [
-            'name.unique' => 'Name already taken',
-            'contact.unique' => 'Contact has been taken',
-        ]);
+        try {
+            $validated = $request->validated();
 
-        Supplier::create([
-            'name' => $validated['name'],
-            'contact' => $validated['contact'],
-            'address' => $validated['address'],
-            'is_special' => $validated['is_special'],
-        ]);
+            $supplier = Supplier::create([
+                'name' => $validated['name'],
+                'contact' => $validated['contact'],
+                'address' => $validated['address'],
+                'is_special' => $validated['is_special'],
+                'bca_account_name' => $validated['bca_account_name'],
+                'bca_account_number' => $validated['bca_account_number'],
+                'charity_rate' => $validated['charity_rate'],
+                'year' => $validated['year'],
+            ]);
+
+            Log::info('Supplier created successfully', [
+                'supplier_id' => $supplier->id,
+                'name' => $supplier->name,
+            ]);
+
+            return response()->json([
+                'message' => 'Supplier created successfully',
+                'data' => $supplier
+            ], 201);
+        } catch (\Exception $e) {
+            Log::error('Failed to create supplier', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'message' => 'Failed to create supplier',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function edit(Supplier $id)
     {
         $id->load('product');
-        $id->product->makeHidden(['barcode', 'created_at', 'updated_at']);
+        $id->product->makeHidden(['created_at', 'updated_at']);
         $categories = ProductCategory::all();
         return Inertia::render('Backsite/MasterData/Supplier/Edit', [
             'supplier' => $id,
@@ -57,18 +76,38 @@ class SupplierController extends Controller
         ]);
     }
 
-    public function update(SupplierUpdateRequest $request, Supplier $id)
+    public function update(SupplierUpdateRequest $request, Supplier $supplier)
     {
-        $validated = $request->validated();
+        try {
+            $validated = $request->validated();
 
-        $id->update([
-            'name' => $validated['name'],
-            'contact' => $validated['contact'],
-            'address' => $validated['address'],
-            'charity_rate' => $validated['charity_rate'],
-            'bca_account_number' => $validated['bca_account_number'],
-            'bca_account_name' => $validated['bca_account_name'],
-        ]);
+            Log::info("Updating supplier: {$supplier->id}", ['data' => $validated]);
+
+            $supplier->update([
+                'name' => $validated['name'],
+                'contact' => $validated['contact'],
+                'address' => $validated['address'],
+                'charity_rate' => $validated['charity_rate'],
+                'bca_account_number' => $validated['bca_account_number'],
+                'bca_account_name' => $validated['bca_account_name'],
+            ]);
+
+            Log::info("Supplier updated successfully: {$supplier->id}");
+
+            return response()->json([
+                'message' => 'Supplier updated successfully',
+                'supplier' => $supplier,
+            ], 201);
+        } catch (\Exception $e) {
+            Log::error("Failed to update supplier: {$supplier->id}", [
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'Failed to update supplier',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function updateSupplierProduct(SupplierProductUpdateRequest $request, Product $id)
@@ -110,21 +149,29 @@ class SupplierController extends Controller
         $id->forceDelete();
     }
 
-    public function printAllProductBarcode()
+    public function printAllProductBarcode(Request $request)
     {
+
+        $month = $request->month;
+        $week = $request->week;
+
         // Fetch suppliers with their products
-        // $suppliers = Supplier::with(['product'])->whereNotIn('id', [72, 73])->get();
+        $suppliers = Supplier::with(['product'])->whereNotIn('id', [72, 73])->get();
         // $suppliers = Supplier::where('id', 73)->with(['product'])->get();
-        $suppliers = Supplier::where('id', 60)
-            ->with(['product' => function ($query) {
-                $query->whereIn('id', [185, 186]);
-            }])
-            ->get();
+        // $suppliers = Supplier::where('id', 60)
+        //     ->with(['product' => function ($query) {
+        //         $query->whereIn('id', [185, 186]);
+        //     }])
+        //     ->get();
+        // $suppliers = Supplier::with(['product' => function ($query) {
+        //     $query->where('is_selling', true);
+        // }])->get();
 
         // dd($suppliers->tojson());
 
-        // $totalProducts = Product::whereNotIn('supplier_id', [72, 73])->count();
-        $totalProducts = Product::where('supplier_id', 73)->count();
+        $totalProducts = Product::whereNotIn('supplier_id', [72, 73])->count();
+        // $totalProducts = Product::where('is_selling', 1)->count();
+        // $totalProducts = Product::where('supplier_id', 73)->count();
 
         $barcodes = [];
 
@@ -147,7 +194,9 @@ class SupplierController extends Controller
         return Inertia::render('Backsite/MasterData/Supplier/All', [
             'supplier' => $suppliers,
             'barcodes' => $barcodes,
-            'total_products' => $totalProducts
+            'total_products' => $totalProducts,
+            'month' => $month,
+            'week' => $week,
         ]);
     }
 

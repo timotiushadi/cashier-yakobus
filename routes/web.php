@@ -80,6 +80,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
             Route::prefix('/barcode')->name('barcode.')->group(function () {
                 Route::get('/fixed/{id}', [ProductController::class, 'printBarcodeFixedQuantity'])->name('fixed');
                 Route::get('/multi/{id}', [ProductController::class, 'printMultiBarcode'])->name('multi');
+                Route::get('/selling', [ProductController::class, 'printSellingProductBarcode'])->name('selling');
             });
         });
         Route::patch(
@@ -87,9 +88,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
             [ProductController::class, 'updateIsSelling']
         )->name('updateIsSelling');
         Route::patch('/sell-all', [ProductController::class, 'sell_all'])->name('sell-all');
-        Route::patch('/sync', [ProductController::class, 'sync'])->name('sync');
         Route::post('/reset', [ProductController::class, 'resetProductQuantities'])->name('reset');
-        Route::get('/seed', [ProductController::class, 'seedNewUpdatedCsv'])->name('seed');
     });
 
     Route::prefix('/session')->name('session.')->group(function () {

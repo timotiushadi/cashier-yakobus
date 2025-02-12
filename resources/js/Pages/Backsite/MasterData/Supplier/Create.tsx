@@ -1,11 +1,11 @@
-import Checkbox from "@/Components/Checkbox";
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import TextInput from "@/Components/TextInput";
 import { Button } from "@/Components/ui/button";
+import { toast } from "@/hooks/use-toast";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
-import { Transition } from "@headlessui/react";
 import { Head, useForm } from "@inertiajs/react";
+import axios from "axios";
 
 export default function ProductCreate({ auth }) {
     const { data, setData, post, errors, processing, recentlySuccessful } =
@@ -14,9 +14,13 @@ export default function ProductCreate({ auth }) {
             address: "",
             name: "",
             is_special: 0,
+            bca_account_name: "",
+            bca_account_number: "",
+            charity_rate: "10",
+            year: "2025",
         });
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
 
         // Prepare cleaned data
@@ -25,18 +29,80 @@ export default function ProductCreate({ auth }) {
             address: data.address,
             name: data.name,
             is_special: data.is_special,
+            bca_account_name: data.bca_account_name,
+            bca_account_number: data.bca_account_number,
+            charity_rate: data.charity_rate,
+            year: data.year,
         };
 
-        post(route("backsite.supplier.store"), {
-            data: formData,
-            preserveScroll: true,
-            onProgress: () => {
-                console.log(formData);
-            },
-            onError: (errors) => {
-                console.error(errors);
-            },
-        });
+        // post(route("backsite.supplier.store"), {
+        //     data: formData,
+        //     preserveScroll: true,
+        //     onProgress: () => {
+        //         console.log(formData);
+        //     },
+        //     onError: (errors) => {
+        //         console.error(errors);
+        //     },
+        // });
+
+        try {
+            console.log("Data to send:", formData);
+
+            const response = await axios.post(
+                route("backsite.supplier.store"),
+                formData,
+            );
+
+            console.log("Response:", response);
+
+            if (response.status === 201) {
+                // 201 Created untuk POST request
+                toast({
+                    title: "Success",
+                    description: "Supplier has been successfully created.",
+                    duration: 5000,
+                });
+            } else {
+                throw new Error("Unexpected server response.");
+            }
+        } catch (error) {
+            console.error("Error:", error);
+
+            if (error.response) {
+                const { status, data } = error.response;
+
+                if (status === 422) {
+                    // Menangani validasi error
+                    console.log("Validation errors:", data.errors);
+
+                    Object.keys(data.errors).forEach((key) => {
+                        toast({
+                            title: "Validation Error",
+                            description: data.errors[key].join(" "), // Gabungkan semua pesan error
+                            variant: "destructive",
+                            duration: 5000,
+                        });
+                    });
+                } else {
+                    // Menangani error lainnya
+                    toast({
+                        title: "Server Error",
+                        description: data.message || "Something went wrong.",
+                        variant: "destructive",
+                        duration: 5000,
+                    });
+                }
+            } else {
+                // Menangani error koneksi
+                toast({
+                    title: "Network Error",
+                    description: "Failed to connect to the server.",
+                    variant: "destructive",
+                    duration: 5000,
+                });
+            }
+        }
     };
 
     return (
@@ -93,98 +159,166 @@ export default function ProductCreate({ auth }) {
                                             message={errors.name}
                                         />
                                     </div>
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="contact"
-                                            value="Contact"
-                                        />
-                                        <TextInput
-                                            id="contact"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData(
-                                                    "contact",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            required
-                                            isFocused
-                                            autoComplete="contact"
-                                        />
-
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.contact}
-                                        />
-                                    </div>
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="address"
-                                            value="Adress"
-                                        />
-                                        <TextInput
-                                            id="address"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData(
-                                                    "address",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            required
-                                            isFocused
-                                            autoComplete="address"
-                                        />
-
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.address}
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <div className="flex items-center space-x-2">
-                                            <Checkbox
-                                                id="is_special"
-                                                className="mt-1"
-                                                checked={data.is_special === 1}
+                                    <div className="flex flex-row justify-between gap-4">
+                                        <div className="w-42">
+                                            <InputLabel
+                                                htmlFor="contact"
+                                                value="Contact"
+                                            />
+                                            <TextInput
+                                                id="contact"
+                                                className="mt-1 block w-full text-right"
                                                 onChange={(e) =>
                                                     setData(
-                                                        "is_special",
-                                                        e.target.checked
-                                                            ? 1
-                                                            : 0,
+                                                        "contact",
+                                                        e.target.value,
                                                     )
                                                 }
-                                                autoComplete="is_special"
+                                                required
+                                                isFocused
+                                                autoComplete="contact"
                                             />
-                                            <InputLabel
-                                                htmlFor="is_special"
-                                                value="Does this supplier have special discount price?"
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.contact}
                                             />
                                         </div>
+                                        <div className="flex-1">
+                                            <InputLabel
+                                                htmlFor="address"
+                                                value="Address"
+                                            />
+                                            <TextInput
+                                                id="address"
+                                                className="mt-1 block w-full"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "address",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                required
+                                                isFocused
+                                                autoComplete="address"
+                                            />
 
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.is_special}
-                                        />
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.address}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-row justify-between gap-4">
+                                        <div className="flex-1">
+                                            <InputLabel
+                                                htmlFor="bca_account_name"
+                                                value="BCA Account Name"
+                                            />
+                                            <TextInput
+                                                id="bca_account_name"
+                                                className="mt-1 w-full"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "bca_account_name",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                required
+                                                isFocused
+                                                autoComplete="bca_account_name"
+                                            />
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={
+                                                    errors.bca_account_name
+                                                }
+                                            />
+                                        </div>
+                                        <div className="w-42">
+                                            <InputLabel
+                                                htmlFor="bca_account_number"
+                                                value="BCA Account Number"
+                                            />
+                                            <TextInput
+                                                id="bca_account_number"
+                                                className="mt-1 w-full text-right"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "bca_account_number",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                required
+                                                isFocused
+                                                autoComplete="bca_account_number"
+                                            />
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={
+                                                    errors.bca_account_number
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-row justify-between gap-4">
+                                        <div className="flex-1">
+                                            <InputLabel
+                                                htmlFor="charity_rate"
+                                                value="Charity Rate (%)"
+                                            />
+                                            <TextInput
+                                                id="charity_rate"
+                                                className="mt-1 block w-full text-right"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "charity_rate",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                value={data.charity_rate}
+                                                required
+                                                isFocused
+                                                autoComplete="charity_rate"
+                                            />
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.charity_rate}
+                                            />
+                                        </div>
+                                        <div className="flex-1">
+                                            <InputLabel
+                                                htmlFor="year"
+                                                value="Year"
+                                            />
+                                            <TextInput
+                                                id="year"
+                                                className="mt-1 block w-full text-right"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "year",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                value={data.year}
+                                                required
+                                                isFocused
+                                                autoComplete="year"
+                                            />
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.year}
+                                            />
+                                        </div>
                                     </div>
                                     <div className="flex items-center gap-4">
                                         <Button disabled={processing}>
                                             Create
                                         </Button>
-
-                                        <Transition
-                                            show={recentlySuccessful}
-                                            enter="transition ease-in-out"
-                                            enterFrom="opacity-0"
-                                            leave="transition ease-in-out"
-                                            leaveTo="opacity-0"
-                                        >
-                                            <p className="text-sm text-gray-600">
-                                                Supplier created.
-                                            </p>
-                                        </Transition>
                                     </div>
                                 </form>
                             </section>

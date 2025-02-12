@@ -20,19 +20,23 @@ import {
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import { Link } from "@inertiajs/react";
-import React from "react";
+import React, { useState } from "react";
+import BarcodeAlertDialog from "./BarcodeAlertDialog";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
     data: TData[];
+    onRefresh: () => void;
 }
 
 export function DataTable<TData, TValue>({
     columns,
     data,
+    onRefresh,
 }: DataTableProps<TData, TValue>) {
     const [columnFilters, setColumnFilters] =
         React.useState<ColumnFiltersState>([]);
+    const [isUpdating, setIsUpdating] = useState(false);
 
     const table = useReactTable({
         data,
@@ -65,10 +69,19 @@ export function DataTable<TData, TValue>({
                     }
                     className="max-w-sm"
                 />
-                {/* Create new button */}
-                <Link href={route("backsite.supplier.create")} className="">
-                    <Button>New Supplier</Button>
-                </Link>
+                <div className="flex gap-2">
+                    {/* Create new button */}
+                    <Link href={route("backsite.supplier.create")} className="">
+                        <Button>New Supplier</Button>
+                    </Link>
+                    <Button
+                        onClick={onRefresh}
+                        variant="outline"
+                        className="px-4 py-2 rounded-md"
+                    >
+                        {isUpdating ? "Updating..." : "Refresh"}
+                    </Button>
+                </div>
             </div>
             <div className="rounded-md border">
                 <Table>
@@ -124,11 +137,7 @@ export function DataTable<TData, TValue>({
                 </Table>
             </div>
             <div className="flex justify-between py-4">
-                <div>
-                    <a href={route("backsite.supplier.print.product.all")}>
-                        <Button>Print all Product</Button>
-                    </a>
-                </div>
+                <BarcodeAlertDialog />
                 <div className="flex justify-between space-x-2 ">
                     <Button
                         variant="outline"

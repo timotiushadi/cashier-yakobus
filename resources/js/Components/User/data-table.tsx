@@ -18,6 +18,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/Components/ui/table";
+import { Link } from "@inertiajs/react";
 import React from "react";
 
 interface DataTableProps<TData, TValue> {
@@ -49,7 +50,7 @@ export function DataTable<TData, TValue>({
             <div className="flex justify-center">
                 <span className="font-bold text-2xl">User List</span>
             </div>
-            <div className="flex items-center py-4">
+            <div className="flex items-center justify-between py-4">
                 <Input
                     placeholder="Search name of user..."
                     value={
@@ -63,6 +64,9 @@ export function DataTable<TData, TValue>({
                     }
                     className="max-w-sm"
                 />
+                <Link href={route("backsite.management-access.user.create")}>
+                    <Button>New User</Button>
+                </Link>
             </div>
             <div className="rounded-md border">
                 <Table>

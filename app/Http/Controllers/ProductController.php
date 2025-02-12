@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 // Request
 
+use App\Http\Requests\CsvUploadRequest;
 use Inertia\Inertia;
 use Inertia\Response;
 // Model
@@ -16,6 +17,7 @@ use Illuminate\Support\FacadesLog;
 use Milon\Barcode\Facades\DNS1DFacade;
 use App\Http\Requests\ProductCreateRequest;
 use App\Http\Requests\ProductUpdateRequest;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
@@ -328,10 +330,14 @@ class ProductController extends Controller
             }
 
             // Check if any products are not for sale but have stock available
-            if (Product::where('is_selling', false)->where('stock_quantity', '>', 0)->exists()) {
+            if (Product::where('is_selling', false)
+                // ->where('stock_quantity', '>', 0)
+                ->exists()
+            ) {
                 try {
                     // Update all products with stock to for sale
-                    Product::where('is_selling', false)->where('stock_quantity', '>', 0)
+                    Product::where('is_selling', false)
+                        // ->where('stock_quantity', '>', 0)
                         ->update(['is_selling' => true]);
 
                     Log::info('All products with stock updated to for sale.');
@@ -371,48 +377,6 @@ class ProductController extends Controller
         }
     }
 
-
-    public function sync()
-    {
-        try {
-            // Retrieve products where `initial_quantity` and `barcode_quota` are not equal
-            $products = Product::whereColumn('initial_quantity', '!=', 'barcode_quota')->get();
-
-            if ($products->isEmpty()) {
-                Log::info("No products found for synchronization. All records are up to date.");
-                return response()->json([
-                    'message' => 'All products are already synchronized.',
-                    'status' => 'success',
-                ], 200);
-            }
-
-            foreach ($products as $product) {
-                try {
-                    // Update `barcode_quota` to match `initial_quantity`
-                    $product->update([
-                        'barcode_quota' => $product->initial_quantity,
-                    ]);
-
-                    Log::info("Synchronized product ID {$product->id}: barcode_quota updated to {$product->initial_quantity}");
-                } catch (\Throwable $e) {
-                    Log::error("Failed to synchronize product ID {$product->id}: {$e->getMessage()}");
-                }
-            }
-
-            return response()->json([
-                'message' => 'Synchronization completed successfully.',
-                'status' => 'success',
-            ], 200);
-        } catch (\Throwable $e) {
-            Log::error("Error during product synchronization: {$e->getMessage()}");
-
-            return response()->json([
-                'message' => 'An error occurred during synchronization.',
-                'status' => 'error',
-            ], 500);
-        }
-    }
-
     public function resetProductQuantities()
     {
         try {
@@ -444,66 +408,46 @@ class ProductController extends Controller
         }
     }
 
-    public function seedNewUpdatedCsv()
+    public function printSellingProductBarcode(Request $request)
     {
-        try {
-            // Step 1: Backup current product data for auditing (optional)
-            $products = Product::all(['id', 'name', 'selling_price', 'return_price', 'barcode_quota']);
-            Log::info('Backup of product quantities before reset:', $products->toArray());
 
-            // Step 2: Loop through the CSV file and update the products
-            $csvFile = fopen(base_path('public/DATA_STIKER_BARCODE_FEB.csv'), 'r');
+        $month = $request->month;
+        $week = $request->week;
 
-            // Skip the header row
-            fgetcsv($csvFile);
+        // Fetch suppliers with their products
+        $suppliers = Supplier::with(['product' => function ($query) {
+            $query->where('is_selling', true);
+        }])->get();
 
-            \DB::transaction(function () use ($csvFile) {
-                while (($row = fgetcsv($csvFile, 1000, ';')) !== FALSE) {
-                    // Map category to ID
-                    $categoryMap = [
-                        'MINUMAN' => 1,
-                        'MAKANAN' => 2,
-                        'SNACK' => 3,
-                        'KUE' => 4,
-                        'NASI' => 5,
-                        'LAUK' => 6,
-                        'DESSERT' => 7,
-                        'SAYURAN' => 8,
-                        'LAIN-LAIN' => 9,
+        $totalProducts = Product::where('is_selling', 1)->count();
+        $not_selling = Product::where('is_selling', 0)->count();
+
+        $barcodes = [];
+
+        foreach ($suppliers as $supplier) {
+            foreach ($supplier->product as $product) {
+                // Iterate for the total count of `barcode_quota`
+                for ($i = 0; $i < $product->barcode_quota; $i++) {
+                    $barcodes[$supplier->id][] = [
+                        'supplier' => $supplier->name,
+                        'product' => $product->name,
+                        'barcode' => $product->barcode,
+                        'barcode_image' => (new DNS1D)->getBarcodePNG($product->barcode, 'C128'), // Assuming this is a valid barcode
+                        'selling_price' => $product->selling_price,
+                        'id' => $product->id,
                     ];
-
-                    $category = isset($categoryMap[$row[3]]) ? $categoryMap[$row[3]] : null;
-
-                    // Log if category is null
-                    if (is_null($category)) {
-                        \Log::warning('Category not found for product: ' . trim($row[2]) . ' with raw category: ' . trim($row[3]));
-                        continue; // Skip this entry if category is not found
-                    }
-
-                    // Find the product by barcode
-                    $product = Product::where('barcode', trim($row[5]))->first();
-
-                    if ($product) {
-                        // Update existing product
-                        $product->update([
-                            'supplier_id' => (int)$row[0], // from column supplier_id
-                            'category_id' => $category, // mapped category
-                            'name' => trim($row[2]), // from column menu
-                            'barcode_quota' => (int)$row[4], // from column barcode_quota
-                            'selling_price' => (int)$row[6], // from column selling_price
-                            'return_price' => (int)$row[7], // from column return_price
-                        ]);
-                    } else {
-                        // Log if the product is not found
-                        \Log::info('Product not found for barcode: ' . trim($row[5]));
-                    }
                 }
-            });
-
-            fclose($csvFile);
-        } catch (\Throwable $e) {
-            Log::error('Error seeding new products from CSV: ' . $e->getMessage());
+            }
         }
+
+        return Inertia::render('Backsite/MasterData/Product/Print/Barcode/Selling', [
+            'supplier' => $suppliers,
+            'barcodes' => $barcodes,
+            'total_products' => $totalProducts,
+            'not_selling' => $not_selling,
+            'month' => $month,
+            'week' => $week,
+        ]);
     }
 
     // API
@@ -552,7 +496,7 @@ class ProductController extends Controller
                 : 1; // Start at 1 if no products exist
 
             // Generate the barcode: "125" + supplier ID (padded to 2 digits) + sequence (padded to 4 digits)
-            $barcode = sprintf('125%02d%04d', $supplierId, $nextSequence);
+            $barcode = sprintf('125%02d%03d', $supplierId, $nextSequence);
 
             Log::info("Generated barcode for supplier ID {$supplierId}: {$barcode}");
 

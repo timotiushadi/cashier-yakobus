@@ -1,7 +1,6 @@
-import { Button } from "@/Components/ui/button";
 import UserPage from "@/Components/User/page";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
-import { Head, Link } from "@inertiajs/react";
+import { Head } from "@inertiajs/react";
 
 export default function Index({ auth }) {
     return (
@@ -16,15 +15,6 @@ export default function Index({ auth }) {
             <Head title="User" />
             <div className="max-w-7xl my-4 mx-auto sm:px-6 lg:px-8">
                 <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4">
-                    <div>
-                        <Link
-                            href={route(
-                                "backsite.management-access.user.create",
-                            )}
-                        >
-                            <Button>New User</Button>
-                        </Link>
-                    </div>
                     <div>
                         <UserPage />
                     </div>

@@ -18,9 +18,8 @@ import {
 import { Separator } from "@/Components/ui/separator";
 import { toast } from "@/hooks/use-toast";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
-import { Transition } from "@headlessui/react";
 import { Head, Link, useForm } from "@inertiajs/react";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 export default function ProductEdit({ auth, supplier, categories }) {
     const { data, setData, patch, errors, processing, recentlySuccessful } =
@@ -125,18 +124,19 @@ export default function ProductEdit({ auth, supplier, categories }) {
         return Math.floor(parsedPrice * deductionRate).toString();
     };
 
-    useEffect(() => {
-        const updatedProducts = data.products.map((product) => {
-            const calculatedReturnPrice = calculateReturnPrice(
+    const updatedProducts = useMemo(() => {
+        return data.products.map((product) => ({
+            ...product,
+            return_price: calculateReturnPrice(
                 product.selling_price,
-                data.charity_rate, // Use supplier's charity rate
-            );
-            return { ...product, return_price: calculatedReturnPrice };
-        });
-
-        // Update the state with the recalculated return prices
-        setData("products", updatedProducts);
+                data.charity_rate,
+            ),
+        }));
     }, [data.products, data.charity_rate]);
+
+    useEffect(() => {
+        setData("products", updatedProducts);
+    }, [updatedProducts]);
 
     return (
         <Authenticated
@@ -338,18 +338,6 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                                 Cancel
                                             </Button>
                                         </Link>
-
-                                        <Transition
-                                            show={recentlySuccessful}
-                                            enter="transition ease-in-out"
-                                            enterFrom="opacity-0"
-                                            leave="transition ease-in-out"
-                                            leaveTo="opacity-0"
-                                        >
-                                            <p className="text-sm text-gray-600">
-                                                Supplier updated.
-                                            </p>
-                                        </Transition>
                                     </div>
                                 </form>
                             </section>
@@ -381,7 +369,10 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                                 <AccordionTrigger>
                                                     {"[" + product.id + "]"}
                                                     {product.name} - Stock:{" "}
-                                                    {product.stock_quantity}
+                                                    {product.stock_quantity} -{" "}
+                                                    {"[" +
+                                                        product.barcode +
+                                                        "]"}
                                                 </AccordionTrigger>
                                                 <AccordionContent>
                                                     <form

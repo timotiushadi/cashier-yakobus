@@ -18,9 +18,9 @@ export default function ResetWithAlert({ handleReset }) {
                 <Button
                     variant="destructive"
                     size="sm"
-                    className="bg-red-300 hover:bg-red-500"
+                    className="bg-red-500 hover:bg-red-300"
                 >
-                    Reset
+                    Reset Qty to 0
                 </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>

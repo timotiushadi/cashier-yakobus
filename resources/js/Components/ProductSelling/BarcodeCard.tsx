@@ -32,7 +32,7 @@ export default function BarcodeCard({
     };
 
     const handleBarcodeSubmit = async () => {
-        if (tempBarcode.trim()) {
+        if (tempBarcode.trim() && tempBarcode.length === 8) {
             try {
                 await onBarcodeSubmit(tempBarcode); // Pass tempBarcode here
                 setTempBarcode(""); // Clear input after successful submission
@@ -48,7 +48,7 @@ export default function BarcodeCard({
     };
 
     const handleBarcodeKeyPress = async (e) => {
-        if (e.key === "Enter") {
+        if (e.key === "Enter" && tempBarcode.length === 8) {
             handleBarcodeSubmit(); // Reuse the same logic
         }
     };

@@ -19,6 +19,7 @@ import {
     TableRow,
 } from "@/Components/ui/table";
 import { toast } from "@/hooks/use-toast";
+import { Link } from "@inertiajs/react";
 import axios from "axios";
 import React, { useState } from "react";
 import {
@@ -28,7 +29,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from "../ui/select";
-import ResetWithAlert from "./Reset/ResetWithAlert";
+import BarcodeSellingDialog from "./BarcodeSellingDialog";
+import ResetWithAlert from "./ResetWithAlert";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
@@ -116,46 +118,6 @@ export function DataTable<TData, TValue>({
         }
     };
 
-    const handleSync = async () => {
-        setIsUpdating(true);
-        try {
-            const response = await axios.patch(route("backsite.product.sync"));
-            console.log(response);
-            await onRefresh(); // Re-fetch the data from server
-        } catch (error) {
-            console.error("Error updating all products barcode_quota :", error);
-            toast({
-                title: "Error",
-                description:
-                    "An error occurred while updating the product status.",
-                variant: "destructive",
-                duration: 1000,
-            });
-        } finally {
-            setIsUpdating(false);
-        }
-    };
-
-    const handleSeed = async () => {
-        setIsUpdating(true);
-        try {
-            const response = await axios.get(route("backsite.product.seed"));
-            console.log(response);
-            await onRefresh(); // Re-fetch the data from server
-        } catch (error) {
-            console.error("Error updating all products barcode_quota :", error);
-            toast({
-                title: "Error",
-                description:
-                    "An error occurred while updating the product status.",
-                variant: "destructive",
-                duration: 1000,
-            });
-        } finally {
-            setIsUpdating(false);
-        }
-    };
-
     const handleReset = async () => {
         setIsUpdating(true);
         try {
@@ -211,6 +173,9 @@ export function DataTable<TData, TValue>({
                     className="max-w-sm"
                 />
                 <div className="flex gap-2">
+                    <Link href={route("backsite.product.create")}>
+                        <Button>New Product</Button>
+                    </Link>
                     <Button
                         onClick={onRefresh}
                         className="px-4 py-2 rounded-md"
@@ -285,6 +250,7 @@ export function DataTable<TData, TValue>({
             </div>
             <div className="flex justify-between py-4">
                 <div className="flex flex-row gap-4">
+                    <BarcodeSellingDialog />
                     <Button
                         onClick={handleSellAll}
                         disabled={isUpdating}
@@ -292,24 +258,6 @@ export function DataTable<TData, TValue>({
                         size="sm"
                     >
                         {isUpdating ? "Updating..." : "Sell All"}
-                    </Button>
-                    <Button
-                        onClick={handleSync}
-                        disabled={isUpdating}
-                        variant="outline"
-                        size="sm"
-                        className="bg-green-300 hover:bg-green-500 text-white hover:text-white"
-                    >
-                        {isUpdating ? "Updating..." : "Sync"}
-                    </Button>
-                    <Button
-                        onClick={handleSeed}
-                        disabled={isUpdating}
-                        variant="outline"
-                        size="sm"
-                        className="bg-red-300 hover:bg-green-500 text-white hover:text-white"
-                    >
-                        {isUpdating ? "Seeding..." : "Seed New Updated Csv"}
                     </Button>
                     <ResetWithAlert handleReset={handleReset} />
                     <Select
