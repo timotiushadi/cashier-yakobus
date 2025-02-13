@@ -6,7 +6,7 @@ export default function Barcode({ supplier, barcodes }) {
     console.log(barcodes);
     const barcodeContainerRef = useRef(null);
     const formatRupiah = (number) => {
-        return `Rp ${parseInt(number, 10).toLocaleString("id-ID")},-`;
+        return `${parseInt(number, 10).toLocaleString("id-ID")},-`;
     };
 
     // Function to trigger the print window

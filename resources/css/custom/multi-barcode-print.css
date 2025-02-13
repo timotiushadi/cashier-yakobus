@@ -9,8 +9,7 @@
     /* Set paper size and margins */
     @page {
         size: A4; /* Change to 'letter' if you prefer letter size */
-        margin-left: 1mm; /* Set margins in mm */
-        margin-right: 1mm; /* Set margins in mm */
+        margin: 0cm; /* Top and bottom margin for the entire page */
     }
 
     /* Hide elements that shouldn't appear in print */
@@ -25,7 +24,7 @@
 
     /* Adjust print grid layout */
     .print:grid-cols-4 {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
     }
 
     /* Remove button and other elements not needed in print */

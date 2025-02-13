@@ -237,7 +237,7 @@ class ProductController extends Controller
             $barcodes = [];
 
             // Generate barcodes
-            for ($i = 1; $i <= $id->initial_quantity; $i++) {
+            for ($i = 1; $i <= $id->barcode_quota; $i++) {
                 try {
                     $barcodes[] = (new DNS1D)->getBarcodePNG($id->barcode, 'C128');
                 } catch (\Throwable $e) {

@@ -5,7 +5,7 @@ export default function Barcode({ product, barcodes, forMonth, forWeek }) {
     console.log(product);
     const barcodeContainerRef = useRef(null);
     const formatRupiah = (number) => {
-        return `Rp ${parseInt(number, 10).toLocaleString("id-ID")},-`;
+        return `${parseInt(number, 10).toLocaleString("id-ID")},-`;
     };
 
     // Function to trigger the print window
@@ -38,14 +38,14 @@ export default function Barcode({ product, barcodes, forMonth, forWeek }) {
                 {barcodes.map((barcode, index) => (
                     <div
                         key={index}
-                        className="barcode-container border p-2 text-center"
+                        className="barcode-container border border-black p-2 text-center"
                     >
                         <div className="flex justify-between mb-1">
-                            <span className="font-bold text-sm">
+                            <span className="font-bold text-xs">
                                 {formatRupiah(product.selling_price)}
                             </span>
-                            <div className="fle justify-between space-x-2">
-                                <span className="font-bold text-gray-400 border rounded-md px-2 text-sm">
+                            <div className="flex justify-between space-x-0.5">
+                                <span className="font-bold text-gray-400 border rounded-md px-1 text-xs">
                                     {forMonth}/{forWeek}
                                 </span>
                                 <span className="border-2 border-solid border-black px-1.5 rounded-md text-xs font-bold">
