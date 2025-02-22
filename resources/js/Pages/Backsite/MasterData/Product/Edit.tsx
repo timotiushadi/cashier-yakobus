@@ -9,6 +9,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/Components/ui/select";
+import { toast } from "@/hooks/use-toast";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Transition } from "@headlessui/react";
 import { Head, Link, useForm } from "@inertiajs/react";
@@ -23,6 +24,9 @@ export default function ProductEdit({ auth, product, categories }) {
             selling_price: product.selling_price,
             stock_quantity: product.stock_quantity,
             return_price: product.return_price,
+            barcode: product.barcode,
+            barcode_quota: product.barcode_quota,
+            initial_quantity: product.initial_quantity,
         });
 
     const calculateReturnPrice = (sellingPrice) => {
@@ -40,17 +44,27 @@ export default function ProductEdit({ auth, product, categories }) {
             selling_price: data.selling_price,
             stock_quantity: data.stock_quantity,
             return_price: data.return_price,
+            barcode_quota: data.barcode_quota,
+            initial_quantity: data.initial_quantity,
         };
 
         patch(route("backsite.product.update", product.id), {
             data: formData,
             preserveScroll: true,
-            onProgress: () => {
-                console.log(formData);
-            },
             onError: (errors) => {
-                console.error(errors);
-                console.log(formData);
+                toast({
+                    title: "Error",
+                    description: errors.message || "An error occurred",
+                    duration: 1500,
+                    variant: "destructive",
+                });
+            },
+            onSuccess: () => {
+                toast({
+                    title: "Success",
+                    description: `Product "${product.name}" has been updated`,
+                    duration: 1500,
+                });
             },
         });
     };
@@ -86,8 +100,7 @@ export default function ProductEdit({ auth, product, categories }) {
                                     </h2>
 
                                     <p className="mt-1 text-sm text-gray-600">
-                                        Create a product here based on what
-                                        information should added
+                                        Edit the product information below.
                                     </p>
                                 </header>
 
@@ -118,121 +131,207 @@ export default function ProductEdit({ auth, product, categories }) {
                                             </SelectContent>
                                         </Select>
                                     </div>
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="name"
-                                            value="Name"
-                                        />
+                                    <div className="flex flex-row justify-between gap-4">
+                                        <div className="flex-1">
+                                            <InputLabel
+                                                htmlFor="name"
+                                                value="Name"
+                                            />
 
-                                        <TextInput
-                                            id="name"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData("name", e.target.value)
-                                            }
-                                            value={data.name}
-                                            required
-                                            isFocused
-                                            autoComplete="name"
-                                        />
+                                            <TextInput
+                                                id="name"
+                                                className="mt-1 block w-full"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "name",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                value={data.name}
+                                                required
+                                                isFocused
+                                                autoComplete="name"
+                                            />
 
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.name}
-                                        />
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.name}
+                                            />
+                                        </div>
+                                        <div>
+                                            <InputLabel
+                                                htmlFor="barcode"
+                                                value="Barcode"
+                                            />
+
+                                            <TextInput
+                                                id="barcode"
+                                                className="mt-1 max-w-40 text-right bg-slate-200 hover:cursor-not-allowed"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "barcode",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                value={data.barcode}
+                                                required
+                                                disabled
+                                            />
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.name}
+                                            />
+                                        </div>
+                                        <div>
+                                            <InputLabel
+                                                htmlFor="barcode_quota"
+                                                value="Quota"
+                                            />
+
+                                            <TextInput
+                                                id="barcode_quota"
+                                                className="mt-1 max-w-16 text-right"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "barcode_quota",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                value={data.barcode_quota}
+                                                required
+                                            />
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.barcode_quota}
+                                            />
+                                        </div>
                                     </div>
 
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="selling_price"
-                                            value="Selling Price"
-                                        />
+                                    <div className="flex flex-row justify-between gap-4">
+                                        <div className="flex-1">
+                                            <InputLabel
+                                                htmlFor="selling_price"
+                                                value="Selling Price"
+                                            />
 
-                                        <TextInput
-                                            id="selling_price"
-                                            type="text"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData(
-                                                    "selling_price",
-                                                    e.target.value.replace(
-                                                        /\D/g,
-                                                        "",
-                                                    ),
-                                                )
-                                            }
-                                            mask={{
-                                                alias: "numeric",
-                                                groupSeparator: ",",
-                                                prefix: "Rp ",
-                                            }}
-                                            value={data.selling_price}
-                                        />
+                                            <TextInput
+                                                id="selling_price"
+                                                type="text"
+                                                className="mt-1 block w-full"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "selling_price",
+                                                        e.target.value.replace(
+                                                            /\D/g,
+                                                            "",
+                                                        ),
+                                                    )
+                                                }
+                                                mask={{
+                                                    alias: "numeric",
+                                                    groupSeparator: ",",
+                                                    prefix: "Rp ",
+                                                }}
+                                                value={data.selling_price}
+                                            />
 
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.selling_price}
-                                        />
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.selling_price}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <InputLabel
+                                                htmlFor="return_price"
+                                                value="Return Price"
+                                            />
+
+                                            <TextInput
+                                                id="return_price"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "return_price",
+                                                        e.target.value.replace(
+                                                            /\D/g,
+                                                            "",
+                                                        ),
+                                                    )
+                                                }
+                                                mask={{
+                                                    alias: "numeric",
+                                                    groupSeparator: ",",
+                                                    prefix: "Rp ",
+                                                }}
+                                                value={data.return_price}
+                                                className="mt-1 block w-full text-right bg-slate-200 hover:cursor-not-allowed"
+                                                disabled
+                                            />
+
+                                            <InputError
+                                                message={errors.return_price}
+                                                className="mt-2"
+                                            />
+                                        </div>
                                     </div>
 
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="stock_quantity"
-                                            value="Stock Quantity"
-                                        />
+                                    <div className="flex flex-row justify-between gap-4">
+                                        <div className="flex-1">
+                                            <InputLabel
+                                                htmlFor="initial_quantity"
+                                                value="Initial"
+                                            />
 
-                                        <TextInput
-                                            id="stock_quantity"
-                                            type="text"
-                                            inputMode="numeric"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData(
-                                                    "stock_quantity",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            value={data.stock_quantity}
-                                        />
+                                            <TextInput
+                                                id="initial_quantity"
+                                                type="text"
+                                                inputMode="numeric"
+                                                className="mt-1 block w-full text-right"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "initial_quantity",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                value={data.initial_quantity}
+                                            />
 
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.stock_quantity}
-                                        />
+                                            <InputError
+                                                className="mt-2"
+                                                message={
+                                                    errors.initial_quantity
+                                                }
+                                            />
+                                        </div>
+                                        <div>
+                                            <InputLabel
+                                                htmlFor="stock_quantity"
+                                                value="Stock"
+                                            />
+
+                                            <TextInput
+                                                id="stock_quantity"
+                                                type="text"
+                                                inputMode="numeric"
+                                                className="mt-1 block w-full text-right"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "stock_quantity",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                value={data.stock_quantity}
+                                            />
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.stock_quantity}
+                                            />
+                                        </div>
                                     </div>
 
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="return_price"
-                                            value="Return Price"
-                                        />
-
-                                        <TextInput
-                                            id="return_price"
-                                            onChange={(e) =>
-                                                setData(
-                                                    "return_price",
-                                                    e.target.value.replace(
-                                                        /\D/g,
-                                                        "",
-                                                    ),
-                                                )
-                                            }
-                                            mask={{
-                                                alias: "numeric",
-                                                groupSeparator: ",",
-                                                prefix: "Rp ",
-                                            }}
-                                            value={data.return_price}
-                                            className="mt-1 block w-full"
-                                            disabled
-                                        />
-
-                                        <InputError
-                                            message={errors.return_price}
-                                            className="mt-2"
-                                        />
-                                    </div>
                                     <div className="flex items-center gap-4">
                                         <Button disabled={processing}>
                                             Update

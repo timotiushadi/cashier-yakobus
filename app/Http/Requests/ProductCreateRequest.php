@@ -26,8 +26,9 @@ class ProductCreateRequest extends FormRequest
             'category_id' => ['required'],
             'name' => ['required', 'string', 'max:160'],
             'selling_price' => ['required'],
-            'stock_quantity' => ['required', 'numeric', 'min:1'],
+            'stock_quantity' => ['required', 'numeric'],
             'return_price' => ['required'],
+            'barcode_quota' => ['required'],
         ];
     }
 
@@ -42,8 +43,8 @@ class ProductCreateRequest extends FormRequest
             'selling_price.required' => 'The selling price is required.',
             'stock_quantity.required' => 'The stock quantity is required.',
             'stock_quantity.numeric' => 'The stock quantity must be a valid number.',
-            'stock_quantity.min' => 'The stock quantity must be at least 1.',
             'return_price.required' => 'The return price is required.',
+            'barcode_quota.required' => 'The barcode quota is required.',
         ];
     }
 }

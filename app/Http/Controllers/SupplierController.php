@@ -81,7 +81,12 @@ class SupplierController extends Controller
         try {
             $validated = $request->validated();
 
-            Log::info("Updating supplier: {$supplier->id}", ['data' => $validated]);
+            // Log the update request
+            Log::info("Updating supplier", [
+                'supplier_id' => $supplier->id,
+                'user_id' => auth()->id(),
+                'data' => $validated
+            ]);
 
             $supplier->update([
                 'name' => $validated['name'],
@@ -92,56 +97,83 @@ class SupplierController extends Controller
                 'bca_account_name' => $validated['bca_account_name'],
             ]);
 
-            Log::info("Supplier updated successfully: {$supplier->id}");
-
-            return response()->json([
-                'message' => 'Supplier updated successfully',
-                'supplier' => $supplier,
-            ], 201);
-        } catch (\Exception $e) {
-            Log::error("Failed to update supplier: {$supplier->id}", [
-                'error' => $e->getMessage(),
+            // Log successful update
+            Log::info("Supplier updated successfully", [
+                'supplier_id' => $supplier->id,
+                'user_id' => auth()->id(),
             ]);
 
-            return response()->json([
-                'message' => 'Failed to update supplier',
+            return back()->with([
+                'success' => 'Supplier updated successfully.'
+            ]);
+        } catch (\Exception $e) {
+            // Log error details
+            Log::error("Failed to update supplier", [
+                'supplier_id' => $supplier->id,
+                'user_id' => auth()->id(),
                 'error' => $e->getMessage(),
-            ], 500);
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return back()->withErrors([
+                'error' => 'Failed to update supplier. Please try again.'
+            ]);
         }
     }
 
     public function updateSupplierProduct(SupplierProductUpdateRequest $request, Product $id)
     {
-        $validated = $request->validated();
-        // Loop through each product and update them individually
-        foreach ($validated['products'] as $productData) {
-            // Find the product by ID
-            $product = Product::find($productData['id']);
+        try {
+            $validated = $request->validated();
 
-            if ($product) {
-                // Update the product fields
-                $product->update([
-                    'name' => $productData['name'],
-                    'category_id' => $productData['category_id'],
-                    'selling_price' => $productData['selling_price'],
-                    'stock_quantity' => $productData['stock_quantity'],
-                    'barcode_quota' => $productData['barcode_quota'],
-                    'initial_quantity' => $productData['stock_quantity'],
-                    'return_price' => $productData['return_price'],
-                    'is_selling' => $productData['is_selling'],
-                ]);
-            } else {
-                // Handle the case if the product is not found (optional)
-                return response()->json([
-                    'message' => "Product with ID {$productData['id']} not found."
-                ], 404);
+            foreach ($validated['products'] as $productData) {
+                $product = Product::find($productData['id']);
+
+                if ($product) {
+                    $product->update([
+                        'name' => $productData['name'],
+                        'category_id' => $productData['category_id'],
+                        'selling_price' => $productData['selling_price'],
+                        'stock_quantity' => $productData['stock_quantity'],
+                        'barcode_quota' => $productData['barcode_quota'],
+                        'initial_quantity' => $productData['stock_quantity'],
+                        'return_price' => $productData['return_price'],
+                        'is_selling' => $productData['is_selling'],
+                    ]);
+
+                    // Log successful update
+                    Log::info("Product updated successfully", [
+                        'product_id' => $product->id,
+                        'user_id' => auth()->id(),
+                    ]);
+                } else {
+                    // Log product not found error
+                    Log::warning("Product not found", [
+                        'product_id' => $productData['id'],
+                        'user_id' => auth()->id(),
+                    ]);
+
+                    return back()->withErrors([
+                        'error' => "Product with ID {$productData['id']} not found."
+                    ]);
+                }
             }
-        }
 
-        // Return success response
-        return response()->json([
-            'message' => 'Products updated successfully.'
-        ], 200);
+            return back()->with([
+                'success' => 'Products updated successfully.'
+            ]);
+        } catch (\Exception $e) {
+            // Log unexpected errors
+            Log::error("Error updating product", [
+                'error' => $e->getMessage(),
+                'user_id' => auth()->id(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return back()->withErrors([
+                'error' => 'An unexpected error occurred while updating the product.'
+            ]);
+        }
     }
 
     public function delete(Supplier $id)

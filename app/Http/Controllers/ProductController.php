@@ -40,10 +40,17 @@ class ProductController extends Controller
 
     public function store(ProductCreateRequest $request)
     {
-        $validated = $request->validated();
-
         try {
-            // Attempt to generate a barcode
+            $validated = $request->validated();
+
+            // Log the creation attempt
+            Log::info("Creating new product", [
+                'user_id' => auth()->id(),
+                'supplier_id' => $validated['supplier_id'],
+                'data' => $validated,
+            ]);
+
+            // Generate barcode
             $barcode = $this->generateBarcode($validated['supplier_id']);
 
             // Create the product
@@ -55,38 +62,34 @@ class ProductController extends Controller
                 'initial_quantity' => $validated['stock_quantity'],
                 'stock_quantity' => $validated['stock_quantity'],
                 'return_price' => $validated['return_price'],
+                'barcode_quota' => $validated['barcode_quota'],
                 'barcode' => $barcode,
             ]);
 
             // Log success
-            Log::info('Product created successfully', [
+            Log::info("Product created successfully", [
                 'product_id' => $product->id,
+                'user_id' => auth()->id(),
                 'supplier_id' => $validated['supplier_id'],
             ]);
 
-            // Return a success response
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Product created successfully',
-                'data' => $product,
-            ], 201);
+            return back()->with([
+                'success' => 'Product created successfully.'
+            ]);
         } catch (\Throwable $e) {
-            // Log the error
-            Log::error('Failed to create product', [
-                'error' => $e->getMessage(),
+            // Log error details
+            Log::error("Failed to create product", [
+                'user_id' => auth()->id(),
                 'supplier_id' => $validated['supplier_id'],
-                'request_data' => $validated,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
-            // Return an error response
-            return response()->json([
-                'status' => 'error',
-                'message' => 'An error occurred while creating the product',
-                'error' => $e->getMessage(),
-            ], 500);
+            return back()->withErrors([
+                'error' => 'An error occurred while creating the product. Please try again.'
+            ]);
         }
     }
-
 
     public function edit(Product $id)
     {
@@ -100,45 +103,48 @@ class ProductController extends Controller
 
     public function update(ProductUpdateRequest $request, Product $id)
     {
-        $validated = $request->validated();
-
         try {
-            // Attempt to update the product
+            $validated = $request->validated();
+
+            // Log update attempt
+            Log::info("Updating product", [
+                'product_id' => $id->id,
+                'user_id' => auth()->id(),
+                'data' => $validated,
+            ]);
+
+            // Update product
             $id->update([
                 'category_id' => $validated['category_id'],
                 'name' => $validated['name'],
                 'selling_price' => $validated['selling_price'],
                 'stock_quantity' => $validated['stock_quantity'],
-                'initial_quantity' => $validated['stock_quantity'],
+                'initial_quantity' => $validated['initial_quantity'],
                 'return_price' => $validated['return_price'],
+                'barcode_quota' => $validated['barcode_quota'],
             ]);
 
-            // Log success
-            Log::info('Product updated successfully', [
+            // Log successful update
+            Log::info("Product updated successfully", [
                 'product_id' => $id->id,
-                'updated_data' => $validated,
+                'user_id' => auth()->id(),
             ]);
 
-            // Return a success response
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Product updated successfully',
-                'data' => $id,
-            ], 200);
+            return back()->with([
+                'success' => 'Product updated successfully.'
+            ]);
         } catch (\Throwable $e) {
-            // Log the error
-            Log::error('Failed to update product', [
-                'error' => $e->getMessage(),
+            // Log error details
+            Log::error("Failed to update product", [
                 'product_id' => $id->id,
-                'validated_data' => $validated,
+                'user_id' => auth()->id(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
-            // Return an error response
-            return response()->json([
-                'status' => 'error',
-                'message' => 'An error occurred while updating the product',
-                'error' => $e->getMessage(),
-            ], 500);
+            return back()->withErrors([
+                'error' => 'An error occurred while updating the product. Please try again.'
+            ]);
         }
     }
 

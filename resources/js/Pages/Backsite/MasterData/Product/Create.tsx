@@ -34,6 +34,7 @@ export default function ProductCreate({ auth, categories, suppliers }) {
         stock_quantity: "",
         return_price: 0,
         is_selling: false,
+        barcode_quota: "",
     });
 
     const calculateReturnPrice = (sellingPrice, supplierId) => {
@@ -59,17 +60,26 @@ export default function ProductCreate({ auth, categories, suppliers }) {
             stock_quantity: data.stock_quantity,
             return_price: data.return_price,
             is_selling: data.is_selling,
+            barcode_quota: data.barcode_quota,
         };
 
         post(route("backsite.product.store"), {
             data: formData,
             preserveScroll: true,
-            onProgress: () => {
-                console.log(formData);
+            onStart: () => {
+                console.dir(formData);
             },
             onError: (errors) => {
-                console.error(errors);
-                console.log(formData);
+                console.error("Error occurred:", errors);
+
+                toast({
+                    title: "Error",
+                    description:
+                        errors.message ||
+                        "An error occurred while creating the product.",
+                    duration: 2000,
+                    variant: "destructive",
+                });
             },
             onSuccess: () => {
                 toast({
@@ -77,7 +87,6 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                     description: "Product created successfully.",
                     duration: 1500,
                 });
-                // reset();
             },
         });
     };
@@ -125,66 +134,81 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                                     onSubmit={submit}
                                     className="mt-6 space-y-6"
                                 >
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="supplier_id"
-                                            value="Supplier"
-                                        />
-                                        <Select
-                                            value={data.supplier_id}
-                                            onValueChange={(value) => {
-                                                setData("supplier_id", value);
-                                            }}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select a supplier" />
-                                            </SelectTrigger>
-                                            <SelectContent className="overflow-y-hidden max-h-72">
-                                                <SelectGroup>
-                                                    <SelectLabel>
-                                                        Supplier
-                                                    </SelectLabel>
-                                                    {suppliers.map(
-                                                        (supplier) => (
+                                    <div className="flex flex-row justify-between gap-4">
+                                        <div className="flex-1">
+                                            <InputLabel
+                                                htmlFor="supplier_id"
+                                                value="Supplier"
+                                            />
+                                            <Select
+                                                value={data.supplier_id}
+                                                onValueChange={(value) => {
+                                                    setData(
+                                                        "supplier_id",
+                                                        value,
+                                                    );
+                                                }}
+                                            >
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select a supplier" />
+                                                </SelectTrigger>
+                                                <SelectContent className="overflow-y-hidden max-h-72 ">
+                                                    <SelectGroup>
+                                                        <SelectLabel>
+                                                            Supplier
+                                                        </SelectLabel>
+                                                        {suppliers.map(
+                                                            (supplier) => (
+                                                                <SelectItem
+                                                                    key={
+                                                                        supplier.id
+                                                                    }
+                                                                    value={supplier.id.toString()}
+                                                                >
+                                                                    {
+                                                                        supplier.name
+                                                                    }
+                                                                </SelectItem>
+                                                            ),
+                                                        )}
+                                                    </SelectGroup>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div>
+                                            <InputLabel
+                                                htmlFor="category_id"
+                                                value="Category"
+                                            />
+                                            <Select
+                                                onValueChange={(value) => {
+                                                    setData(
+                                                        "category_id",
+                                                        value,
+                                                    );
+                                                }}
+                                            >
+                                                <SelectTrigger className="min-w-48">
+                                                    <SelectValue placeholder="Select a category" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {categories.map(
+                                                        (category) => (
                                                             <SelectItem
                                                                 key={
-                                                                    supplier.id
+                                                                    category.id
                                                                 }
-                                                                value={supplier.id.toString()}
+                                                                value={category.id.toString()}
                                                             >
-                                                                {supplier.name}
+                                                                {category.name}
                                                             </SelectItem>
                                                         ),
                                                     )}
-                                                </SelectGroup>
-                                            </SelectContent>
-                                        </Select>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="category_id"
-                                            value="Category"
-                                        />
-                                        <Select
-                                            onValueChange={(value) => {
-                                                setData("category_id", value);
-                                            }}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select a category" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {categories.map((category) => (
-                                                    <SelectItem
-                                                        key={category.id}
-                                                        value={category.id.toString()}
-                                                    >
-                                                        {category.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
+
                                     <div>
                                         <InputLabel
                                             htmlFor="name"
@@ -208,104 +232,119 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                                         />
                                     </div>
 
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="selling_price"
-                                            value="Selling Price"
-                                        />
+                                    <div className="flex flex-row justify-between gap-4">
+                                        <div className="flex-1">
+                                            <InputLabel
+                                                htmlFor="stock_quantity"
+                                                value="Stock Quantity"
+                                            />
 
-                                        <TextInput
-                                            id="selling_price"
-                                            type="text"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData(
-                                                    "selling_price",
-                                                    e.target.value.replace(
-                                                        /\D/g,
-                                                        "",
-                                                    ),
-                                                )
-                                            }
-                                            mask={{
-                                                alias: "numeric",
-                                                groupSeparator: ",",
-                                                prefix: "Rp ",
-                                            }}
-                                        />
+                                            <TextInput
+                                                id="stock_quantity"
+                                                type="text"
+                                                inputMode="numeric"
+                                                className="mt-1 block w-full text-right"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "stock_quantity",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            />
 
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.selling_price}
-                                        />
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.stock_quantity}
+                                            />
+                                        </div>
+                                        <div>
+                                            <InputLabel
+                                                htmlFor="barcode_quota"
+                                                value="Quota"
+                                            />
+
+                                            <TextInput
+                                                id="barcode_quota"
+                                                type="text"
+                                                inputMode="numeric"
+                                                className="mt-1 block w-72 text-right"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "barcode_quota",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            />
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.barcode_quota}
+                                            />
+                                        </div>
                                     </div>
 
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="stock_quantity"
-                                            value="Stock Quantity"
-                                        />
+                                    <div className="flex flex-row justify-between gap-4">
+                                        <div className="flex-1">
+                                            <div>
+                                                <InputLabel
+                                                    htmlFor="selling_price"
+                                                    value="Selling Price"
+                                                />
 
-                                        <TextInput
-                                            id="stock_quantity"
-                                            type="text"
-                                            inputMode="numeric"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData(
-                                                    "stock_quantity",
-                                                    e.target.value,
-                                                )
-                                            }
-                                        />
+                                                <TextInput
+                                                    id="selling_price"
+                                                    type="text"
+                                                    className="mt-1 block w-full text-right"
+                                                    onChange={(e) =>
+                                                        setData(
+                                                            "selling_price",
+                                                            e.target.value.replace(
+                                                                /\D/g,
+                                                                "",
+                                                            ),
+                                                        )
+                                                    }
+                                                    mask={{
+                                                        alias: "numeric",
+                                                        groupSeparator: ",",
+                                                        prefix: "Rp ",
+                                                    }}
+                                                />
 
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.stock_quantity}
-                                        />
+                                                <InputError
+                                                    className="mt-2"
+                                                    message={
+                                                        errors.selling_price
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <InputLabel
+                                                htmlFor="return_price"
+                                                value="Return Price"
+                                            />
+
+                                            <TextInput
+                                                id="return_price"
+                                                value={data.return_price}
+                                                type="text"
+                                                className="mt-1 block w-full bg-slate-200 hover:cursor-not-allowed text-right"
+                                                autoComplete="new-return_price"
+                                                mask={{
+                                                    alias: "numeric",
+                                                    groupSeparator: ",",
+                                                    prefix: "Rp ",
+                                                }}
+                                                disabled
+                                            />
+
+                                            <InputError
+                                                message={errors.return_price}
+                                                className="mt-2"
+                                            />
+                                        </div>
                                     </div>
-
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="return_price"
-                                            value="Return Price"
-                                        />
-
-                                        <TextInput
-                                            id="return_price"
-                                            value={data.return_price}
-                                            type="text"
-                                            className="mt-1 block w-full"
-                                            autoComplete="new-return_price"
-                                            mask={{
-                                                alias: "numeric",
-                                                groupSeparator: ",",
-                                                prefix: "Rp ",
-                                            }}
-                                            disabled
-                                        />
-
-                                        <InputError
-                                            message={errors.return_price}
-                                            className="mt-2"
-                                        />
-                                    </div>
-                                    {/* <div>
-                                        <Checkbox
-                                            id="is_selling"
-                                            checked={data.is_selling}
-                                            onCheckedChange={(checked) =>
-                                                setData("is_selling", checked)
-                                            }
-                                        />
-                                        <label
-                                            htmlFor="is_selling"
-                                            className=" font-medium ml-2"
-                                        >
-                                            Is this product selling for next
-                                            week?
-                                        </label>
-                                    </div> */}
                                     <div className="flex items-center gap-4">
                                         <Button disabled={processing}>
                                             Create

@@ -375,7 +375,7 @@ export default function Index({ session, session_id, auth }) {
                         refocus={refocus}
                     />
                 </div>
-                <div className="flex flex-col md:flex-row justify-between rounded-lg bg-white border p-4 gap-4 sm:w-full md:w-[20%]">
+                <div className="flex flex-col md:flex-row justify-between rounded-lg bg-white border p-4 gap-4 flex-1">
                     {/* History */}
                     <HistoryDrawer session={session} user_id={auth.user.id} />
                     {/* Close Session */}
@@ -387,9 +387,9 @@ export default function Index({ session, session_id, auth }) {
             </div>
             {/* 3rd Row */}
             <form autoComplete="off">
-                <div className="w-full my-4 gap-4 flex justify-between px-4 flex-col lg:flex-row ">
+                <div className="w-full my-4 gap-4 flex justify-between px-4 flex-col ">
                     {/* Left Section */}
-                    <div className="w-full lg:w-[60%] rounded-lg bg-white border p-4">
+                    <div className="w-full rounded-lg bg-white border p-4">
                         {/* Card Heading */}
                         <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
                             Cart
@@ -418,21 +418,22 @@ export default function Index({ session, session_id, auth }) {
                         </div>
                     </div>
                     {/* Right Section */}
-                    <div className="w-full lg:w-[40%] space-y-4">
+                    <div className="w-full  space-y-4">
                         {/* Total Payment Card */}
                         <div className="rounded-lg bg-white border p-4 space-y-4">
                             <h4 className="font-medium text-xl text-muted-foreground  leading-none mb-2">
                                 Payment
                             </h4>
                             {/* Total Product */}
-                            <div className="flex justify-between items-center text-lg font-semibold gap-2">
+                            <div className="flex justify-between items-center text-lg font-bold gap-2">
+                                {" "}
                                 {/* Total Kind of product */}
-                                <div className="flex flex-row justify-between w-full rounded-lg p-2 bg-secondary border-2 border-primary">
-                                    <h5>Product:</h5>
+                                <div className="flex flex-row justify-between w-full items-center rounded-lg px-2 py-[10px] bg-secondary border-2 border-primary">
+                                    <span>Product:</span>
                                     <span>{cart.length}</span>
                                 </div>
                                 {/* Total quantity of each product */}
-                                <div className="flex flex-row justify-between w-full rounded-lg p-2 bg-secondary border-2 border-primary">
+                                <div className="flex flex-row justify-between w-full items-center rounded-lg px-2 py-[10px] bg-secondary border-2 border-primary">
                                     <h5>Quantity:</h5>
                                     <span>
                                         {/* Count total product here */}
@@ -445,9 +446,9 @@ export default function Index({ session, session_id, auth }) {
                                 </div>
                             </div>
                             {/* Amount to Pay */}
-                            <div className="flex justify-between items-center text-lg font-semibold">
-                                <h5>Amount to Pay:</h5>
-                                <div className="w-64 text-right p-2 border-2 border-red-600 rounded-md">
+                            <div className="flex justify-between gap-2 items-center text-2xl font-semibold">
+                                <div className="w-64">Amount to Pay:</div>
+                                <div className="w-full h-16 flex items-center justify-end p-2 border-4 border-red-600 rounded-lg">
                                     {formatRupiah(totalPayment)}
                                 </div>
                             </div>
@@ -468,7 +469,7 @@ export default function Index({ session, session_id, auth }) {
                                                     method.id.toString()
                                                         ? "bg-primary text-secondary"
                                                         : "bg-secondary text-primary"
-                                                } px-2 py-4 rounded-lg w-full flex flex-row justify-center relative`}
+                                                } px-2 py-4 rounded-lg w-full flex flex-row justify-center relative text-xl`}
                                             >
                                                 {method.name}
                                                 {selectedPayment ===
@@ -488,13 +489,13 @@ export default function Index({ session, session_id, auth }) {
                                 <>
                                     {/* Amount Received */}
                                     <div
-                                        className={`flex justify-between items-center font-semibold text-lg ${selectedPayment ? "" : "hidden"}`}
+                                        className={`flex justify-between items-center gap-2 font-semibold text-2xl ${selectedPayment ? "" : "hidden"}`}
                                     >
-                                        <h5>Received:</h5>
+                                        <div className="w-64">Received:</div>
                                         <TextInput
                                             id="amount_received"
                                             type="text"
-                                            className="w-64 h-12 text-lg border-2 border-red-600"
+                                            className="w-full text-2xl h-16 border-4 border-red-600 rounded-lg"
                                             onChange={handleAmountReceived}
                                             value={amountReceived}
                                             mask={{

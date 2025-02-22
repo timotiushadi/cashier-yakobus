@@ -137,7 +137,8 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
         foreach ($row['product'] as $index => $product) {
 
             // Initial quatity
-            $initialQuantities = $this->checkProduct($product['id']) ? $product['initial_quantity'] : '0';
+            // $initialQuantities = $this->checkProduct($product['id']) ? $product['initial_quantity'] : '0';
+            $initialQuantities = $product['initial_quantity'];
 
             // Initialize session quantities for 3 sessions
             $sessionQuantities = [

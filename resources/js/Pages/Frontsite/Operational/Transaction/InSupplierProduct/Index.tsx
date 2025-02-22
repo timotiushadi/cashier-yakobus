@@ -195,7 +195,7 @@ export default function Index({ auth }) {
 
     return (
         <SellingLayout user={auth.user}>
-            <Head title="Product Selling" />
+            <Head title="Today Procurement" />
 
             {history.length > 0 && (
                 <div className="px-4 mb-4">

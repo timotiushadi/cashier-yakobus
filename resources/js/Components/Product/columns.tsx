@@ -204,6 +204,13 @@ export const columns = (
     {
         accessorKey: "selling_price",
         header: "Selling Price",
+        cell: ({ row }) => {
+            return (
+                <span className="text-green-500 font-medium">
+                    {row.original.selling_price}
+                </span>
+            );
+        },
     },
     {
         accessorKey: "stock_quantity",

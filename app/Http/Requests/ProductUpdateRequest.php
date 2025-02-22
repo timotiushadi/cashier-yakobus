@@ -27,6 +27,8 @@ class ProductUpdateRequest extends FormRequest
             'selling_price' => ['numeric'],
             'stock_quantity' => ['numeric'],
             'return_price' => ['numeric'],
+            'barcode_quota' => ['numeric'],
+            'initial_quantity' => ['numeric'],
         ];
     }
 
@@ -39,6 +41,8 @@ class ProductUpdateRequest extends FormRequest
             'selling_price.numeric' => 'The selling price must be a valid number.',
             'stock_quantity.numeric' => 'The stock quantity must be a valid number.',
             'return_price.numeric' => 'The return price must be a valid number.',
+            'barcode_quota.numeric' => 'The barcode quota must be a valid number.',
+            'initial_quantity.numeric' => 'The initial quantity must be a valid number.',
         ];
     }
 }
