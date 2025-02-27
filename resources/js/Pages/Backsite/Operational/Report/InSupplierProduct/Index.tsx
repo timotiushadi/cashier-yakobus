@@ -9,7 +9,7 @@ export default function Index({ auth }) {
                 user={auth.user}
                 header={
                     <h2 className="font-semibold text-xl text-gray-800 leading-tight">
-                        Selling Report
+                        In Product Report
                     </h2>
                 }
             >

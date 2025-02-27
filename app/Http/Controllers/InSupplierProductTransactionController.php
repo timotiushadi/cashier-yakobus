@@ -14,7 +14,7 @@ class InSupplierProductTransactionController extends Controller
 {
     public function index()
     {
-        return Inertia::render('Backsite/Operational/Transaction/InSupplierProduct/Index');
+        return Inertia::render('Backsite/Operational/Report/InSupplierProduct/Index');
     }
 
     public function input()

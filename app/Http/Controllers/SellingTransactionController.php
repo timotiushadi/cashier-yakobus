@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use App\Models\SellingTransaction;
 use App\Exports\MonthlyReportExport;
 use App\Models\Product;
-use App\Models\SellingSession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
@@ -17,7 +16,7 @@ class SellingTransactionController extends Controller
 {
     public function index()
     {
-        return Inertia::render('Backsite/Operational/Transaction/ProductSelling/Index');
+        return Inertia::render('Backsite/Operational/Report/ProductSelling/Index');
     }
 
     public function export(Request $request)
@@ -167,6 +166,7 @@ class SellingTransactionController extends Controller
     // API
     public function apiGetList()
     {
+        // API to get all selling transactions
         return SellingTransaction::with([
             'user:id,name',
             'product_selling_transaction:product_id,selling_transaction_id,quantity',

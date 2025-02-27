@@ -11,6 +11,7 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProductSellingTransactionController;
 use App\Http\Controllers\SellingSessionController;
 use App\Http\Controllers\SellingTransactionController;
+use App\Http\Controllers\StatisticController;
 use App\Models\InSupplierProductTransaction;
 
 /*
@@ -43,6 +44,13 @@ Route::prefix('/session')->name('api.session.')->group(function () {
 
 Route::prefix('/selling')->name('api.selling.')->group(function () {
     Route::get('/list', [SellingTransactionController::class, 'apiGetList'])->name('list');
+});
+
+Route::prefix('/stats')->name('api.stats.')->group(function () {
+    Route::get('/total', [StatisticController::class, 'apiStatisticGetTotalSelling'])->name('total');
+    Route::get('/qr-total', [StatisticController::class, 'apiStatisticGetTotalPaymentMethodLastSell'])->name('qr-total');
+    Route::get('/transaction-total', [StatisticController::class, 'apiGetTotalTransaction'])->name('all');
+    Route::get('/product-total', [StatisticController::class, 'apiGetTotalProduct'])->name('product-total');
 });
 
 Route::prefix('/supplier')->name('api.supplier.')->group(function () {

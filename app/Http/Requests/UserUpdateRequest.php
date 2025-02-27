@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UserUpdateRequest extends FormRequest
 {
@@ -21,12 +22,19 @@ class UserUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $userId = $this->route('user'); // Get user ID from the route parameter (adjust based on your route)
+
         return [
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email|max:255',
-            'password' => 'required_with:confirm_password|string|min:8|',
-            'confirm_password' => 'required|min:8|same:password|string',
-            'role' => 'required|string',
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($userId), // Ignore current user's email
+                'max:255'
+            ],
+            'password' => 'nullable|string|min:8|required_with:confirm_password',
+            'confirm_password' => 'nullable|min:8|same:password|string',
+            'role' => 'required',
         ];
     }
 
@@ -38,10 +46,24 @@ class UserUpdateRequest extends FormRequest
     public function messages()
     {
         return [
-            'confirm_password.same' => 'The password confirmation does not match.',
-            'confirm_password.min' => 'The password confirmation must be at least 8 characters long.',
+            'name.required' => 'The name field is required.',
+            'name.string' => 'The name must be a valid string.',
+            'name.max' => 'The name must not exceed 255 characters.',
+
+            'email.required' => 'The email field is required.',
+            'email.email' => 'Please enter a valid email address.',
             'email.unique' => 'This email is already registered.',
-            // Add other custom error messages if needed
+            'email.max' => 'The email must not exceed 255 characters.',
+
+            'password.required_with' => 'The password field is required when confirming the password.',
+            'password.string' => 'The password must be a valid string.',
+            'password.min' => 'The password must be at least 8 characters long.',
+
+            'confirm_password.required' => 'Please confirm your password.',
+            'confirm_password.min' => 'The password confirmation must be at least 8 characters long.',
+            'confirm_password.same' => 'The password confirmation does not match.',
+
+            'role.required' => 'The role field is required.',
         ];
     }
 }

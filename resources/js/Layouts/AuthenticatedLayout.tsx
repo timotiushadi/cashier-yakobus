@@ -171,8 +171,8 @@ export default function Authenticated({
             </nav>
 
             {header && (
-                <header className="bg-white shadow">
-                    <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                <header className="max-w-7xl mx-auto mt-4 px-4 sm:px-6 lg:px-8 ">
+                    <div className="shadow-md bg-white py-6 px-4 rounded-lg">
                         {header}
                     </div>
                 </header>
