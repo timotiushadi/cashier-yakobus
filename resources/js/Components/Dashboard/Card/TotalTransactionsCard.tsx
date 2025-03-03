@@ -35,6 +35,9 @@ export default function TotalTransactionsCard({}) {
 
     // count the percentage change
     const getPercentageChange = () => {
+        if (totalTransactions.this_month === 0) {
+            return "0";
+        }
         const change =
             ((totalTransactions.this_month - totalTransactions.last_month) /
                 totalTransactions.last_month) *
@@ -43,7 +46,9 @@ export default function TotalTransactionsCard({}) {
     };
 
     const percentageChange = getPercentageChange();
-    const isTrendingUp = percentageChange && parseFloat(percentageChange) > 0;
+    const isTrendingUp = parseFloat(percentageChange) > 0;
+    const isTrendingDown = parseFloat(percentageChange) < 0;
+    const isNoChange = parseFloat(percentageChange) === 0;
 
     useEffect(() => {
         fetchTotalTransactions();
@@ -59,21 +64,22 @@ export default function TotalTransactionsCard({}) {
                 </CardTitle>
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    className="h-4 w-4 text-muted-foreground"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
                 >
-                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    <line x1="12" x2="12" y1="2" y2="22" />
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
                 </svg>
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold">
-                    {totalTransactions.last_month +
-                        totalTransactions.this_month}
+                    {totalTransactions.this_month}
                 </div>
 
                 {isTrendingUp ? (
@@ -81,10 +87,14 @@ export default function TotalTransactionsCard({}) {
                         +{percentageChange}% from last month (
                         {totalTransactions.last_month})
                     </p>
-                ) : (
+                ) : isTrendingDown ? (
                     <p className="text-xs text-muted-foreground">
                         -{percentageChange}% from last month (
                         {totalTransactions.last_month})
+                    </p>
+                ) : (
+                    <p className="text-xs text-muted-foreground">
+                        No transactions have been made.
                     </p>
                 )}
             </CardContent>

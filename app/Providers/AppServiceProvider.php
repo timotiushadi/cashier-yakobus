@@ -27,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
         date_default_timezone_set('Asia/Jakarta');
         Carbon::setLocale(config('app.locale'));
 
+        Gate::define('viewPulse', function (User $user) {
+            return $user->isAdmin();
+        });
+
         try {
             foreach (Permission::pluck('title') as $permission) {
                 Gate::define($permission, function ($user) use ($permission) {

@@ -3,9 +3,9 @@ import { Skeleton } from "@/Components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
 
-export default function TotalProductCard({}) {
+export default function TotalProductsCard({}) {
     const [loading, setLoading] = useState(true);
-    const [totalTransactions, setTotalTransactions] = useState<{
+    const [totalProducts, setTotalProducts] = useState<{
         total_product: number;
         new_product: number;
     }>({
@@ -13,7 +13,7 @@ export default function TotalProductCard({}) {
         new_product: 0,
     });
 
-    const fetchTotalTransactions = async () => {
+    const fetchTotalProducts = async () => {
         try {
             const response = await fetch(route("api.stats.product-total"));
             if (!response.ok) {
@@ -21,7 +21,7 @@ export default function TotalProductCard({}) {
             }
             const totalProductResponse = await response.json();
             console.log("Product:", totalProductResponse.data);
-            setTotalTransactions(totalProductResponse.data || []);
+            setTotalProducts(totalProductResponse.data || []);
         } catch (err: any) {
             toast({
                 variant: "destructive",
@@ -35,18 +35,23 @@ export default function TotalProductCard({}) {
 
     // count the percentage change
     const getPercentageChange = () => {
-        // const change =
-        //     ((totalTransactions.this_month - totalTransactions.last_month) /
-        //         totalTransactions.last_month) *
-        //     100;
-        // return change.toFixed(2);
+        if (totalProducts.new_product === 0) {
+            return "0";
+        }
+        const change =
+            ((totalProducts.new_product - totalProducts.total_product) /
+                totalProducts.total_product) *
+            100;
+        return change.toFixed(2);
     };
 
     const percentageChange = getPercentageChange();
-    // const isTrendingUp = percentageChange && parseFloat(percentageChange) > 0;
+    const isTrendingUp = percentageChange && parseFloat(percentageChange) > 0;
+    const isTrendingDown = percentageChange && parseFloat(percentageChange) < 0;
+    const isNoChange = percentageChange && parseFloat(percentageChange) === 0;
 
     useEffect(() => {
-        fetchTotalTransactions();
+        fetchTotalProducts();
     }, []);
 
     return loading ? (
@@ -57,34 +62,39 @@ export default function TotalProductCard({}) {
                 <CardTitle className="text-sm font-medium">Products</CardTitle>
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    className="h-4 w-4 text-muted-foreground"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
                 >
-                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+                    <path d="M12 22V12" />
+                    <polyline points="3.29 7 12 12 20.71 7" />
+                    <path d="m7.5 4.27 9 5.15" />
                 </svg>
             </CardHeader>
             <CardContent>
-                {/* <div className="text-2xl font-bold">
-                    {totalTransactions.last_month +
-                        totalTransactions.this_month}
+                <div className="text-2xl font-bold">
+                    {totalProducts.total_product}
                 </div>
 
                 {isTrendingUp ? (
                     <p className="text-xs text-muted-foreground">
-                        +{percentageChange}% from last month (
-                        {totalTransactions.last_month})
+                        +{totalProducts.new_product} new product
+                    </p>
+                ) : isTrendingDown ? (
+                    <p className="text-xs text-muted-foreground">
+                        -{totalProducts.new_product} products removed
                     </p>
                 ) : (
                     <p className="text-xs text-muted-foreground">
-                        -{percentageChange}% from last month (
-                        {totalTransactions.last_month})
+                        No new products this month
                     </p>
-                )} */}
+                )}
             </CardContent>
         </Card>
     );

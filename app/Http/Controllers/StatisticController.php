@@ -114,6 +114,8 @@ class StatisticController extends Controller
                     ->total;
             });
 
+            // dd($thisMonthTotalTransaction, $lastMonthTotalTransaction);
+
             return response()->json([
                 'status' => 'success',
                 'data' => [

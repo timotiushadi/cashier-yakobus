@@ -16,7 +16,7 @@ export default function ProductEdit({ auth, roles, permissions }) {
             <Head title="Edit Role" />
 
             <div className="py-12">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
+                <div className="  mx-auto sm:px-6 lg:px-8 space-y-8">
                     <EditTitle roles={roles} />
                     <EditPermission
                         roles={roles}

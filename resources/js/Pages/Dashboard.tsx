@@ -1,3 +1,5 @@
+import AsideContent from "@/Components/Dashboard/Aside/Content";
+import AsideHeader from "@/Components/Dashboard/Aside/Header";
 import TotalProductCard from "@/Components/Dashboard/Card/TotalProductsCard";
 import TotalSupplierCard from "@/Components/Dashboard/Card/TotalSuppliersCard";
 import TotalTransactionsCard from "@/Components/Dashboard/Card/TotalTransactionsCard";
@@ -28,7 +30,7 @@ export default function Dashboard({ auth }: PageProps) {
         >
             <Head title="Dashboard" />
 
-            <div className="grid grid-cols-4 max-w-7xl mx-auto mt-4 sm:px-6 lg:px-8 gap-4">
+            <div className="grid grid-cols-3 md:grid-cols-4 mx-auto mt-4 px-4 gap-4">
                 <main className="col-span-3 rounded-md shadow-md">
                     {/* 3 Cards */}
                     <div className="flex flex-row justify-between gap-4 mb-4">
@@ -43,7 +45,7 @@ export default function Dashboard({ auth }: PageProps) {
                         </div>
                     </div>
                     {/* 2 Charts */}
-                    <div className="flex flex-row justify-between mb-4 gap-4">
+                    <div className="flex flex-col md:flex-row justify-between gap-4">
                         <div className="w-full">
                             <div className="bg-slate-200 overflow-hidden shadow-md sm:rounded-lg p-2">
                                 <SellingLineChart />
@@ -56,7 +58,14 @@ export default function Dashboard({ auth }: PageProps) {
                         </div>
                     </div>
                 </main>
-                <aside className="col-span-1 p-4 rounded-md shadow-md"></aside>
+                <aside className="col-span-1 rounded-md shadow-md">
+                    <div className="flex flex-col gap-4 p-2">
+                        {/* Header */}
+                        <AsideHeader />
+                        {/* Content */}
+                        <AsideContent />
+                    </div>
+                </aside>
             </div>
         </AuthenticatedLayout>
     );

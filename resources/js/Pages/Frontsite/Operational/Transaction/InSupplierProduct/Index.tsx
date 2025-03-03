@@ -6,7 +6,7 @@ import HistoryCard from "@/Components/InSupplierProductTransaction/HistoryCard";
 import TextInput from "@/Components/TextInput";
 import { Button } from "@/Components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import SellingLayout from "@/Layouts/SellingLayout";
+import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Head } from "@inertiajs/react";
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
@@ -194,7 +194,7 @@ export default function Index({ auth }) {
     }, []);
 
     return (
-        <SellingLayout user={auth.user}>
+        <Authenticated user={auth.user}>
             <Head title="Today Procurement" />
 
             {history.length > 0 && (
@@ -394,6 +394,6 @@ export default function Index({ auth }) {
                     </div>
                 </div>
             </form>
-        </SellingLayout>
+        </Authenticated>
     );
 }

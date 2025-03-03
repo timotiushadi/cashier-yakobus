@@ -8,7 +8,7 @@ import ButtonWithAlert from "@/Components/SellingTransaction/ConfirmButton";
 import TextInput from "@/Components/TextInput";
 import PaymentMethod from "@/Data/Json/PaymentMethod.json";
 import { useToast } from "@/hooks/use-toast";
-import SellingLayout from "@/Layouts/SellingLayout";
+import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Head } from "@inertiajs/react";
 import axios from "axios";
 import { Check } from "lucide-react";
@@ -354,7 +354,7 @@ export default function Index({ session, session_id, auth }) {
         setRefund(amountReceived - totalPayment);
     }, [amountReceived, totalPayment]);
     return (
-        <SellingLayout user={auth.user}>
+        <Authenticated user={auth.user}>
             <Head title="Product Selling" />
 
             {/* 1st Row */}
@@ -610,6 +610,6 @@ export default function Index({ session, session_id, auth }) {
                     )}
                 </div>
             </div> */}
-        </SellingLayout>
+        </Authenticated>
     );
 }

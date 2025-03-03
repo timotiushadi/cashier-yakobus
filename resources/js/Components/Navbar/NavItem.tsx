@@ -21,8 +21,8 @@ const ListItem = React.forwardRef<React.ElementRef<"a">, ListItemProps>(
                         )}
                         {...props}
                     >
-                        <div className="flex justify-between items-center ">
-                            <div className="">
+                        <div className="flex justify-between items-center">
+                            <div className="pr-6">
                                 <p className="text-sm font-medium leading-none">
                                     {title}
                                 </p>

@@ -16,7 +16,7 @@ import {
     SelectValue,
 } from "@/Components/ui/select";
 import sessions from "@/Data/Json/Session.json";
-import SellingLayout from "@/Layouts/SellingLayout";
+import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Head, useForm } from "@inertiajs/react";
 
 export default function Index({ auth }) {
@@ -47,7 +47,7 @@ export default function Index({ auth }) {
     };
 
     return (
-        <SellingLayout user={auth.user}>
+        <Authenticated user={auth.user}>
             <Head title="Product Selling" />
             <div className="flex justify-center">
                 <div>
@@ -102,6 +102,6 @@ export default function Index({ auth }) {
                     </div>
                 </div>
             </div>
-        </SellingLayout>
+        </Authenticated>
     );
 }
