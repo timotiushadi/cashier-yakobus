@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Carbon\Carbon;
 use App\Models\SellingPayment;
+use App\Models\SellingTransaction;
+use App\Models\Supplier;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
 
@@ -172,6 +174,98 @@ class StatisticController extends Controller
             return response()->json([
                 'status' => 'error',
                 'message' => 'An error occurred while fetching the total transaction. Please try again later.',
+            ], 500);
+        }
+    }
+
+    public function apiGetTotalSupplier()
+    {
+        try {
+            // Define a cache key
+            $totalSupplierCacheKey = 'total_supplier';
+            $newSupplierCacheKey = 'new_supplier';
+
+            // Attempt to retrieve the cached data
+            $totalSupplier = Cache::remember($totalSupplierCacheKey, 60, function () {
+                // Fetch total product have been created from first record until current month
+                return Supplier::selectRaw("COUNT(*) as total")
+                    ->first()
+                    ->total;
+            });
+
+            // Attempt to retrieve the cached data
+            $newSupplier = Cache::remember($newSupplierCacheKey, 60, function () {
+                // Fetch total product have been created last month
+                return Supplier::selectRaw("COUNT(*) as total")
+                    ->where('created_at', '>=', Carbon::now()->startOfMonth())
+                    ->first()
+                    ->total;
+            });
+
+            return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'total_supplier' => $totalSupplier,
+                    'new_supplier' => $newSupplier,
+                ],
+            ], 200);
+        } catch (\Throwable $e) {
+            // Log the error
+            Log::error("Error fetching total transaction for the last 6 months: " . $e->getMessage());
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while fetching the total transaction. Please try again later.',
+            ], 500);
+        }
+    }
+
+    public function apiGetLastestSales()
+    {
+        try {
+            // Define cache keys
+            $todaySalesCacheKey = 'today_sales';
+            $latestSalesCacheKey = 'latest_sales';
+
+            // Attempt to retrieve the cached data for today's total sales
+            $todaySales = Cache::remember($todaySalesCacheKey, 60, function () {
+                return SellingTransaction::whereDate('created_at', Carbon::today())
+                    ->count();
+            });
+
+            // Attempt to retrieve the cached data for the 6 latest transactions
+            $latestSales = Cache::remember($latestSalesCacheKey, 60, function () {
+                return SellingTransaction::with([
+                    'user:id,name',
+                    'product_selling_transaction:product_id,selling_transaction_id,quantity',
+                    'product:id,name',
+                    'selling_session:id,name',
+                    'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
+                ])
+                    ->orderBy('created_at', 'desc')
+                    ->take(6)
+                    ->get()
+                    ->map(function ($transaction) {
+                        // Convert created_at to 24-hour format
+                        $transaction->formatted_time = Carbon::parse($transaction->created_at)->format('H:i');
+                        return $transaction;
+                    });;
+            });
+
+            return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'today_sales' => $todaySales,
+                    'latest_sales' => $latestSales,
+                ],
+            ], 200);
+        } catch (\Throwable $e) {
+            // Log the error
+            Log::error("Error fetching latest sales data: " . $e->getMessage());
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while fetching the latest sales data. Please try again later.',
             ], 500);
         }
     }

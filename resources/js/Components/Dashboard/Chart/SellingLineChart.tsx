@@ -31,7 +31,6 @@ export default function SellingLineChart({}) {
                 throw new Error("Failed to fetch statistics");
             }
             const totalStatsResponse = await response.json();
-            console.log("Total:", totalStatsResponse);
             setTotalStats(totalStatsResponse.data || []);
         } catch (err: any) {
             toast({

@@ -31,7 +31,7 @@ export default function Dashboard({ auth }: PageProps) {
             <Head title="Dashboard" />
 
             <div className="grid grid-cols-3 md:grid-cols-4 mx-auto mt-4 px-4 gap-4">
-                <main className="col-span-3 rounded-md shadow-md">
+                <main className="col-span-3 rounded-md shadow-md ">
                     {/* 3 Cards */}
                     <div className="flex flex-row justify-between gap-4 mb-4">
                         <div className="w-full shadow-md sm:rounded-lg p-2 bg-slate-200">
@@ -59,7 +59,7 @@ export default function Dashboard({ auth }: PageProps) {
                     </div>
                 </main>
                 <aside className="col-span-1 rounded-md shadow-md">
-                    <div className="flex flex-col gap-4 p-2">
+                    <div className="flex flex-col gap-4">
                         {/* Header */}
                         <AsideHeader />
                         {/* Content */}

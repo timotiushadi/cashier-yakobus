@@ -20,7 +20,6 @@ export default function TotalProductsCard({}) {
                 throw new Error("Failed to fetch statistics");
             }
             const totalProductResponse = await response.json();
-            console.log("Product:", totalProductResponse.data);
             setTotalProducts(totalProductResponse.data || []);
         } catch (err: any) {
             toast({
@@ -62,14 +61,14 @@ export default function TotalProductsCard({}) {
                 <CardTitle className="text-sm font-medium">Products</CardTitle>
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
+                    width="24"
+                    height="24"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                 >
                     <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
                     <path d="M12 22V12" />
@@ -83,17 +82,23 @@ export default function TotalProductsCard({}) {
                 </div>
 
                 {isTrendingUp ? (
-                    <p className="text-xs text-muted-foreground">
-                        +{totalProducts.new_product} new product
-                    </p>
+                    <div className="text-xs text-muted-foreground">
+                        <span className="text-green-500">
+                            +{totalProducts.new_product}
+                        </span>{" "}
+                        new product
+                    </div>
                 ) : isTrendingDown ? (
-                    <p className="text-xs text-muted-foreground">
-                        -{totalProducts.new_product} products removed
-                    </p>
+                    <div className="text-xs text-muted-foreground">
+                        <span className="text-red-500">
+                            -{totalProducts.new_product}
+                        </span>{" "}
+                        products removed
+                    </div>
                 ) : (
-                    <p className="text-xs text-muted-foreground">
+                    <div className="text-xs text-muted-foreground">
                         No new products this month
-                    </p>
+                    </div>
                 )}
             </CardContent>
         </Card>

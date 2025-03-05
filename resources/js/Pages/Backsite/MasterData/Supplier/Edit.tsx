@@ -152,7 +152,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
         >
             <Head title="Edit Supplier" />
 
-            <div className="py-12">
+            <div>
                 <div className="  mx-auto sm:px-6 lg:px-8 flex flex-row gap-4 my-4">
                     <div className="bg-white overflow-hidden w-full shadow-sm sm:rounded-lg">
                         <div className="p-6">

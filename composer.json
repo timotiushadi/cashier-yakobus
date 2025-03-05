@@ -17,6 +17,7 @@
         "mike42/escpos-php": "^2.2",
         "milon/barcode": "^11.0",
         "phpoffice/phpspreadsheet": "^1.29",
+        "sentry/sentry-laravel": "^4.13",
         "tightenco/ziggy": "^2.0"
     },
     "require-dev": {

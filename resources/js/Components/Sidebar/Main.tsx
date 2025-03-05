@@ -12,7 +12,6 @@ import {
 } from "@/Components/ui/sidebar";
 import { ChevronUp, User2 } from "lucide-react";
 import menuData from "../../Data/Json/Menu.json";
-import { Collapsible, CollapsibleTrigger } from "../ui/collapsible";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -20,10 +19,6 @@ import {
     DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import TooltipSidebar from "./TooltipSidebar";
-
-type AppSidebarProps = {
-    role: string;
-};
 
 export default function AppSidebar({ role, user }) {
     const menu = menuData[role] || [];
@@ -38,47 +33,39 @@ export default function AppSidebar({ role, user }) {
             <SidebarContent>
                 <SidebarGroup>
                     {menu.map((menuCategory, categoryIndex) => (
-                        <Collapsible className="group/collapsible">
-                            <SidebarGroup key={categoryIndex}>
-                                <SidebarGroupLabel>
-                                    <CollapsibleTrigger>
-                                        {menuCategory.name}
-                                    </CollapsibleTrigger>
-                                </SidebarGroupLabel>
-                                <SidebarGroupContent>
-                                    <SidebarMenu>
-                                        {menuCategory.items.map(
-                                            (item, itemIndex) => (
-                                                <SidebarMenuItem
-                                                    key={itemIndex}
-                                                    className="flex flex-row justify-between gap-4"
-                                                >
-                                                    <SidebarMenuButton asChild>
-                                                        <a
-                                                            className="w-full flex flex-row gap-4"
-                                                            href={route(
-                                                                item.route,
-                                                            )}
-                                                        >
-                                                            <img
-                                                                src={item.icon}
-                                                                className="h-6 w-6"
-                                                            />
-                                                            {item.name}
-                                                        </a>
-                                                    </SidebarMenuButton>
-                                                    <TooltipSidebar
-                                                        content={
-                                                            item.description
-                                                        }
-                                                    />
-                                                </SidebarMenuItem>
-                                            ),
-                                        )}
-                                    </SidebarMenu>
-                                </SidebarGroupContent>
-                            </SidebarGroup>
-                        </Collapsible>
+                        <SidebarGroup key={categoryIndex}>
+                            <SidebarGroupLabel>
+                                {menuCategory.name}
+                            </SidebarGroupLabel>
+                            <SidebarGroupContent>
+                                <SidebarMenu>
+                                    {menuCategory.items.map(
+                                        (item, itemIndex) => (
+                                            <SidebarMenuItem
+                                                key={itemIndex}
+                                                className="flex flex-row justify-between gap-4"
+                                            >
+                                                <SidebarMenuButton asChild>
+                                                    <a
+                                                        className="w-full flex flex-row gap-4"
+                                                        href={route(item.route)}
+                                                    >
+                                                        <img
+                                                            src={item.icon}
+                                                            className="h-6 w-6"
+                                                        />
+                                                        {item.name}
+                                                    </a>
+                                                </SidebarMenuButton>
+                                                <TooltipSidebar
+                                                    content={item.description}
+                                                />
+                                            </SidebarMenuItem>
+                                        ),
+                                    )}
+                                </SidebarMenu>
+                            </SidebarGroupContent>
+                        </SidebarGroup>
                     ))}
                 </SidebarGroup>
             </SidebarContent>
@@ -97,14 +84,25 @@ export default function AppSidebar({ role, user }) {
                                 className="w-[--radix-popper-anchor-width]"
                             >
                                 <DropdownMenuItem>
-                                    <a href={route("profile.edit")}>Account</a>
+                                    <a
+                                        href={route("profile.edit")}
+                                        className="w-full"
+                                    >
+                                        Account
+                                    </a>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem>
                                     <form
                                         action={route("logout")}
                                         method="post"
+                                        className="w-full"
                                     >
-                                        <button type="submit">Log Out</button>
+                                        <button
+                                            type="submit"
+                                            className="w-full text-left"
+                                        >
+                                            Log Out
+                                        </button>
                                     </form>
                                 </DropdownMenuItem>
                             </DropdownMenuContent>

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Carbon\Carbon;
+use App\Models\User;
 use App\Models\Permission;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Gate;
@@ -27,9 +28,9 @@ class AppServiceProvider extends ServiceProvider
         date_default_timezone_set('Asia/Jakarta');
         Carbon::setLocale(config('app.locale'));
 
-        Gate::define('viewPulse', function (User $user) {
-            return $user->isAdmin();
-        });
+        // Gate::define('viewPulse', function (User $user) {
+        //     return $user->isAdmin();
+        // });
 
         try {
             foreach (Permission::pluck('title') as $permission) {

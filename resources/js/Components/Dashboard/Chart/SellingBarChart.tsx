@@ -31,7 +31,6 @@ export default function SellingBarChart({}) {
                 throw new Error("Failed to fetch QR statistics");
             }
             const qrStatsResponse = await response.json();
-            console.log("QR:", qrStatsResponse);
             setPaymentStats(qrStatsResponse.data || {});
         } catch (err: any) {
             toast({
@@ -67,8 +66,6 @@ export default function SellingBarChart({}) {
     };
 
     const chartData = transformData(paymentStats);
-
-    console.log(chartData);
 
     const chartConfig = {
         "Transfer via BCA": {
