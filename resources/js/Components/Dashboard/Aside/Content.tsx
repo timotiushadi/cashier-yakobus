@@ -27,7 +27,6 @@ export default function AsideContent() {
                 throw new Error("Failed to fetch statistics");
             }
             const latestSalesResponse = await response.json();
-            console.log("latest-sales:", latestSalesResponse.data);
             setTotalTransactions(latestSalesResponse.data || []);
         } catch (err: any) {
             toast({
