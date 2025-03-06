@@ -1,10 +1,8 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
-import { Button } from "@/Components/ui/button";
 import {
     Card,
     CardContent,
     CardDescription,
-    CardFooter,
     CardHeader,
     CardTitle,
 } from "@/Components/ui/card";
@@ -80,9 +78,30 @@ export default function AsideContent() {
             {/* Recent Sales */}
             <Card className="w-full p-2">
                 <CardHeader>
-                    <CardTitle className="text-lg">Recent Sales</CardTitle>
+                    <CardTitle className="text-lg flex justify-between gap-4">
+                        Recent Sales
+                        <div
+                            onClick={handleRefreshData}
+                            className="p-2 hover:cursor-pointer bg-slate-200 rounded-md "
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                                <path d="M21 3v5h-5" />
+                            </svg>
+                        </div>
+                    </CardTitle>
                     <CardDescription>
-                        Showing 6 last sales today
+                        Showing 6 recent sales today
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -91,7 +110,7 @@ export default function AsideContent() {
                             className="flex flex-row gap-4 my-4 px-4 py-2 rounded-lg border shadow-md bg-slate-200 bg-opacity-50"
                             key={index}
                         >
-                            <div>
+                            <div className="hidden lg:flex lg:items-center">
                                 <Avatar>
                                     <AvatarImage
                                         className="bg-white rounded-full p-2"
@@ -105,16 +124,22 @@ export default function AsideContent() {
                                     <span className="font-bold">
                                         {item.user?.name || "Unknown User"}
                                     </span>
-                                    <span className="text-red-500 p-1 rounded-sm ml-2 text-xs bg-red-100">
+                                    <span className="text-red-500 font-semibold p-1 rounded-md ml-2 text-xs bg-red-100">
                                         {item.formatted_time}
                                     </span>
                                 </div>
-                                <div className="text-xs text-muted-foreground">
+                                <div className="hidden lg:flex text-xs text-muted-foreground">
                                     {item.user?.email || "No Email"}
                                 </div>
+                                <div className="lg:hidden">
+                                    +
+                                    {formatToRupiah(
+                                        item.selling_payment.amount,
+                                    )}
+                                </div>
                             </div>
-                            <div className="flex items-center w-full flex-1 text-right">
-                                <div className="font-semibold w-full">
+                            <div className="hidden lg:flex items-center w-full flex-1 ">
+                                <div className="font-semibold w-full text-right text-xs lg:text-lg">
                                     +
                                     {formatToRupiah(
                                         item.selling_payment.amount,
@@ -124,25 +149,6 @@ export default function AsideContent() {
                         </div>
                     ))}
                 </CardContent>
-                <CardFooter>
-                    <Button className="w-full" onClick={handleRefreshData}>
-                        Refresh
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-                            <path d="M21 3v5h-5" />
-                        </svg>
-                    </Button>
-                </CardFooter>
             </Card>
         </div>
     );

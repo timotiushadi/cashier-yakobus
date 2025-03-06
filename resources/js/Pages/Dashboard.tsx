@@ -30,8 +30,8 @@ export default function Dashboard({ auth }: PageProps) {
         >
             <Head title="Dashboard" />
 
-            <div className="grid grid-cols-3 md:grid-cols-4 mx-auto mt-4 px-4 gap-4">
-                <main className="col-span-3 rounded-md shadow-md ">
+            <div className="grid grid-cols-3 grid-rows-3 md:grid-cols-4 md:grid-rows-2 mx-auto mt-4 px-4 gap-4">
+                <main className="col-span-3 md:col-span-3 rounded-md shadow-md">
                     {/* 3 Cards */}
                     <div className="flex flex-row justify-between gap-4 mb-4">
                         <div className="w-full shadow-md sm:rounded-lg p-2 bg-slate-200">
@@ -46,19 +46,15 @@ export default function Dashboard({ auth }: PageProps) {
                     </div>
                     {/* 2 Charts */}
                     <div className="flex flex-col md:flex-row justify-between gap-4">
-                        <div className="w-full">
-                            <div className="bg-slate-200 overflow-hidden shadow-md sm:rounded-lg p-2">
-                                <SellingLineChart />
-                            </div>
+                        <div className="w-full bg-slate-200 overflow-hidden shadow-md sm:rounded-lg p-2">
+                            <SellingLineChart />
                         </div>
-                        <div className="w-full">
-                            <div className="bg-slate-200 overflow-hidden shadow-md sm:rounded-lg p-2">
-                                <SellingBarChart />
-                            </div>
+                        <div className="w-full bg-slate-200 overflow-hidden shadow-md sm:rounded-lg p-2">
+                            <SellingBarChart />
                         </div>
                     </div>
                 </main>
-                <aside className="col-span-1 rounded-md shadow-md">
+                <aside className="col-span-3 md:col-span-1 md:row-span-2 rounded-md shadow-md">
                     <div className="flex flex-col gap-4">
                         {/* Header */}
                         <AsideHeader />
