@@ -12,6 +12,7 @@ use App\Models\SellingTransaction;
 use App\Models\ProductSellingTransaction;
 use App\Http\Requests\ProductSellingTransactionCreateRequest;
 use App\Jobs\ProductSellingTransactionJob;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -74,6 +75,16 @@ class ProductSellingTransactionController extends Controller
                     // Decrement product stock
                     $product->decrement('stock_quantity', $item['quantity']);
                     Log::info("Processed item with product ID {$item['id']}: quantity {$item['quantity']} decremented.");
+
+                    // Step 2.1: Update cache to reflect real-time stock changes
+                    $cacheKey = "stock_{$product->barcode}";
+                    $cachedStock = Cache::get($cacheKey);
+
+                    if ($cachedStock !== null) {
+                        Cache::decrement($cacheKey, $item['quantity']);
+                    } else {
+                        Cache::put($cacheKey, $product->stock_quantity, 10); // Refresh stock cache
+                    }
                 } catch (\Throwable $e) {
                     Log::error("Error processing product ID {$item['id']}: {$e->getMessage()}");
                     throw $e; // Exit further processing
@@ -131,7 +142,7 @@ class ProductSellingTransactionController extends Controller
             'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
         ]);
 
-        return Inertia::render('Backsite/Operational/Transaction/ProductSelling/Print', [
+        return Inertia::render('Backsite/Operational/Report/ProductSelling/Print', [
             'transaction' => $id
         ]);
     }

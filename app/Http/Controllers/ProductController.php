@@ -17,6 +17,7 @@ use Illuminate\Support\FacadesLog;
 use Milon\Barcode\Facades\DNS1DFacade;
 use App\Http\Requests\ProductCreateRequest;
 use App\Http\Requests\ProductUpdateRequest;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -462,22 +463,55 @@ class ProductController extends Controller
 
     public function apiGetItem($barcode)
     {
-        $data = $this->measureExecutionTime(
-            function () use ($barcode) {
+        // $data = $this->measureExecutionTime(
+        //     function () use ($barcode) {
 
-                $product = Product::select(['id', 'name', 'selling_price', 'stock_quantity', 'is_selling', 'supplier_id', 'category_id'])->where('barcode', $barcode)->with(['supplier:id,name', 'product_category:id,name'])->first();
-                if ($product) {
-                    return response()->json($product);
-                } else {
-                    return response()->json(['error' => 'Product not found'], 404);
-                }
+        //         $product = Product::select(['id', 'name', 'selling_price', 'stock_quantity', 'is_selling', 'supplier_id', 'category_id'])->where('barcode', $barcode)->with(['supplier:id,name', 'product_category:id,name'])->first();
+        //         if ($product) {
+        //             return response()->json($product);
+        //         } else {
+        //             return response()->json(['error' => 'Product not found'], 404);
+        //         }
+        //     }
+        // );
+
+        // return response()->json([
+        //     'transactions' => $data['result'],
+        //     'time' => $data['execution_time'],
+        // ], 200); // Return as JSON
+
+        // Improved with caching
+        $data = $this->measureExecutionTime(function () use ($barcode) {
+            // Try to get product details from cache
+            $product = Cache::remember("product_{$barcode}", 600, function () use ($barcode) {
+                return Product::select(['id', 'name', 'selling_price', 'supplier_id', 'category_id'])
+                    ->where('barcode', $barcode)
+                    ->with(['supplier:id,name', 'product_category:id,name'])
+                    ->first();
+            });
+
+            if (!$product) {
+                return response()->json(['error' => 'Product not found'], 404);
             }
-        );
+
+            // Fetch stock dynamically (avoid caching)
+            $stock = Cache::get("stock_{$barcode}");
+
+            if ($stock === null) {
+                $stock = Product::where('barcode', $barcode)->value('stock_quantity');
+                Cache::put("stock_{$barcode}", $stock, 10); // Short-lived cache
+            }
+
+            // Add stock quantity dynamically
+            $product->stock_quantity = $stock;
+
+            return response()->json($product);
+        });
 
         return response()->json([
             'transactions' => $data['result'],
             'time' => $data['execution_time'],
-        ], 200); // Return as JSON
+        ], 200);
     }
 
     public function apiFetchProduct()
