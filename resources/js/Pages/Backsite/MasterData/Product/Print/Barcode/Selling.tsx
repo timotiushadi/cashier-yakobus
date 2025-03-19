@@ -5,7 +5,6 @@ export default function Selling({
     total_products,
     not_selling,
     month,
-    week,
 }) {
     const formatRupiah = (number) => {
         return `${parseInt(number, 10).toLocaleString("id-ID")},-`;
@@ -20,7 +19,7 @@ export default function Selling({
 
     return (
         <>
-            <div className="flex space-x-4 mt-6 no-print">
+            <div className="flex space-x-4 no-print">
                 <button
                     onClick={handlePrint}
                     className="bg-blue-500 text-white px-4 py-2 rounded-md"
@@ -30,7 +29,7 @@ export default function Selling({
                 <div className="no-print">Total Product: {total_products}</div>
                 <div className="no-print">Not Selling: {not_selling}</div>
             </div>
-            <div className="container mx-auto py-4">
+            <div className="container mx-auto">
                 {barcodes &&
                     typeof barcodes === "object" &&
                     Object.entries(barcodes).map(
@@ -44,33 +43,28 @@ export default function Selling({
                                         products.map((product, idx) => (
                                             <div
                                                 key={idx}
-                                                className="barcode-container border border-black p-2 text-center"
+                                                className="barcode-container border border-black px-1 text-center text-[8pt]"
                                             >
-                                                <div className="flex justify-between mb-1">
-                                                    <p className="font-bold text-xs">
+                                                <div className="flex justify-between items-center mb-0.5">
+                                                    <div className="font-bold">
                                                         {formatRupiah(
                                                             product.selling_price,
                                                         )}
-                                                    </p>
-                                                    <div className="flex justify-between space-x-0.5">
-                                                        <span className="font-bold text-gray-400 border rounded-md px-1 text-xs">
-                                                            {month}/{week}
-                                                        </span>
-                                                        <span className="border-2 border-solid border-black px-1.5 rounded-md text-xs font-bold">
-                                                            {supplierId}
-                                                        </span>
                                                     </div>
+                                                    <div>{product.barcode}</div>
                                                 </div>
                                                 <img
                                                     src={`data:image/png;base64,${product.barcode_image}`}
                                                     alt={`Barcode ${idx + 1}`}
-                                                    className="w-full h-6"
+                                                    className="w-full h-[12px] mx-auto"
                                                 />
-                                                <div className="flex justify-between text-xs/4 gap-2">
-                                                    <p>{product.barcode}</p>
-                                                    <p className="font-bold tracking-tighter truncate ...">
+                                                <div className="w-full flex justify-between gap-0.5 items-center mt-0.5">
+                                                    <div className="font-bold tracking-tighter truncate ...">
                                                         {product.product}
-                                                    </p>
+                                                    </div>
+                                                    <div>
+                                                        {supplierId}/{month}
+                                                    </div>
                                                 </div>
                                             </div>
                                         ))}

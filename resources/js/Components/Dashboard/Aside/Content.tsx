@@ -104,49 +104,60 @@ export default function AsideContent() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    {totalTransactions.latest_sales?.map((item, index) => (
-                        <div
-                            className="flex flex-row gap-4 my-4 px-4 py-2 rounded-lg border shadow-md bg-slate-200 bg-opacity-50"
-                            key={index}
-                        >
-                            <div className="hidden lg:flex lg:items-center">
-                                <Avatar>
-                                    <AvatarImage
-                                        className="bg-white rounded-full p-2"
-                                        src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWhhbmQtbWV0YWwiPjxwYXRoIGQ9Ik0xOCAxMi41VjEwYTIgMiAwIDAgMC0yLTJhMiAyIDAgMCAwLTIgMnYxLjQiLz48cGF0aCBkPSJNMTQgMTFWOWEyIDIgMCAxIDAtNCAwdjIiLz48cGF0aCBkPSJNMTAgMTAuNVY1YTIgMiAwIDEgMC00IDB2OSIvPjxwYXRoIGQ9Im03IDE1LTEuNzYtMS43NmEyIDIgMCAwIDAtMi44MyAyLjgybDMuNiAzLjZDNy41IDIxLjE0IDkuMiAyMiAxMiAyMmgyYTggOCAwIDAgMCA4LThWN2EyIDIgMCAxIDAtNCAwdjUiLz48L3N2Zz4="
-                                    />
-                                    <AvatarFallback>CN</AvatarFallback>
-                                </Avatar>
-                            </div>
-                            <div className="flex flex-col space-y-2 text-left">
-                                <div className="text-xs">
-                                    <span className="font-bold">
-                                        {item.user?.name || "Unknown User"}
-                                    </span>
-                                    <span className="text-red-500 font-semibold p-1 rounded-md ml-2 text-xs bg-red-100">
-                                        {item.formatted_time}
-                                    </span>
+                    {totalTransactions.latest_sales?.map(
+                        (item, index) => (
+                            console.log(item.user),
+                            (
+                                <div
+                                    className="flex flex-row gap-4 my-4 px-4 py-2 rounded-lg border shadow-md bg-slate-200 bg-opacity-50"
+                                    key={index}
+                                >
+                                    <div className="hidden lg:flex lg:items-center">
+                                        <Avatar>
+                                            <AvatarImage
+                                                className="bg-white rounded-full p-2"
+                                                src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWhhbmQtbWV0YWwiPjxwYXRoIGQ9Ik0xOCAxMi41VjEwYTIgMiAwIDAgMC0yLTJhMiAyIDAgMCAwLTIgMnYxLjQiLz48cGF0aCBkPSJNMTQgMTFWOWEyIDIgMCAxIDAtNCAwdjIiLz48cGF0aCBkPSJNMTAgMTAuNVY1YTIgMiAwIDEgMC00IDB2OSIvPjxwYXRoIGQ9Im03IDE1LTEuNzYtMS43NmEyIDIgMCAwIDAtMi44MyAyLjgybDMuNiAzLjZDNy41IDIxLjE0IDkuMiAyMiAxMiAyMmgyYTggOCAwIDAgMCA4LThWN2EyIDIgMCAxIDAtNCAwdjUiLz48L3N2Zz4="
+                                            />
+                                            <AvatarFallback>CN</AvatarFallback>
+                                        </Avatar>
+                                    </div>
+                                    <div className="flex flex-col text-left w-full">
+                                        <div className="text-xs flex flex-row justify-between items-center">
+                                            <span className="font-bold">
+                                                {item.user?.name ||
+                                                    "Unknown User"}
+                                            </span>
+                                            <span className="text-red-500 font-semibold p-1 rounded-md ml-2 text-xs bg-red-100">
+                                                {item.formatted_time}
+                                            </span>
+                                        </div>
+                                        <div className="hidden lg:flex text-xs text-muted-foreground">
+                                            {item.user?.email || "No Email"}
+                                        </div>
+                                        <div className="flex flex-row lg:hidden justify-between items-center">
+                                            <div className="w-full md:max-w-24 lg:w-full truncate text-muted-foreground text-xs">
+                                                {item.user?.email || "No Email"}
+                                            </div>
+                                            <div className="font-semibold">
+                                                +
+                                                {formatToRupiah(
+                                                    item.selling_payment.amount,
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="hidden lg:flex items-center w-full flex-1 ">
+                                        <div className="font-semibold w-full text-right text-xs lg:text-lg">
+                                            +
+                                            {formatToRupiah(
+                                                item.selling_payment.amount,
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="hidden lg:flex text-xs text-muted-foreground">
-                                    {item.user?.email || "No Email"}
-                                </div>
-                                <div className="lg:hidden">
-                                    +
-                                    {formatToRupiah(
-                                        item.selling_payment.amount,
-                                    )}
-                                </div>
-                            </div>
-                            <div className="hidden lg:flex items-center w-full flex-1 ">
-                                <div className="font-semibold w-full text-right text-xs lg:text-lg">
-                                    +
-                                    {formatToRupiah(
-                                        item.selling_payment.amount,
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    ))}
+                            )
+                        ),
+                    )}
                 </CardContent>
             </Card>
         </div>

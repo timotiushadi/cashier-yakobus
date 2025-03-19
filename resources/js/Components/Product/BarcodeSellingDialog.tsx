@@ -18,7 +18,6 @@ import { Input } from "../ui/input";
 
 export default function BarcodeSellingDialog({}) {
     const [month, setMonth] = useState("");
-    const [week, setWeek] = useState("");
 
     const handlePrint = async () => {
         try {
@@ -27,7 +26,6 @@ export default function BarcodeSellingDialog({}) {
                 {
                     params: {
                         month,
-                        week,
                     },
                 },
             );
@@ -58,7 +56,7 @@ export default function BarcodeSellingDialog({}) {
     return (
         <AlertDialog>
             <AlertDialogTrigger>
-                <Button>Print Only Selling</Button>
+                <Button size="sm">Print Only Selling</Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
@@ -77,7 +75,7 @@ export default function BarcodeSellingDialog({}) {
                 </AlertDialogHeader>
                 <div>
                     <form>
-                        <div className="flex flex-row justify-between gap-4">
+                        <div className="w-full">
                             <div>
                                 <InputLabel
                                     htmlFor="month"
@@ -94,25 +92,6 @@ export default function BarcodeSellingDialog({}) {
                                     max="12"
                                     value={month}
                                     onChange={(e) => setMonth(e.target.value)}
-                                    className="mt-1 w-full rounded-md shadow-sm sm:text-sm"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <InputLabel
-                                    htmlFor="week"
-                                    className="text-sm font-medium text-gray-700"
-                                >
-                                    Week
-                                </InputLabel>
-                                <Input
-                                    type="text"
-                                    inputMode="numeric"
-                                    id="week"
-                                    name="week"
-                                    min="2024"
-                                    value={week}
-                                    onChange={(e) => setWeek(e.target.value)}
                                     className="mt-1 w-full rounded-md shadow-sm sm:text-sm"
                                     required
                                 />

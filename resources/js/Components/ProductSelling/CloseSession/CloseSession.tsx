@@ -51,7 +51,7 @@ export default function CloseSession({ session_id, user_id }) {
         <AlertDialog>
             <AlertDialogTrigger
                 onClick={() => handleFetchData(session_id, user_id)}
-                className="w-full flex justify-center rounded-lg py-2 px-2 bg-red-600 text-white font-semibold gap-2 text-nowrap"
+                className="w-72 flex justify-center rounded-lg items-center bg-red-600 text-white font-semibold gap-2 text-nowrap"
             >
                 Close Session
                 <CircleX />

@@ -236,7 +236,7 @@ class StatisticController extends Controller
             // Attempt to retrieve the cached data for the 6 latest transactions
             $latestSales = Cache::remember($latestSalesCacheKey, 60, function () {
                 return SellingTransaction::with([
-                    'user:id,name',
+                    'user:id,name,email',
                     'product_selling_transaction:product_id,selling_transaction_id,quantity',
                     'product:id,name',
                     'selling_session:id,name',

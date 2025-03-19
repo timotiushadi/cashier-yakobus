@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Head } from "@inertiajs/react";
 import axios from "axios";
-import { Check } from "lucide-react";
+import { Check, ShoppingBasket } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 export default function Index({ session, session_id, auth }) {
@@ -358,30 +358,51 @@ export default function Index({ session, session_id, auth }) {
             <Head title="Product Selling" />
 
             {/* 1st Row */}
-            <div className="p-4">
+            <div className="p-4 flex justify-between gap-4">
+                {/* Total Product */}
+                <div className="relative border border-black p-2 rounded-md inline-block">
+                    <ShoppingBasket />
+                    <span className="absolute -top-3 -right-3 bg-red-500 text-white text-sm font-bold px-2 py-1 rounded-full">
+                        {cart.reduce(
+                            (total, product) => total + product.quantity,
+                            0,
+                        )}
+                    </span>
+                </div>
+
+                {/* <div className="fixed top-5 left-12 z-50 border border-black p-2 rounded-md bg-red-500 shadow-md">
+                    <ShoppingBasket color="white" size={32} />
+                    <span className="absolute -top-4 -right-4 bg-white text-red-500 border border-black font-bold px-2 py-1 rounded-full">
+                        {cart.reduce(
+                            (total, product) => total + product.quantity,
+                            0,
+                        )}
+                    </span>
+                </div> */}
+
                 {/* Session Name */}
-                <div className="bg-primary py-2 rounded-lg h-full w-full text-center text-white font-semibold">
+                <div className="bg-primary py-2 rounded-md h-full w-full text-center text-white font-semibold">
                     {session_id.name}
                 </div>
+
+                {/* History */}
+                <HistoryDrawer session={session} user_id={auth.user.id} />
+
+                {/* Close Session */}
+                <CloseSession
+                    session_id={session_id.id}
+                    user_id={auth.user.id}
+                />
             </div>
             {/* 2nd Row */}
             <div className="px-4 flex flex-col justify-between md:flex-row gap-4">
-                <div className="rounded-lg bg-white border p-4 sm:w-full md:w-[80%]">
+                <div className="rounded-lg bg-white border p-4 w-full">
                     {/* Barcode */}
                     <BarcodeCard
                         barcodeInputRef={barcodeInputRef}
                         onBarcodeSubmit={fetchProductDetails}
                         loading={loading}
                         refocus={refocus}
-                    />
-                </div>
-                <div className="flex flex-col md:flex-row justify-between rounded-lg bg-white border p-4 gap-4 flex-1">
-                    {/* History */}
-                    <HistoryDrawer session={session} user_id={auth.user.id} />
-                    {/* Close Session */}
-                    <CloseSession
-                        session_id={session_id.id}
-                        user_id={auth.user.id}
                     />
                 </div>
             </div>
@@ -391,16 +412,24 @@ export default function Index({ session, session_id, auth }) {
                     {/* Left Section */}
                     <div className="w-full rounded-lg bg-white border p-4">
                         {/* Card Heading */}
-                        <h4 className="font-medium text-xl text-muted-foreground leading-none mb-2">
-                            Cart
-                        </h4>
+                        <div className="flex flex-row items-center gap-4 font-medium text-xl text-muted-foreground leading-none mb-4">
+                            <div>Cart</div>
+                            <div className="relative border border-black p-2 rounded-md inline-block">
+                                <ShoppingBasket />
+                                <span className="absolute -top-3 -right-3 bg-red-500 text-white text-sm font-bold px-2 py-1 rounded-full">
+                                    {cart.reduce(
+                                        (total, product) =>
+                                            total + product.quantity,
+                                        0,
+                                    )}
+                                </span>
+                            </div>
+                        </div>
                         <div className="max-h-[300px] flex flex-row space-x-4 overflow-x-auto">
                             {cart.length === 0 ? (
-                                <div className="flex justify-center items-center">
-                                    <div className="text-gray-300 font-medium my-auto">
-                                        No item here, please add using scanner
-                                        or input barcode in Barcode Field
-                                    </div>
+                                <div className="text-gray-300 font-medium m-auto text-center">
+                                    No item here, please add using scanner or
+                                    input barcode in Barcode Field
                                 </div>
                             ) : (
                                 cart.map((product) => (
@@ -420,68 +449,78 @@ export default function Index({ session, session_id, auth }) {
                     {/* Right Section */}
                     <div className="w-full  space-y-4">
                         {/* Total Payment Card */}
-                        <div className="rounded-lg bg-white border p-4 space-y-4">
+                        <div className="rounded-lg bg-white border p-4 space-y-4 text-2xl">
                             <h4 className="font-medium text-xl text-muted-foreground  leading-none mb-2">
                                 Payment
                             </h4>
                             {/* Total Product */}
-                            <div className="flex justify-between items-center text-lg font-bold gap-2">
-                                {" "}
-                                {/* Total Kind of product */}
-                                <div className="flex flex-row justify-between w-full items-center rounded-lg px-2 py-[10px] bg-secondary border-2 border-primary">
+                            {/* <div className="flex justify-between items-center font-bold gap-2"> */}
+                            {/* Total Kind of product */}
+                            {/* <div className="flex flex-row justify-between w-full items-center rounded-lg px-2 py-[10px] bg-secondary">
                                     <span>Product:</span>
                                     <span>{cart.length}</span>
-                                </div>
-                                {/* Total quantity of each product */}
-                                <div className="flex flex-row justify-between w-full items-center rounded-lg px-2 py-[10px] bg-secondary border-2 border-primary">
-                                    <h5>Quantity:</h5>
+                                </div> */}
+                            {/* Total Product */}
+                            {/* <div className="flex flex-row justify-between w-full items-center rounded-lg px-2 py-[10px] bg-secondary border-2 border-primary">
+                                    <h5>Total Product:</h5>
                                     <span>
-                                        {/* Count total product here */}
                                         {cart.reduce(
                                             (total, product) =>
                                                 total + product.quantity,
                                             0,
                                         )}
                                     </span>
-                                </div>
-                            </div>
+                                </div> */}
+                            {/* </div> */}
                             {/* Amount to Pay */}
-                            <div className="flex justify-between gap-2 items-center text-2xl font-semibold">
-                                <div className="w-64">Amount to Pay:</div>
-                                <div className="w-full h-16 flex items-center justify-end p-2 border-4 border-red-600 rounded-lg">
-                                    {formatRupiah(totalPayment)}
+                            <div className="flex justify-between gap-2 items-center">
+                                <div className="flex justify-between gap-4 items-center font-semibold">
+                                    <div>Total Product</div>
+                                    <div className="w-16 h-12 flex items-center justify-center p-2 border-4 border-red-600 rounded-lg">
+                                        {cart.reduce(
+                                            (total, product) =>
+                                                total + product.quantity,
+                                            0,
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex justify-between gap-4 items-center font-semibold">
+                                    <div className="min-w-fit">
+                                        Amount to Pay
+                                    </div>
+                                    <div className="min-w-48 h-12 flex items-center justify-end p-2 border-4 border-red-600 rounded-lg">
+                                        {formatRupiah(totalPayment)}
+                                    </div>
                                 </div>
                             </div>
                             <div>
                                 <div className="mt-4 flex justify-between gap-4 font-semibold">
                                     {optionPayment.map((method) => (
-                                        <>
-                                            <button
-                                                key={method.id}
-                                                type="button"
-                                                onClick={() =>
-                                                    handlePaymentMethodChange(
-                                                        method.id.toString(),
-                                                    )
-                                                }
-                                                className={`${
-                                                    selectedPayment ===
-                                                    method.id.toString()
-                                                        ? "bg-primary text-secondary"
-                                                        : "bg-secondary text-primary"
-                                                } px-2 py-4 rounded-lg w-full flex flex-row justify-center relative text-xl`}
-                                            >
-                                                {method.name}
-                                                {selectedPayment ===
-                                                    method.id.toString() && (
-                                                    <Check
-                                                        color="#20c200"
-                                                        className="absolute -top-3 -right-3 bg-secondary border-2 border-primary rounded-lg"
-                                                        size={28}
-                                                    />
-                                                )}
-                                            </button>
-                                        </>
+                                        <button
+                                            key={method.id}
+                                            type="button"
+                                            onClick={() =>
+                                                handlePaymentMethodChange(
+                                                    method.id.toString(),
+                                                )
+                                            }
+                                            className={`${
+                                                selectedPayment ===
+                                                method.id.toString()
+                                                    ? "bg-primary text-secondary"
+                                                    : "bg-secondary text-primary"
+                                            } px-2 py-4 rounded-lg w-full flex flex-row justify-center relative text-xl`}
+                                        >
+                                            {method.name}
+                                            {selectedPayment ===
+                                                method.id.toString() && (
+                                                <Check
+                                                    color="#20c200"
+                                                    className="absolute -top-3 -right-3 bg-secondary border-2 border-primary rounded-lg"
+                                                    size={28}
+                                                />
+                                            )}
+                                        </button>
                                     ))}
                                 </div>
                             </div>
@@ -489,13 +528,13 @@ export default function Index({ session, session_id, auth }) {
                                 <>
                                     {/* Amount Received */}
                                     <div
-                                        className={`flex justify-between items-center gap-2 font-semibold text-2xl ${selectedPayment ? "" : "hidden"}`}
+                                        className={`flex justify-between items-center gap-2 font-semibold ${selectedPayment ? "" : "hidden"}`}
                                     >
                                         <div className="w-64">Received:</div>
                                         <TextInput
                                             id="amount_received"
                                             type="text"
-                                            className="w-full text-2xl h-16 border-4 border-red-600 rounded-lg"
+                                            className="w-full h-16 border-4 border-red-600 rounded-lg text-2xl"
                                             onChange={handleAmountReceived}
                                             value={amountReceived}
                                             mask={{
@@ -519,7 +558,7 @@ export default function Index({ session, session_id, auth }) {
                                         />
                                     </div>
                                     {/* Refund */}
-                                    <div className="flex justify-between items-center text-lg">
+                                    <div className="flex justify-between items-center">
                                         <h5 className="font-semibold">
                                             Refund:
                                         </h5>

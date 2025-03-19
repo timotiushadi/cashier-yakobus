@@ -158,7 +158,7 @@ export function DataTable<TData, TValue>({
             <div className="flex justify-center">
                 <span className="font-bold text-2xl">Product list</span>
             </div>
-            <div className="flex justify-between items-center py-4">
+            <div className="flex justify-between items-center py-4 gap-2">
                 <Input
                     placeholder="Search Name of Product..."
                     value={
@@ -174,7 +174,7 @@ export function DataTable<TData, TValue>({
                 />
                 <div className="flex gap-2">
                     <Link href={route("backsite.product.create")}>
-                        <Button>New Product</Button>
+                        <Button>New</Button>
                     </Link>
                     <Button
                         onClick={onRefresh}
@@ -248,8 +248,8 @@ export function DataTable<TData, TValue>({
                     </TableBody>
                 </Table>
             </div>
-            <div className="flex justify-between py-4">
-                <div className="flex flex-row gap-4">
+            <div className="flex justify-between mt-2 gap-2">
+                <div className="flex flex-row gap-2 items-center overflow-x-auto">
                     <BarcodeSellingDialog />
                     <Button
                         onClick={handleSellAll}
@@ -285,7 +285,7 @@ export function DataTable<TData, TValue>({
                         </SelectContent>
                     </Select>
                 </div>
-                <div className="space-x-2">
+                <div className="flex gap-2">
                     <Button
                         variant="outline"
                         size="sm"

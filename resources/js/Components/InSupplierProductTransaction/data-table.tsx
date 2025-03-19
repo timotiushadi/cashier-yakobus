@@ -52,7 +52,7 @@ export function DataTable<TData, TValue>({
                     In Supplier Product List
                 </span>
             </div>
-            <div className="flex items-center justify-between py-4">
+            <div className="flex items-center justify-between py-4 gap-2">
                 <Input
                     placeholder="Search supplier..."
                     value={
@@ -67,7 +67,7 @@ export function DataTable<TData, TValue>({
                     }
                     className="max-w-sm"
                 />
-                <div className="flex justify-between space-x-4">
+                <div className="flex justify-between gap-2">
                     <Link href={route("backsite.transaction.in.print")}>
                         <Button variant="outline">Print today Input</Button>
                     </Link>

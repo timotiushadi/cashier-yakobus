@@ -14,10 +14,8 @@ export default function Index({ auth }) {
         >
             <Head title="User" />
             <div className="my-4 mx-auto px-4">
-                <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4">
-                    <div>
-                        <UserPage />
-                    </div>
+                <div className="bg-white overflow-hidden shadow-sm rounded-lg p-4">
+                    <UserPage />
                 </div>
             </div>
         </Authenticated>

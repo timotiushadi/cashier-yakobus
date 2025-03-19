@@ -8,7 +8,7 @@ export default function Item({
     handleDelete,
 }) {
     return (
-        <div className="w-52 flex flex-col items-center gap-2 border border-slate-400 shadow-lg rounded-lg p-4 relative">
+        <div className="w-48 flex flex-col items-center gap-2 border border-slate-400 shadow-lg rounded-lg p-4 relative">
             <div className="w-full h-32 bg-primary flex justify-center items-center rounded-md">
                 <BookImage color="white" />
             </div>

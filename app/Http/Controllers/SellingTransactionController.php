@@ -158,7 +158,7 @@ class SellingTransactionController extends Controller
             'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
         ]);
 
-        return Inertia::render('Backsite/Operational/Transaction/ProductSelling/Print', [
+        return Inertia::render('Backsite/Operational/Report/ProductSelling/Print', [
             'transaction' => $id
         ]);
     }

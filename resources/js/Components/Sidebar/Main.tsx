@@ -10,6 +10,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/Components/ui/sidebar";
+import { useForm } from "@inertiajs/react";
 import { ChevronUp, User2 } from "lucide-react";
 import menuData from "../../Data/Json/Menu.json";
 import {
@@ -22,6 +23,11 @@ import TooltipSidebar from "./TooltipSidebar";
 
 export default function AppSidebar({ role, user }) {
     const menu = menuData[role] || [];
+    const { post } = useForm();
+
+    const handleLogOut = () => {
+        post(route("logout"));
+    };
 
     return (
         <Sidebar>
@@ -92,18 +98,12 @@ export default function AppSidebar({ role, user }) {
                                     </a>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem>
-                                    <form
-                                        action={route("logout")}
-                                        method="post"
-                                        className="w-full"
+                                    <button
+                                        onClick={handleLogOut}
+                                        className="w-full text-left"
                                     >
-                                        <button
-                                            type="submit"
-                                            className="w-full text-left"
-                                        >
-                                            Log Out
-                                        </button>
-                                    </form>
+                                        Log Out
+                                    </button>
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>

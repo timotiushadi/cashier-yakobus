@@ -55,7 +55,7 @@ export function DataTable<TData, TValue>({
             <div className="flex justify-center">
                 <span className="font-bold text-2xl">Supplier list</span>
             </div>
-            <div className="flex justify-between py-4">
+            <div className="flex justify-between py-4 gap-2">
                 <Input
                     placeholder="Search Name of Supplier..."
                     value={
@@ -69,10 +69,10 @@ export function DataTable<TData, TValue>({
                     }
                     className="max-w-sm"
                 />
-                <div className="flex gap-2">
+                <div className="flex s">
                     {/* Create new button */}
                     <Link href={route("backsite.supplier.create")} className="">
-                        <Button>New Supplier</Button>
+                        <Button>New</Button>
                     </Link>
                     <Button
                         onClick={onRefresh}

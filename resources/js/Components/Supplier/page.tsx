@@ -28,7 +28,7 @@ const SupplierPage: React.FC = () => {
 
     if (loading) {
         return (
-            <div className="container mx-auto py-4">
+            <div className="mx-auto p-4">
                 <div className="flex flex-col space-y-4 items-center">
                     <span className="text-muted-foreground">Loading . . .</span>
                 </div>
@@ -41,7 +41,7 @@ const SupplierPage: React.FC = () => {
     }
 
     return (
-        <div className="container mx-auto py-4">
+        <div className="mx-auto py-4">
             <DataTable columns={columns} data={data} onRefresh={fetchData} />
         </div>
     );

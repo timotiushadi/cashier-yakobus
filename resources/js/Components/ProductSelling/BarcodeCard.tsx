@@ -54,7 +54,7 @@ export default function BarcodeCard({
     };
 
     return (
-        <div className="flex flex-col md:flex-row justify-between gap-4">
+        <div className="flex flex-row justify-between gap-4">
             <Button
                 className="bg-green-400 text-primary gap-1"
                 onClick={refocus}
@@ -72,12 +72,12 @@ export default function BarcodeCard({
                     <ScanBarcode color="#ffffff" size={20} />
                 )}
             </Button>
-            <div className="w-full">
+            <div className="w-full relative">
                 <TextInput
                     id="barcode"
                     type="text"
                     inputMode={isKeyboardEnabled ? "numeric" : "none"}
-                    className="block w-full"
+                    className="block w-full pr-10"
                     value={tempBarcode}
                     onChange={handleBarcodeChange}
                     onKeyDown={handleBarcodeKeyPress} // Trigger on Enter key press
@@ -86,27 +86,15 @@ export default function BarcodeCard({
                     disabled={loading}
                     autoComplete="off"
                 />
-                <InputError className="mt-2" message={errors} />
-            </div>
-            {/* Clear Button */}
-            <div className="flex items-center">
                 <button
-                    className="p-2 bg-primary rounded-lg text-md border text-white"
+                    className="absolute inset-y-0 right-0 flex items-center p-2 rounded-r-lg text-md border text-white"
                     onClick={() => setTempBarcode("")}
                     disabled={loading}
                 >
-                    <Delete color="#ff0000" />
+                    <Delete color="black" />
                 </button>
+                <InputError className="mt-2" message={errors} />
             </div>
-            <Button
-                className="gap-1"
-                type="submit"
-                onClick={handleBarcodeSubmit}
-                disabled={loading}
-            >
-                Search
-                <ScanSearch />
-            </Button>
         </div>
     );
 }

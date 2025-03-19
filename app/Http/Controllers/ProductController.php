@@ -418,7 +418,6 @@ class ProductController extends Controller
     {
 
         $month = $request->month;
-        $week = $request->week;
 
         // Fetch suppliers with their products
         $suppliers = Supplier::with(['product' => function ($query) {
@@ -452,7 +451,6 @@ class ProductController extends Controller
             'total_products' => $totalProducts,
             'not_selling' => $not_selling,
             'month' => $month,
-            'week' => $week,
         ]);
     }
 

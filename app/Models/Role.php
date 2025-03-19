@@ -22,8 +22,6 @@ class Role extends Model
         'updated_at'
     ];
 
-
-
     /**
      * The user that belong to the Role
      *

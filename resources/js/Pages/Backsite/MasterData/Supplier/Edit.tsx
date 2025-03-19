@@ -175,7 +175,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                 </Link>
                                 <Link
                                     as="button"
-                                    disabled={nextSupplierId > 75}
+                                    disabled={nextSupplierId > 76}
                                     href={route(
                                         "backsite.supplier.edit",
                                         nextSupplierId,
@@ -183,7 +183,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                 >
                                     <Button
                                         variant="secondary"
-                                        disabled={nextSupplierId > 75}
+                                        disabled={nextSupplierId > 76}
                                     >
                                         Next Supplier
                                     </Button>
@@ -415,21 +415,21 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                                 value={product.id.toString()}
                                             >
                                                 <AccordionTrigger>
-                                                    <div className="flex flex-row justify-stretch gap-4 w-full">
-                                                        <div>
+                                                    <div className="flex flex-row justify-stretch gap-4 w-full text-left">
+                                                        <div className="w-24">
                                                             {"[" +
                                                                 product.barcode +
                                                                 "]"}
                                                         </div>
-                                                        <div className="w-24 truncate ... ">
+                                                        <div className="w-36 truncate ... ">
                                                             {product.name}
                                                         </div>
-                                                        <div>
+                                                        <div className="w-20">
                                                             {
                                                                 product.selling_price
                                                             }
                                                         </div>
-                                                        <div>
+                                                        <div className="w-20">
                                                             {"Quota: " +
                                                                 product.barcode_quota}
                                                         </div>

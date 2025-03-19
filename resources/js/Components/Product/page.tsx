@@ -41,7 +41,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ auth }) => {
 
     if (loading) {
         return (
-            <div className="container mx-auto py-4">
+            <div className="mx-auto py-4">
                 <div className="flex flex-col space-y-4 items-center">
                     <span className="text-muted-foreground">Loading . . .</span>
                 </div>
@@ -54,7 +54,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ auth }) => {
     }
 
     return (
-        <div className="container mx-auto py-4">
+        <div className="mx-auto py-4">
             <DataTable
                 columns={columns(setData)}
                 data={data}
