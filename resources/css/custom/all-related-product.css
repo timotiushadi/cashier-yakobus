@@ -23,8 +23,8 @@
     }
 
     /* Adjust print grid layout */
-    .print:grid-cols-5 {
-        grid-template-columns: repeat(5, 1fr);
+    .print:grid-cols-6 {
+        grid-template-columns: repeat(6, 1fr);
     }
 
     /* Remove buttons and unnecessary elements in print */

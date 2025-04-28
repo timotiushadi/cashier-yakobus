@@ -38,7 +38,7 @@ export default function Selling({
                                 key={supplierId}
                                 className="supplier-container text-center"
                             >
-                                <div className="grid grid-cols-5 print:grid-cols-5">
+                                <div className="grid grid-cols-6 print:grid-cols-6">
                                     {Array.isArray(products) &&
                                         products.map((product, idx) => (
                                             <div
