@@ -8,6 +8,7 @@ import {
     AccordionTrigger,
 } from "@/Components/ui/accordion";
 import { Button } from "@/Components/ui/button";
+import { Checkbox } from "@/Components/ui/checkbox";
 import {
     Select,
     SelectContent,
@@ -19,7 +20,7 @@ import { Separator } from "@/Components/ui/separator";
 import { toast } from "@/hooks/use-toast";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Head, Link, useForm } from "@inertiajs/react";
-import { useEffect, useMemo } from "react";
+import axios from "axios";
 
 export default function ProductEdit({ auth, supplier, categories }) {
     const { data, setData, patch, errors, processing, recentlySuccessful } =
@@ -126,20 +127,6 @@ export default function ProductEdit({ auth, supplier, categories }) {
         const deductionRate = 1 - (parseFloat(charityRate) || 0) / 100; // Deduction based on charity rate
         return Math.floor(parsedPrice * deductionRate).toString();
     };
-
-    const updatedProducts = useMemo(() => {
-        return data.products.map((product) => ({
-            ...product,
-            return_price: calculateReturnPrice(
-                product.selling_price,
-                data.charity_rate,
-            ),
-        }));
-    }, [data.products, data.charity_rate]);
-
-    useEffect(() => {
-        setData("products", updatedProducts);
-    }, [updatedProducts]);
 
     return (
         <Authenticated
@@ -395,12 +382,29 @@ export default function ProductEdit({ auth, supplier, categories }) {
                         <div className="p-6 text-gray-900">
                             <section className="w-full">
                                 <header>
-                                    <h2 className="text-lg font-medium text-gray-900">
-                                        Product Information
-                                    </h2>
-                                    <p className="mt-1 text-sm text-gray-600">
-                                        Change product information.
-                                    </p>
+                                    <div className="flex justify-between items-center mb-2">
+                                        <h2 className="text-lg font-medium text-gray-900">
+                                            Product Information
+                                        </h2>
+                                        <p className="mt-1 text-sm text-gray-600">
+                                            Change product information.
+                                        </p>
+                                        <Button
+                                            variant="outline"
+                                            className="mt-4"
+                                            onClick={() =>
+                                                window.open(
+                                                    route(
+                                                        "backsite.supplier.export",
+                                                        supplier.id,
+                                                    ),
+                                                    "_blank",
+                                                )
+                                            }
+                                        >
+                                            Export Supplier Product Barcodes
+                                        </Button>
+                                    </div>
                                 </header>
                                 <Separator className="my-4" />
                                 <div>
@@ -409,349 +413,449 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                         collapsible
                                         className="w-full"
                                     >
-                                        {data.products.map((product) => (
-                                            <AccordionItem
-                                                key={product.id}
-                                                value={product.id.toString()}
-                                            >
-                                                <AccordionTrigger>
-                                                    <div className="flex flex-row justify-stretch gap-4 w-full text-left">
-                                                        <div className="w-24">
-                                                            {"[" +
-                                                                product.barcode +
-                                                                "]"}
-                                                        </div>
-                                                        <div className="w-36 truncate ... ">
-                                                            {product.name}
-                                                        </div>
-                                                        <div className="w-20">
-                                                            {
-                                                                product.selling_price
-                                                            }
-                                                        </div>
-                                                        <div className="w-20">
-                                                            {"Quota: " +
-                                                                product.barcode_quota}
-                                                        </div>
-                                                    </div>
-                                                </AccordionTrigger>
-                                                <AccordionContent>
-                                                    <form
-                                                        onSubmit={submitEditProduct(
-                                                            product,
-                                                        )}
+                                        {data.products.map(
+                                            (product) => (
+                                                console.log(product),
+                                                (
+                                                    <AccordionItem
+                                                        key={product.id}
+                                                        value={product.id.toString()}
                                                     >
-                                                        <div className="space-y-4">
-                                                            {/* Category Selection */}
-                                                            <div>
-                                                                <Select
-                                                                    value={product.category_id.toString()}
-                                                                    onValueChange={(
-                                                                        value,
-                                                                    ) => {
-                                                                        setData(
-                                                                            "products",
-                                                                            data.products.map(
-                                                                                (
-                                                                                    p,
-                                                                                ) =>
-                                                                                    p.id ===
-                                                                                    product.id
-                                                                                        ? {
-                                                                                              ...p,
-                                                                                              category_id:
-                                                                                                  value,
-                                                                                          }
-                                                                                        : p,
-                                                                            ),
-                                                                        );
-                                                                    }}
-                                                                >
-                                                                    <SelectTrigger>
-                                                                        <SelectValue placeholder="Select a category" />
-                                                                    </SelectTrigger>
-                                                                    <SelectContent>
-                                                                        {categories.map(
+                                                        <div className="flex items-center gap-4 px-2">
+                                                            {/* ✅ Checkbox to toggle is_selling */}
+                                                            <Checkbox
+                                                                checked={
+                                                                    !!product.is_selling
+                                                                } // true if 1, false if 0
+                                                                onCheckedChange={async (
+                                                                    checked,
+                                                                ) => {
+                                                                    const isSellingValue =
+                                                                        checked
+                                                                            ? "1"
+                                                                            : "0";
+                                                                    const updatedProducts =
+                                                                        data.products.map(
                                                                             (
-                                                                                category,
-                                                                            ) => (
-                                                                                <SelectItem
-                                                                                    key={
-                                                                                        category.id
-                                                                                    }
-                                                                                    value={category.id.toString()}
-                                                                                >
-                                                                                    {
-                                                                                        category.name
-                                                                                    }
-                                                                                </SelectItem>
-                                                                            ),
-                                                                        )}
-                                                                    </SelectContent>
-                                                                </Select>
-                                                            </div>
+                                                                                p,
+                                                                            ) =>
+                                                                                p.id ===
+                                                                                product.id
+                                                                                    ? {
+                                                                                          ...p,
+                                                                                          is_selling:
+                                                                                              checked
+                                                                                                  ? true
+                                                                                                  : false,
+                                                                                      }
+                                                                                    : p,
+                                                                        );
+                                                                    try {
+                                                                        const response =
+                                                                            await axios.patch(
+                                                                                route(
+                                                                                    "backsite.product.updateIsSelling",
+                                                                                    product.id,
+                                                                                ),
+                                                                                {
+                                                                                    is_selling:
+                                                                                        isSellingValue,
+                                                                                },
+                                                                            );
 
-                                                            {/* Product Name */}
-                                                            <div>
-                                                                <InputLabel
-                                                                    htmlFor={`name-${product.id}`}
-                                                                    value="Name"
-                                                                />
-                                                                <TextInput
-                                                                    id={`name-${product.id}`}
-                                                                    className="mt-1 block w-full"
-                                                                    onChange={(
-                                                                        e,
-                                                                    ) =>
-                                                                        setData(
-                                                                            "products",
-                                                                            data.products.map(
-                                                                                (
-                                                                                    p,
-                                                                                ) =>
-                                                                                    p.id ===
-                                                                                    product.id
-                                                                                        ? {
-                                                                                              ...p,
-                                                                                              name: e
-                                                                                                  .target
-                                                                                                  .value,
-                                                                                          }
-                                                                                        : p,
-                                                                            ),
-                                                                        )
-                                                                    }
-                                                                    value={
-                                                                        product.name
-                                                                    }
-                                                                    required
-                                                                    autoComplete="name"
-                                                                />
-                                                                <InputError
-                                                                    className="mt-2"
-                                                                    message={
-                                                                        errors[
-                                                                            `products.${product.id}.name`
-                                                                        ]
-                                                                    }
-                                                                />
-                                                            </div>
-
-                                                            <div className="flex flex-row justify-between gap-4">
-                                                                {/* Selling Price */}
-                                                                <div className="flex-1">
-                                                                    <InputLabel
-                                                                        htmlFor={`selling_price-${product.id}`}
-                                                                        value="Selling Price"
-                                                                    />
-                                                                    <TextInput
-                                                                        id={`selling_price-${product.id}`}
-                                                                        type="text"
-                                                                        className="mt-1 block w-full"
-                                                                        onChange={(
-                                                                            e,
-                                                                        ) => {
-                                                                            const newSellingPrice =
-                                                                                parseFloat(
-                                                                                    e.target.value.replace(
-                                                                                        /\D/g,
-                                                                                        "",
-                                                                                    ),
-                                                                                ) ||
-                                                                                0; // Remove non-numeric characters
-                                                                            const updatedProducts =
-                                                                                data.products.map(
-                                                                                    (
-                                                                                        p,
-                                                                                    ) => {
-                                                                                        if (
-                                                                                            p.id ===
-                                                                                            product.id
-                                                                                        ) {
-                                                                                            const calculatedReturnPrice =
-                                                                                                newSellingPrice -
-                                                                                                (newSellingPrice *
-                                                                                                    data.charity_rate) /
-                                                                                                    100;
-                                                                                            return {
-                                                                                                ...p,
-                                                                                                selling_price:
-                                                                                                    newSellingPrice,
-                                                                                                return_price:
-                                                                                                    calculatedReturnPrice, // Update return_price dynamically
-                                                                                            };
-                                                                                        }
-                                                                                        return p;
-                                                                                    },
-                                                                                );
-
+                                                                        if (
+                                                                            response.status ===
+                                                                            200
+                                                                        ) {
+                                                                            toast(
+                                                                                {
+                                                                                    title: "Success",
+                                                                                    description:
+                                                                                        "Product " +
+                                                                                        product.name +
+                                                                                        " updated successfully.",
+                                                                                    duration: 1500,
+                                                                                },
+                                                                            );
+                                                                            // Update local data state directly
                                                                             setData(
                                                                                 "products",
                                                                                 updatedProducts,
-                                                                            ); // Update state
-                                                                        }}
-                                                                        value={
+                                                                            );
+                                                                        } else {
+                                                                            toast(
+                                                                                {
+                                                                                    title: "Error",
+                                                                                    description:
+                                                                                        "Failed to update product.",
+                                                                                    duration: 1500,
+                                                                                    variant:
+                                                                                        "destructive",
+                                                                                },
+                                                                            );
+                                                                        }
+                                                                    } catch (error) {
+                                                                        console.error(
+                                                                            "Error updating is_selling:",
+                                                                            error,
+                                                                        );
+                                                                        toast({
+                                                                            title: "Error",
+                                                                            description:
+                                                                                "An error occurred while updating the product status.",
+                                                                            variant:
+                                                                                "destructive",
+                                                                            duration: 1500,
+                                                                        });
+                                                                    }
+                                                                }}
+                                                            />
+
+                                                            {/* 🔽 Accordion Trigger */}
+                                                            <AccordionTrigger className="flex-1">
+                                                                <div className="flex flex-row justify-stretch gap-4 w-full text-left">
+                                                                    <div>
+                                                                        {"[" +
+                                                                            product.barcode +
+                                                                            "]"}
+                                                                    </div>
+                                                                    <div className="w-48 truncate">
+                                                                        {
+                                                                            product.name
+                                                                        }
+                                                                    </div>
+                                                                    <div className="w-20">
+                                                                        {
                                                                             product.selling_price
                                                                         }
-                                                                        mask={{
-                                                                            alias: "numeric",
-                                                                            groupSeparator:
-                                                                                ",",
-                                                                            prefix: "Rp ",
-                                                                        }}
-                                                                    />
-                                                                    <InputError
-                                                                        className="mt-2"
-                                                                        message={
-                                                                            errors[
-                                                                                `products.${product.id}.selling_price`
-                                                                            ]
-                                                                        }
-                                                                    />
+                                                                    </div>
+                                                                    <div className="w-20">
+                                                                        {"Quota: " +
+                                                                            product.barcode_quota}
+                                                                    </div>
                                                                 </div>
-
-                                                                {/* Return Price */}
-                                                                <div>
-                                                                    <InputLabel
-                                                                        htmlFor={`return_price-${product.id}`}
-                                                                        value="Return Price"
-                                                                    />
-                                                                    <TextInput
-                                                                        id={`return_price-${product.id}`}
-                                                                        value={
-                                                                            product.return_price ||
-                                                                            ""
-                                                                        }
-                                                                        className="mt-1 block max-w-36 bg-slate-200 hover:cursor-not-allowed"
-                                                                        readOnly
-                                                                        mask={{
-                                                                            alias: "numeric",
-                                                                            groupSeparator:
-                                                                                ",",
-                                                                            prefix: "Rp ",
-                                                                        }}
-                                                                    />
-                                                                    <InputError
-                                                                        message={
-                                                                            errors[
-                                                                                `products.${product.id}.return_price`
-                                                                            ]
-                                                                        }
-                                                                        className="mt-2"
-                                                                    />
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="flex flex-row justify-between gap-4">
-                                                                {/* Barcode Quota */}
-                                                                <div className="flex-1">
-                                                                    <InputLabel
-                                                                        htmlFor={`barcode_quota-${product.id}`}
-                                                                        value="Barcode Quota"
-                                                                    />
-                                                                    <TextInput
-                                                                        id={`barcode_quota-${product.id}`}
-                                                                        type="text"
-                                                                        className="mt-1 block w-full text-right"
-                                                                        onChange={(
-                                                                            e,
-                                                                        ) =>
-                                                                            setData(
-                                                                                "products",
-                                                                                data.products.map(
-                                                                                    (
-                                                                                        p,
-                                                                                    ) =>
-                                                                                        p.id ===
-                                                                                        product.id
-                                                                                            ? {
-                                                                                                  ...p,
-                                                                                                  barcode_quota:
-                                                                                                      e
-                                                                                                          .target
-                                                                                                          .value,
-                                                                                              }
-                                                                                            : p,
-                                                                                ),
-                                                                            )
-                                                                        }
-                                                                        value={
-                                                                            product.barcode_quota
-                                                                        }
-                                                                    />
-                                                                    <InputError
-                                                                        className="mt-2"
-                                                                        message={
-                                                                            errors[
-                                                                                `products.${product.id}.barcode_quota`
-                                                                            ]
-                                                                        }
-                                                                    />
-                                                                </div>
-
-                                                                {/* Stock Quantity */}
-                                                                <div>
-                                                                    <InputLabel
-                                                                        htmlFor={`stock_quantity-${product.id}`}
-                                                                        value="Stock Quantity"
-                                                                    />
-                                                                    <TextInput
-                                                                        id={`stock_quantity-${product.id}`}
-                                                                        type="text"
-                                                                        className="mt-1 block max-w-28 text-right"
-                                                                        onChange={(
-                                                                            e,
-                                                                        ) =>
-                                                                            setData(
-                                                                                "products",
-                                                                                data.products.map(
-                                                                                    (
-                                                                                        p,
-                                                                                    ) =>
-                                                                                        p.id ===
-                                                                                        product.id
-                                                                                            ? {
-                                                                                                  ...p,
-                                                                                                  stock_quantity:
-                                                                                                      e
-                                                                                                          .target
-                                                                                                          .value,
-                                                                                              }
-                                                                                            : p,
-                                                                                ),
-                                                                            )
-                                                                        }
-                                                                        value={
-                                                                            product.stock_quantity
-                                                                        }
-                                                                    />
-                                                                    <InputError
-                                                                        className="mt-2"
-                                                                        message={
-                                                                            errors[
-                                                                                `products.${product.id}.stock_quantity`
-                                                                            ]
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </div>
-
-                                                            {/* Submit Button */}
-                                                            <div className="flex items-center gap-4 mt-4">
-                                                                <Button
-                                                                    disabled={
-                                                                        processing
-                                                                    }
-                                                                >
-                                                                    Update
-                                                                    Product
-                                                                </Button>
-                                                            </div>
+                                                            </AccordionTrigger>
                                                         </div>
-                                                    </form>
-                                                </AccordionContent>
-                                            </AccordionItem>
-                                        ))}
+                                                        <AccordionContent>
+                                                            <form
+                                                                onSubmit={submitEditProduct(
+                                                                    product,
+                                                                )}
+                                                            >
+                                                                <div className="space-y-4">
+                                                                    {/* Category Selection */}
+                                                                    <div>
+                                                                        <Select
+                                                                            value={product.category_id.toString()}
+                                                                            onValueChange={(
+                                                                                value,
+                                                                            ) => {
+                                                                                setData(
+                                                                                    "products",
+                                                                                    data.products.map(
+                                                                                        (
+                                                                                            p,
+                                                                                        ) =>
+                                                                                            p.id ===
+                                                                                            product.id
+                                                                                                ? {
+                                                                                                      ...p,
+                                                                                                      category_id:
+                                                                                                          value,
+                                                                                                  }
+                                                                                                : p,
+                                                                                    ),
+                                                                                );
+                                                                            }}
+                                                                        >
+                                                                            <SelectTrigger>
+                                                                                <SelectValue placeholder="Select a category" />
+                                                                            </SelectTrigger>
+                                                                            <SelectContent>
+                                                                                {categories.map(
+                                                                                    (
+                                                                                        category,
+                                                                                    ) => (
+                                                                                        <SelectItem
+                                                                                            key={
+                                                                                                category.id
+                                                                                            }
+                                                                                            value={category.id.toString()}
+                                                                                        >
+                                                                                            {
+                                                                                                category.name
+                                                                                            }
+                                                                                        </SelectItem>
+                                                                                    ),
+                                                                                )}
+                                                                            </SelectContent>
+                                                                        </Select>
+                                                                    </div>
+
+                                                                    {/* Product Name */}
+                                                                    <div>
+                                                                        <InputLabel
+                                                                            htmlFor={`name-${product.id}`}
+                                                                            value="Name"
+                                                                        />
+                                                                        <TextInput
+                                                                            id={`name-${product.id}`}
+                                                                            className="mt-1 block w-full"
+                                                                            onChange={(
+                                                                                e,
+                                                                            ) =>
+                                                                                setData(
+                                                                                    "products",
+                                                                                    data.products.map(
+                                                                                        (
+                                                                                            p,
+                                                                                        ) =>
+                                                                                            p.id ===
+                                                                                            product.id
+                                                                                                ? {
+                                                                                                      ...p,
+                                                                                                      name: e
+                                                                                                          .target
+                                                                                                          .value,
+                                                                                                  }
+                                                                                                : p,
+                                                                                    ),
+                                                                                )
+                                                                            }
+                                                                            value={
+                                                                                product.name
+                                                                            }
+                                                                            required
+                                                                            autoComplete="name"
+                                                                        />
+                                                                        <InputError
+                                                                            className="mt-2"
+                                                                            message={
+                                                                                errors[
+                                                                                    `products.${product.id}.name`
+                                                                                ]
+                                                                            }
+                                                                        />
+                                                                    </div>
+
+                                                                    <div className="flex flex-row justify-between gap-4">
+                                                                        {/* Selling Price */}
+                                                                        <div className="flex-1">
+                                                                            <InputLabel
+                                                                                htmlFor={`selling_price-${product.id}`}
+                                                                                value="Selling Price"
+                                                                            />
+                                                                            <TextInput
+                                                                                id={`selling_price-${product.id}`}
+                                                                                type="text"
+                                                                                className="mt-1 block w-full"
+                                                                                onChange={(
+                                                                                    e,
+                                                                                ) => {
+                                                                                    const newSellingPrice =
+                                                                                        parseFloat(
+                                                                                            e.target.value.replace(
+                                                                                                /\D/g,
+                                                                                                "",
+                                                                                            ),
+                                                                                        ) ||
+                                                                                        0; // Remove non-numeric characters
+                                                                                    const updatedProducts =
+                                                                                        data.products.map(
+                                                                                            (
+                                                                                                p,
+                                                                                            ) => {
+                                                                                                if (
+                                                                                                    p.id ===
+                                                                                                    product.id
+                                                                                                ) {
+                                                                                                    const calculatedReturnPrice =
+                                                                                                        newSellingPrice -
+                                                                                                        (newSellingPrice *
+                                                                                                            data.charity_rate) /
+                                                                                                            100;
+                                                                                                    return {
+                                                                                                        ...p,
+                                                                                                        selling_price:
+                                                                                                            newSellingPrice,
+                                                                                                        return_price:
+                                                                                                            calculatedReturnPrice, // Update return_price dynamically
+                                                                                                    };
+                                                                                                }
+                                                                                                return p;
+                                                                                            },
+                                                                                        );
+
+                                                                                    setData(
+                                                                                        "products",
+                                                                                        updatedProducts,
+                                                                                    ); // Update state
+                                                                                }}
+                                                                                value={
+                                                                                    product.selling_price
+                                                                                }
+                                                                                mask={{
+                                                                                    alias: "numeric",
+                                                                                    groupSeparator:
+                                                                                        ",",
+                                                                                    prefix: "Rp ",
+                                                                                }}
+                                                                            />
+                                                                            <InputError
+                                                                                className="mt-2"
+                                                                                message={
+                                                                                    errors[
+                                                                                        `products.${product.id}.selling_price`
+                                                                                    ]
+                                                                                }
+                                                                            />
+                                                                        </div>
+
+                                                                        {/* Return Price */}
+                                                                        <div>
+                                                                            <InputLabel
+                                                                                htmlFor={`return_price-${product.id}`}
+                                                                                value="Return Price"
+                                                                            />
+                                                                            <TextInput
+                                                                                id={`return_price-${product.id}`}
+                                                                                value={calculateReturnPrice(
+                                                                                    product.selling_price,
+                                                                                    data.charity_rate,
+                                                                                )}
+                                                                                className="mt-1 block max-w-36 bg-slate-200 hover:cursor-not-allowed"
+                                                                                readOnly
+                                                                                mask={{
+                                                                                    alias: "numeric",
+                                                                                    groupSeparator:
+                                                                                        ",",
+                                                                                    prefix: "Rp ",
+                                                                                }}
+                                                                            />
+
+                                                                            <InputError
+                                                                                message={
+                                                                                    errors[
+                                                                                        `products.${product.id}.return_price`
+                                                                                    ]
+                                                                                }
+                                                                                className="mt-2"
+                                                                            />
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div className="flex flex-row justify-between gap-4">
+                                                                        {/* Barcode Quota */}
+                                                                        <div className="flex-1">
+                                                                            <InputLabel
+                                                                                htmlFor={`barcode_quota-${product.id}`}
+                                                                                value="Barcode Quota"
+                                                                            />
+                                                                            <TextInput
+                                                                                id={`barcode_quota-${product.id}`}
+                                                                                type="text"
+                                                                                className="mt-1 block w-full text-right"
+                                                                                onChange={(
+                                                                                    e,
+                                                                                ) =>
+                                                                                    setData(
+                                                                                        "products",
+                                                                                        data.products.map(
+                                                                                            (
+                                                                                                p,
+                                                                                            ) =>
+                                                                                                p.id ===
+                                                                                                product.id
+                                                                                                    ? {
+                                                                                                          ...p,
+                                                                                                          barcode_quota:
+                                                                                                              e
+                                                                                                                  .target
+                                                                                                                  .value,
+                                                                                                      }
+                                                                                                    : p,
+                                                                                        ),
+                                                                                    )
+                                                                                }
+                                                                                value={
+                                                                                    product.barcode_quota
+                                                                                }
+                                                                            />
+                                                                            <InputError
+                                                                                className="mt-2"
+                                                                                message={
+                                                                                    errors[
+                                                                                        `products.${product.id}.barcode_quota`
+                                                                                    ]
+                                                                                }
+                                                                            />
+                                                                        </div>
+
+                                                                        {/* Stock Quantity */}
+                                                                        <div>
+                                                                            <InputLabel
+                                                                                htmlFor={`stock_quantity-${product.id}`}
+                                                                                value="Stock Quantity"
+                                                                            />
+                                                                            <TextInput
+                                                                                id={`stock_quantity-${product.id}`}
+                                                                                type="text"
+                                                                                className="mt-1 block max-w-28 text-right"
+                                                                                onChange={(
+                                                                                    e,
+                                                                                ) =>
+                                                                                    setData(
+                                                                                        "products",
+                                                                                        data.products.map(
+                                                                                            (
+                                                                                                p,
+                                                                                            ) =>
+                                                                                                p.id ===
+                                                                                                product.id
+                                                                                                    ? {
+                                                                                                          ...p,
+                                                                                                          stock_quantity:
+                                                                                                              e
+                                                                                                                  .target
+                                                                                                                  .value,
+                                                                                                      }
+                                                                                                    : p,
+                                                                                        ),
+                                                                                    )
+                                                                                }
+                                                                                value={
+                                                                                    product.stock_quantity
+                                                                                }
+                                                                            />
+                                                                            <InputError
+                                                                                className="mt-2"
+                                                                                message={
+                                                                                    errors[
+                                                                                        `products.${product.id}.stock_quantity`
+                                                                                    ]
+                                                                                }
+                                                                            />
+                                                                        </div>
+                                                                    </div>
+
+                                                                    {/* Submit Button */}
+                                                                    <div className="flex items-center gap-4 mt-4">
+                                                                        <Button
+                                                                            disabled={
+                                                                                processing
+                                                                            }
+                                                                        >
+                                                                            Update
+                                                                            Product
+                                                                        </Button>
+                                                                    </div>
+                                                                </div>
+                                                            </form>
+                                                        </AccordionContent>
+                                                    </AccordionItem>
+                                                )
+                                            ),
+                                        )}
                                     </Accordion>
                                 </div>
                             </section>

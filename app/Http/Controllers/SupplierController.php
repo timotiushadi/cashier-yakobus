@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\SupplierCreateRequest;
+use ZipArchive;
 use Inertia\Inertia;
 use App\Models\Product;
 use App\Models\Supplier;
 use Milon\Barcode\DNS1D;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use Illuminate\Http\Request;
-use App\Models\FutureProduct;
-use App\Models\FutureSupplier;
 use App\Models\ProductCategory;
 use Illuminate\Support\Facades\Log;
+use App\Http\Requests\SupplierCreateRequest;
 use App\Http\Requests\SupplierUpdateRequest;
 use App\Http\Requests\SupplierProductUpdateRequest;
 
@@ -261,6 +262,61 @@ class SupplierController extends Controller
             'supplier' => $id,
             'barcodes' => $barcodes
         ]);
+    }
+
+    public function exportSupplierProductBarcodes(Supplier $id)
+    {
+        $id->load('product');
+
+        // Define storage paths
+        $basePath = storage_path('app/barcode');
+        $tempFolder = "{$basePath}/supplier_{$id->id}";
+        $zipFilePath = "{$basePath}/supplier_{$id->id}_barcodes.zip";
+
+        // Make sure directories exist
+        File::ensureDirectoryExists($tempFolder);
+
+        $dns1d = new DNS1D();
+        $dns1d->setStorPath(storage_path('framework/barcodes'));
+
+        // 1️⃣ Generate barcodes for each product based on stock quantity
+        foreach ($id->product as $product) {
+            $total = max(1, (int) $product->stock_quantity);
+
+            for ($i = 1; $i <= $total; $i++) {
+                // Unique barcode number (add index to ensure uniqueness)
+                $uniqueCode = $product->barcode . str_pad($i, 4, '0', STR_PAD_LEFT);
+
+                // Clean filename (avoid special chars)
+                $safeName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $product->name);
+                $fileName = "{$safeName}_{$uniqueCode}.png";
+
+                // Generate barcode PNG (Base64 → binary)
+                $barcodePng = $dns1d->getBarcodePNG($uniqueCode, 'C128');
+                $imgPath = "{$tempFolder}/{$fileName}";
+
+                file_put_contents($imgPath, base64_decode($barcodePng));
+            }
+        }
+
+        // 2️⃣ Create ZIP archive
+        $zip = new ZipArchive();
+        if ($zip->open($zipFilePath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+            $files = File::allFiles($tempFolder);
+            foreach ($files as $file) {
+                $zip->addFile($file->getRealPath(), $file->getFilename());
+            }
+            $zip->close();
+        } else {
+            return response()->json(['error' => 'Failed to create ZIP file'], 500);
+        }
+
+        // 3️⃣ Clean up the temporary barcode PNGs
+        File::deleteDirectory($tempFolder);
+
+        // 4️⃣ Return response (optional: download)
+        // You can either return the path or trigger download
+        return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
 
     // API

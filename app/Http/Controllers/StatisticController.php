@@ -15,15 +15,13 @@ class StatisticController extends Controller
     public function apiStatisticGetTotalSelling()
     {
         try {
-            // Define a cache key
             $cacheKey = 'total_selling_last_6_months';
 
-            // Attempt to retrieve the cached data
             $totalSelling = Cache::remember($cacheKey, 60, function () {
-                return SellingPayment::selectRaw("MONTHNAME(created_at) as month, SUM(amount) as total")
+                return SellingPayment::selectRaw("MONTHNAME(created_at) as month, SUM(amount) as total, MIN(created_at) as min_created")
                     ->where('created_at', '>=', Carbon::now()->subMonths(6))
                     ->groupBy('month')
-                    ->orderByRaw("MIN(created_at) ASC") // Ensures months are sorted correctly
+                    ->orderByRaw("MIN(created_at) ASC")
                     ->get()
                     ->map(function ($item) {
                         return [
@@ -33,16 +31,21 @@ class StatisticController extends Controller
                     });
             });
 
+            $message = null;
+            if ($totalSelling->isEmpty() || $totalSelling->sum('total') === 0) {
+                $message = 'No transactions or data created in the last few months.';
+            }
+
             return response()->json([
-                'status' => 'success',
-                'data' => $totalSelling,
+                'status'  => 'success',
+                'message' => $message,
+                'data'    => $totalSelling,
             ], 200);
         } catch (\Throwable $e) {
-            // Log the error
             Log::error("Error fetching total selling transactions for the last 6 months: " . $e->getMessage());
 
             return response()->json([
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => 'An error occurred while fetching the total selling transactions. Please try again later.',
             ], 500);
         }
@@ -51,40 +54,42 @@ class StatisticController extends Controller
     public function apiStatisticGetTotalPaymentMethodLastSell()
     {
         try {
-            // Define a cache key
             $cacheKey = 'total_payment_method_last_sell';
 
-            // Attempt to retrieve the cached data
             $totalPaymentMethod = Cache::remember($cacheKey, 60, function () {
-                return SellingPayment::selectRaw("MONTHNAME(created_at) as month, payment_method, COUNT(*) as count")
+                return SellingPayment::selectRaw("MONTHNAME(created_at) as month, payment_method, COUNT(*) as count, MIN(created_at) as min_created")
                     ->where('created_at', '>=', Carbon::now()->subMonths(6))
                     ->groupBy('month', 'payment_method')
                     ->orderByRaw("MIN(created_at) ASC")
                     ->get()
-                    ->groupBy('month'); // Group results by month
+                    ->groupBy('month');
             });
 
-            // Format the data to remove the "month" key
+            // Format the data to remove the "month" key level on each item
             $formattedData = [];
             foreach ($totalPaymentMethod as $month => $methods) {
                 $formattedData[$month] = $methods->map(function ($item) {
                     return [
                         'payment_method' => $item->payment_method,
-                        'count' => $item->count
+                        'count'          => (int) $item->count,
                     ];
                 })->values();
             }
 
+            // Failsafe message
+            $isEmpty = empty($formattedData) || collect($formattedData)->flatten(1)->sum('count') === 0;
+            $message = $isEmpty ? 'No transactions or data created in the last few months.' : null;
+
             return response()->json([
-                'status' => 'success',
-                'data' => $formattedData,
+                'status'  => 'success',
+                'message' => $message,
+                'data'    => $formattedData,
             ], 200);
         } catch (\Throwable $e) {
-            // Log the error
             Log::error("Error fetching total payment method transactions: " . $e->getMessage());
 
             return response()->json([
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => 'An error occurred while fetching the total payment method transactions. Please try again later.',
             ], 500);
         }
@@ -93,44 +98,40 @@ class StatisticController extends Controller
     public function apiGetTotalTransaction()
     {
         try {
-            // Define a cache key
             $thisMonthCacheKey = 'total_transaction_this_month';
             $lastMonthCacheKey = 'total_transaction_last_month';
 
-            // Attempt to retrieve the cached data
-            $lastMonthTotalTransaction = Cache::remember($thisMonthCacheKey, 60, function () {
-                // Fetch the total transaction have been created from first record until last month
-                return SellingPayment::selectRaw("COUNT(*) as total")
-                    ->where('created_at', '>=', Carbon::now()->subMonths(1)->startOfMonth())
+            // Last month
+            $lastMonthTotalTransaction = Cache::remember($lastMonthCacheKey, 60, function () {
+                return (int) SellingPayment::where('created_at', '>=', Carbon::now()->subMonths(1)->startOfMonth())
                     ->where('created_at', '<', Carbon::now()->startOfMonth())
-                    ->first()
-                    ->total;
+                    ->count();
             });
 
-            // Attempt to retrieve the cached data
-            $thisMonthTotalTransaction = Cache::remember($lastMonthCacheKey, 60, function () {
-                // Fetch the total transaction have been created only this month
-                return SellingPayment::selectRaw("COUNT(*) as total")
-                    ->where('created_at', '>=', Carbon::now()->startOfMonth())
-                    ->first()
-                    ->total;
+            // This month
+            $thisMonthTotalTransaction = Cache::remember($thisMonthCacheKey, 60, function () {
+                return (int) SellingPayment::where('created_at', '>=', Carbon::now()->startOfMonth())
+                    ->count();
             });
 
-            // dd($thisMonthTotalTransaction, $lastMonthTotalTransaction);
+            $message = null;
+            if ($thisMonthTotalTransaction === 0 && $lastMonthTotalTransaction === 0) {
+                $message = 'No transactions or data created in the last few months.';
+            }
 
             return response()->json([
-                'status' => 'success',
-                'data' => [
+                'status'  => 'success',
+                'message' => $message,
+                'data'    => [
                     'this_month' => $thisMonthTotalTransaction,
                     'last_month' => $lastMonthTotalTransaction,
                 ],
             ], 200);
         } catch (\Throwable $e) {
-            // Log the error
             Log::error("Error fetching total transaction for the last 6 months: " . $e->getMessage());
 
             return response()->json([
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => 'An error occurred while fetching the total transaction. Please try again later.',
             ], 500);
         }
@@ -139,41 +140,36 @@ class StatisticController extends Controller
     public function apiGetTotalProduct()
     {
         try {
-            // Define a cache key
             $totalProductCacheKey = 'total_product';
-            $newProductCacheKey = 'new_product';
+            $newProductCacheKey   = 'new_product';
 
-            // Attempt to retrieve the cached data
             $totalProduct = Cache::remember($totalProductCacheKey, 60, function () {
-                // Fetch total product have been created from first record until current month
-                return Product::selectRaw("COUNT(*) as total")
-                    ->first()
-                    ->total;
+                return (int) Product::count();
             });
 
-            // Attempt to retrieve the cached data
             $newProduct = Cache::remember($newProductCacheKey, 60, function () {
-                // Fetch total product have been created last month
-                return Product::selectRaw("COUNT(*) as total")
-                    ->where('created_at', '>=', Carbon::now()->startOfMonth())
-                    ->first()
-                    ->total;
+                return (int) Product::where('created_at', '>=', Carbon::now()->startOfMonth())->count();
             });
+
+            $message = null;
+            if ($totalProduct === 0 && $newProduct === 0) {
+                $message = 'No products or data created in the last few months.';
+            }
 
             return response()->json([
-                'status' => 'success',
-                'data' => [
+                'status'  => 'success',
+                'message' => $message,
+                'data'    => [
                     'total_product' => $totalProduct,
-                    'new_product' => $newProduct,
+                    'new_product'   => $newProduct,
                 ],
             ], 200);
         } catch (\Throwable $e) {
-            // Log the error
-            Log::error("Error fetching total transaction for the last 6 months: " . $e->getMessage());
+            Log::error("Error fetching total product: " . $e->getMessage());
 
             return response()->json([
-                'status' => 'error',
-                'message' => 'An error occurred while fetching the total transaction. Please try again later.',
+                'status'  => 'error',
+                'message' => 'An error occurred while fetching the total product. Please try again later.',
             ], 500);
         }
     }
@@ -181,41 +177,36 @@ class StatisticController extends Controller
     public function apiGetTotalSupplier()
     {
         try {
-            // Define a cache key
             $totalSupplierCacheKey = 'total_supplier';
-            $newSupplierCacheKey = 'new_supplier';
+            $newSupplierCacheKey   = 'new_supplier';
 
-            // Attempt to retrieve the cached data
             $totalSupplier = Cache::remember($totalSupplierCacheKey, 60, function () {
-                // Fetch total product have been created from first record until current month
-                return Supplier::selectRaw("COUNT(*) as total")
-                    ->first()
-                    ->total;
+                return (int) Supplier::count();
             });
 
-            // Attempt to retrieve the cached data
             $newSupplier = Cache::remember($newSupplierCacheKey, 60, function () {
-                // Fetch total product have been created last month
-                return Supplier::selectRaw("COUNT(*) as total")
-                    ->where('created_at', '>=', Carbon::now()->startOfMonth())
-                    ->first()
-                    ->total;
+                return (int) Supplier::where('created_at', '>=', Carbon::now()->startOfMonth())->count();
             });
+
+            $message = null;
+            if ($totalSupplier === 0 && $newSupplier === 0) {
+                $message = 'No suppliers or data created in the last few months.';
+            }
 
             return response()->json([
-                'status' => 'success',
-                'data' => [
+                'status'  => 'success',
+                'message' => $message,
+                'data'    => [
                     'total_supplier' => $totalSupplier,
-                    'new_supplier' => $newSupplier,
+                    'new_supplier'   => $newSupplier,
                 ],
             ], 200);
         } catch (\Throwable $e) {
-            // Log the error
-            Log::error("Error fetching total transaction for the last 6 months: " . $e->getMessage());
+            Log::error("Error fetching total supplier: " . $e->getMessage());
 
             return response()->json([
-                'status' => 'error',
-                'message' => 'An error occurred while fetching the total transaction. Please try again later.',
+                'status'  => 'error',
+                'message' => 'An error occurred while fetching the total supplier. Please try again later.',
             ], 500);
         }
     }
@@ -223,19 +214,15 @@ class StatisticController extends Controller
     public function apiGetLastestSales()
     {
         try {
-            // Define cache keys
-            $todaySalesCacheKey = 'today_sales';
+            $todaySalesCacheKey  = 'today_sales';
             $latestSalesCacheKey = 'latest_sales';
 
-            // Attempt to retrieve the cached data for today's total sales
             $todaySales = Cache::remember($todaySalesCacheKey, 60, function () {
-                return SellingTransaction::whereDate('created_at', Carbon::today())
-                    ->count();
+                return (int) SellingTransaction::whereDate('created_at', Carbon::today())->count();
             });
 
-            // Attempt to retrieve the cached data for the 6 latest transactions
             $latestSales = Cache::remember($latestSalesCacheKey, 60, function () {
-                return SellingTransaction::with([
+                return SellingTransaction::whereDate('created_at', Carbon::today())->with([
                     'user:id,name,email',
                     'product_selling_transaction:product_id,selling_transaction_id,quantity',
                     'product:id,name',
@@ -246,25 +233,29 @@ class StatisticController extends Controller
                     ->take(6)
                     ->get()
                     ->map(function ($transaction) {
-                        // Convert created_at to 24-hour format
                         $transaction->formatted_time = Carbon::parse($transaction->created_at)->format('H:i');
                         return $transaction;
-                    });;
+                    });
             });
 
+            $message = null;
+            if ((int)$todaySales === 0 && ($latestSales->isEmpty() || $latestSales->count() === 0)) {
+                $message = 'No transactions or data created in the last few months.';
+            }
+
             return response()->json([
-                'status' => 'success',
-                'data' => [
+                'status'  => 'success',
+                'message' => $message,
+                'data'    => [
                     'today_sales' => $todaySales,
                     'latest_sales' => $latestSales,
                 ],
             ], 200);
         } catch (\Throwable $e) {
-            // Log the error
             Log::error("Error fetching latest sales data: " . $e->getMessage());
 
             return response()->json([
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => 'An error occurred while fetching the latest sales data. Please try again later.',
             ], 500);
         }

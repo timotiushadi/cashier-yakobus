@@ -150,7 +150,7 @@ class InSupplierProductTransactionController extends Controller
         $transactions = InSupplierProductTransaction::whereDate('created_at', Carbon::today())->with(['product:id,name', 'supplier:id,name'])->orderBy('supplier_id', 'asc')->get();
         // dd($transactions);
 
-        return Inertia::render('Backsite/Operational/Transaction/InSupplierProduct/Print', [
+        return Inertia::render('Backsite/Operational/Report/InSupplierProduct/Print', [
             'transactions' => $transactions
         ]);
     }
@@ -158,7 +158,7 @@ class InSupplierProductTransactionController extends Controller
     // API
     public function apiGetList()
     {
-        return InSupplierProductTransaction::with([
+        return InSupplierProductTransaction::whereDate('created_at', Carbon::today())->with([
             'product:id,name',
             'supplier:id,name',
         ])->orderBy('created_at', 'desc')->get();

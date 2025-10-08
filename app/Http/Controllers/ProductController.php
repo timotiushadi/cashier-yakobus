@@ -458,7 +458,9 @@ class ProductController extends Controller
     // API
     public function apiGetList()
     {
-        return Product::with(['supplier', 'product_category'])->get();
+        return Product::with(['supplier', 'product_category'])
+            ->orderby('supplier_id', 'asc')
+            ->get();
     }
 
     public function apiGetItem($barcode)

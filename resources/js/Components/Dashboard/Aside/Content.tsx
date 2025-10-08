@@ -100,7 +100,11 @@ export default function AsideContent() {
                         </div>
                     </CardTitle>
                     <CardDescription>
-                        Showing 6 recent sales today
+                        {totalTransactions.today_sales > 0
+                            ? "Showing last" +
+                              totalTransactions.today_sales +
+                              " transactions today"
+                            : "No transactions today"}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

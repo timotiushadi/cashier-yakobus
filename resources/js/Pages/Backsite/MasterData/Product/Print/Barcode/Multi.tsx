@@ -4,7 +4,7 @@ export default function Barcode({ product, barcodes }) {
     console.log("Product", product);
     console.log("Barcodes", barcodes);
     const formatRupiah = (number) => {
-        return `${parseInt(number, 10).toLocaleString("id-ID")},-`;
+        return `${parseInt(number, 10).toLocaleString("id-ID")}`;
     };
 
     // Function to trigger the print window
@@ -49,12 +49,12 @@ export default function Barcode({ product, barcodes }) {
                     key={product.id}
                     className="supplier-container text-center"
                 >
-                    <div className="grid grid-cols-5 print:grid-cols-5">
+                    <div className="grid grid-cols-6 print:grid-cols-6 ">
                         {Array.isArray(barcodes) &&
                             barcodes.map((data, index) => (
                                 <div
                                     key={index}
-                                    className="barcode-container border border-black px-1 text-center text-[8pt]"
+                                    className="barcode-container border border-black px-1 text-center text-[7pt]"
                                 >
                                     <div className="flex justify-between items-center mb-0.5">
                                         <div className="font-bold">
@@ -69,11 +69,11 @@ export default function Barcode({ product, barcodes }) {
                                         alt={`Barcode ${index + 1}`}
                                         className="w-full h-[12px] mx-auto"
                                     />
-                                    <div className="w-full flex justify-between gap-0.5 items-center mt-0.5 mb-0.5">
-                                        <div className="font-bold tracking-tighter truncate ...">
+                                    <div className="w-full flex justify-between gap-0.5 items-center mt-0.5 mb-0.5 font-bold">
+                                        <div className="tracking-tighter truncate ...">
                                             {product.name}
                                         </div>
-                                        <div className="font-bold">
+                                        <div className="">
                                             {product.supplier.id}
                                         </div>
                                     </div>

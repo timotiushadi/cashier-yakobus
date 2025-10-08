@@ -40,7 +40,7 @@ export default function BarcodeCard({
             } catch (error) {
                 setErrors("Failed to process the barcode. Try again.");
             } finally {
-                barcodeInputRef.current.focus();
+                refocus();
             }
         } else {
             setErrors("Barcode cannot be empty.");
@@ -77,7 +77,7 @@ export default function BarcodeCard({
                     <TextInput
                         id="barcode"
                         type="text"
-                        inputMode="none"
+                        inputMode="numeric"
                         className="block w-full"
                         value={tempBarcode}
                         onChange={handleBarcodeChange}
@@ -85,6 +85,7 @@ export default function BarcodeCard({
                         placeholder="Input the barcode or use scanner..."
                         ref={barcodeInputRef}
                         disabled={loading}
+                        autoComplete="off"
                     />
                     <InputError className="mt-2" message={errors} />
                 </div>

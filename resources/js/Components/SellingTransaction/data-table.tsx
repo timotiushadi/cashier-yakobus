@@ -78,7 +78,7 @@ export function DataTable<TData, TValue>({
                 <Input
                     placeholder="Search product name in transaction..."
                     value={
-                        (table
+                        (table 
                             .getColumn("product_selling_transaction")
                             ?.getFilterValue() as string) ?? ""
                     }
