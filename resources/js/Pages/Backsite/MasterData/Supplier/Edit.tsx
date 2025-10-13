@@ -425,8 +425,11 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                                             {/* ✅ Checkbox to toggle is_selling */}
                                                             <Checkbox
                                                                 checked={
-                                                                    !!product.is_selling
-                                                                } // true if 1, false if 0
+                                                                    product.is_selling ===
+                                                                        "1" ||
+                                                                    product.is_selling ===
+                                                                        1
+                                                                }
                                                                 onCheckedChange={async (
                                                                     checked,
                                                                 ) => {
@@ -445,8 +448,8 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                                                                           ...p,
                                                                                           is_selling:
                                                                                               checked
-                                                                                                  ? true
-                                                                                                  : false,
+                                                                                                  ? "1"
+                                                                                                  : "0",
                                                                                       }
                                                                                     : p,
                                                                         );

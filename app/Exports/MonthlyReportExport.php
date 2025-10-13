@@ -109,10 +109,8 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
     public function headings(): array
     {
         return [
-            // First Row (Main Headers)
-            ['Supplier', '', 'Product', 'Quantity', '', '', '', '', '', 'Price', '', 'Total', '', ''],
-            // Second Row (Detailed Headers)
-            ['ID', 'Name', '', 'In', 'Sesi-1', 'Sesi-2', 'Sesi-3', 'Sold', 'Return', 'Selling', '-10%', 'Bruto', 'Net(10% Charity)', 'Pay to Vendor']
+            ['Supplier', '', 'Product', 'Quantity', '', '', '', '', '', 'Price', '', 'Total', '', '', ''],
+            ['ID', 'Name', '', 'In', 'Sesi-1', 'Sesi-2', 'Sesi-3', 'Sold', 'Return', 'Selling', '-10%', 'Bruto', 'Net(10% Charity)', 'Pay to Vendor', 'Total Bruto Vendor']
         ];
     }
 
@@ -133,6 +131,7 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
         // dd($this->suppliers->toArray());
         $rows = [];
         $totalNet = 0;
+        $totalBruto = 0;
 
         foreach ($row['product'] as $index => $product) {
 
@@ -170,6 +169,7 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
             $soldQuantity = array_sum($sessionQuantities); // Total sold quantity across all sessions
             $bruto = $product['selling_price'] * $soldQuantity; // Bruto: Selling price * Sold quantity
             $net = $bruto * ((100 - $row['charity_rate']) / 100); // Net after 10% charity deduction
+            $totalBruto += $bruto; // Add to total bruto for the supplier
             $totalNet += $net; // Add to total net for the supplier
 
             // Add row for the current product
@@ -187,7 +187,8 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                 $product['return_price'], // Return Price
                 $bruto ?: '0', // Bruto
                 $net ?: '0', // Net
-                $index === count($row['product']) - 1 ? $totalNet : '' // Total Net only on the last row for the supplier
+                $index === count($row['product']) - 1 ? $totalNet : '', // Total Net only on the last row for the supplier
+                $index === count($row['product']) - 1 ? $totalBruto : '', // Total Bruto only on the last row for the supplier
             ];
         }
 
@@ -233,23 +234,86 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                 }
 
                 // Merge header cells
-                $sheet->mergeCells('A1:B1'); // Supplier (ID, Name)
-                $sheet->mergeCells('C1:C2'); // Product (merged across two rows)
-                $sheet->mergeCells('D1:I1'); // Quantity (In, Sesi 1, sesi 2, sesi 3, sold, return)
-                $sheet->mergeCells('J1:K1'); // Price (Selling, After Tribute)
-                $sheet->mergeCells('L1:N1'); // Total (To Church, To Pay)
+                $sheet->mergeCells('A1:B1');
+                $sheet->mergeCells('C1:C2');
+                $sheet->mergeCells('D1:I1');
+                $sheet->mergeCells('J1:K1');
+                $sheet->mergeCells('L1:O1'); // ðŸ”¹ ubah dari L1:N1 â†’ L1:O1
 
                 // Style merged cells
-                $sheet->getStyle('A1:N2')->getAlignment()->setHorizontal('center');
-                $sheet->getStyle('A1:N2')->getAlignment()->setVertical('center');
-                $sheet->getStyle('A1:N2')->getFont()->setBold(true);
+                $sheet->getStyle('A1:O2')->getAlignment()->setHorizontal('center');
+                $sheet->getStyle('A1:O2')->getAlignment()->setVertical('center');
+                $sheet->getStyle('A1:O2')->getFont()->setBold(true);
 
                 // Center align all data rows
-                $sheet->getStyle("A3:N" . ($rowCounter - 1))->getAlignment()->setVertical('center');
+                $sheet->getStyle("A3:O" . ($rowCounter - 1))->getAlignment()->setVertical('center');
+
                 $sheet->getStyle("A3:A" . ($rowCounter - 1))->getAlignment()->setHorizontal('center');
 
                 // Freeze pane
                 $sheet->freezePane('C3');
+
+                // ðŸ’° Format kolom harga & total sebagai Rupiah dengan Rp di kiri, angka di kanan
+                $currencyColumns = ['J', 'K', 'L', 'M', 'N', 'O'];
+                foreach ($currencyColumns as $col) {
+                    $range = "{$col}3:{$col}" . ($rowCounter - 1);
+
+                    // Format angka pakai "Rp" di kiri, angka kanan
+                    $sheet->getStyle($range)
+                        ->getNumberFormat()
+                        ->setFormatCode('"Rp" * #,##0');
+                    // Penjelasan:
+                    // "Rp" * -> Rp di kiri, lalu spasi fleksibel sebelum angka
+                    // #,##0  -> angka tanpa desimal
+                    // hasilnya Rp di kiri, angka rata kanan otomatis
+
+                    // Align horizontal kanan agar angka sejajar, Rp tetap di kiri
+                    $sheet->getStyle($range)
+                        ->getAlignment()
+                        ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+                }
+
+                // ðŸ”¹ Hitung total keseluruhan di kolom O
+                $lastDataRow = $rowCounter - 1; // Baris terakhir dari data supplier
+                $totalRow = $lastDataRow + 2;   // Sisakan satu baris kosong sebelum total
+
+                // Label di kolom N (sebelum kolom O)
+                $sheet->setCellValue("N{$totalRow}", 'TOTAL BRUTO KESELURUHAN');
+                $sheet->getStyle("N{$totalRow}")
+                    ->getFont()->setBold(true);
+                $sheet->getStyle("N{$totalRow}")
+                    ->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+
+                // Rumus Excel otomatis menjumlahkan kolom O
+                $sheet->setCellValue("O{$totalRow}", "=SUM(O3:O{$lastDataRow})");
+
+                // Format hasil total sama seperti format Rp di atas
+                $sheet->getStyle("O{$totalRow}")
+                    ->getNumberFormat()
+                    ->setFormatCode('"Rp" * #,##0');
+                $sheet->getStyle("O{$totalRow}")
+                    ->getFont()->setBold(true);
+                $sheet->getStyle("O{$totalRow}")
+                    ->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+
+                // Garis tebal di atas total keseluruhan
+                $sheet->getStyle("N{$totalRow}:O{$totalRow}")->applyFromArray([
+                    'borders' => [
+                        'top' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_MEDIUM,
+                            'color' => ['argb' => '000000'],
+                        ],
+                        'bottom' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                            'color' => ['argb' => '000000'],
+                        ],
+                    ],
+                ]);
+
+                $sheet->getStyle("N{$totalRow}:O{$totalRow}")
+                    ->getFill()
+                    ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                    ->getStartColor()->setARGB('FFD9D9D9'); // abu muda
 
                 // Autosize
                 // $sheet->setAutoSize(true);

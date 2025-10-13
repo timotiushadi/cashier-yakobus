@@ -284,18 +284,74 @@ class SupplierController extends Controller
             $total = max(1, (int) $product->stock_quantity);
 
             for ($i = 1; $i <= $total; $i++) {
-                // Unique barcode number (add index to ensure uniqueness)
-                $uniqueCode = $product->barcode . str_pad($i, 4, '0', STR_PAD_LEFT);
-
-                // Clean filename (avoid special chars)
                 $safeName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $product->name);
-                $fileName = "{$safeName}_{$uniqueCode}.png";
-
-                // Generate barcode PNG (Base64 → binary)
-                $barcodePng = $dns1d->getBarcodePNG($uniqueCode, 'C128');
+                $fileName = "{$safeName}_{$product->barcode}.png";
                 $imgPath = "{$tempFolder}/{$fileName}";
 
-                file_put_contents($imgPath, base64_decode($barcodePng));
+                // Step 1: Create barcode base (PNG)
+                $barcodeBase64 = $dns1d->getBarcodePNG($product->barcode, 'C128');
+                $barcodeData = base64_decode($barcodeBase64);
+                $barcode = imagecreatefromstring($barcodeData);
+
+                $width = imagesx($barcode);
+                $height = imagesy($barcode);
+
+                // 🟦 Customize margins and border
+                $margin = 10;         // space around barcode
+                $borderThickness = 2; // 1–3 looks clean
+                $extraTextHeight = 40;
+
+                // New canvas with margins + text space
+                $newWidth = $width + ($margin * 2);
+                $newHeight = $height + $extraTextHeight + ($margin * 2);
+
+                // Step 2: Create new canvas (extra height for text)
+                // $canvasHeight = $height + 40; // more space for name + price
+                $canvas = imagecreatetruecolor($newWidth, $newHeight);
+
+                // Colors
+                $white = imagecolorallocate($canvas, 255, 255, 255);
+                $black = imagecolorallocate($canvas, 0, 0, 0);
+
+                // Fill background
+                imagefilledrectangle($canvas, 0, 0, $newWidth, $newHeight, $white);
+
+                // 🟩 Draw border (top, bottom, left, right)
+                for ($i = 0; $i < $borderThickness; $i++) {
+                    imagerectangle($canvas, $i, $i, $newWidth - 1 - $i, $newHeight - 1 - $i, $black);
+                }
+
+                // Step 3: Copy barcode into canvas
+                imagecopy($canvas, $barcode, $margin, $margin + 20, 0, 0, $width, $height);
+
+                // Step 4: Add text
+                $font = storage_path('app/font/roboto.ttf'); // adjust if needed
+                $fontSize = 12;
+
+                // 1st line: price and barcode number
+                $priceText = number_format($product->selling_price, 0, ',', '.');
+                $topText = "{$priceText}        {$product->barcode}";
+                imagettftext($canvas, $fontSize, 0, $margin + 5, $margin + 15, $black, $font, $topText);
+
+                // 2nd line: product name and index
+                $fontSize = 12;
+                $maxWidth = $width - 60; // leave right margin
+                $productName = $product->name;
+                while (imagettfbbox($fontSize, 0, $font, $productName)[2] > $maxWidth) {
+                    $productName = mb_substr($productName, 0, -1);
+                }
+                if (strlen($productName) < strlen($product->name)) {
+                    $productName .= '...';
+                }
+                $bottomText = "{$productName}  {$i}";
+
+                // $bottomText = "{$product->name}  {$i}";
+                imagettftext($canvas, $fontSize, 0, $margin + 5, $newHeight - 1, $black, $font, $bottomText);
+
+                // Step 5: Save image
+                imagepng($canvas, $imgPath);
+                imagedestroy($barcode);
+                imagedestroy($canvas);
             }
         }
 
