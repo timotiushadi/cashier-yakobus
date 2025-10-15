@@ -9,6 +9,7 @@
         "@inertiajs/react": "^1.0.0",
         "@prettier/plugin-php": "0.22.2",
         "@tailwindcss/forms": "^0.5.3",
+        "@types/downloadjs": "^1.4.6",
         "@types/jquery": "^3.5.30",
         "@types/node": "^18.13.0",
         "@types/react": "^18.0.28",
@@ -55,6 +56,10 @@
         "cmdk": "^1.0.0",
         "date-fns": "^3.6.0",
         "dayjs": "^1.11.13",
+        "dom-to-image-more": "^3.7.1",
+        "downloadjs": "^1.4.7",
+        "file-saver": "^2.0.5",
+        "html-to-image": "^1.11.13",
         "html2canvas": "^1.4.1",
         "html2pdf.js": "^0.10.2",
         "inputmask": "^5.0.9",
@@ -67,6 +72,7 @@
         "recharts": "^2.15.1",
         "tailwind-merge": "^2.5.2",
         "tailwindcss-animate": "^1.0.7",
+        "typeface-roboto": "^1.1.13",
         "vaul": "^1.1.1"
     }
 }
