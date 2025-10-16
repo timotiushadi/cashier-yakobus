@@ -1,4 +1,6 @@
+import { saveAs } from "file-saver";
 import * as htmlToImage from "html-to-image";
+import JSZip from "jszip";
 import { useRef } from "react";
 import "../../../../../../../css/custom/all-related-product.css";
 
@@ -48,6 +50,100 @@ export default function Selling({
         }
     };
 
+    // 🧾 Export each supplier's products as ZIP
+    const exportBarcodesAsZip = async () => {
+        if (!barcodes) return;
+
+        await document.fonts.ready; // ensure fonts like Roboto are loaded
+
+        for (const [supplierId, products] of Object.entries(barcodes)) {
+            const zip = new JSZip();
+            const folder = zip.folder(`Supplier_${supplierId}`);
+
+            for (let i = 0; i < products.length; i++) {
+                const refKey = `${supplierId}-${i}`;
+                const node = productRefs.current[refKey];
+                if (!node) continue;
+
+                try {
+                    const dataUrl = await htmlToImage.toPng(node, {
+                        quality: 1,
+                        pixelRatio: 3,
+                        backgroundColor: "#ffffff",
+                        cacheBust: true,
+                        skipFonts: true,
+                    });
+
+                    // Convert base64 to Blob and add to ZIP
+                    const base64Data = dataUrl.split(",")[1];
+                    folder.file(`${products[i].product}.png`, base64Data, {
+                        base64: true,
+                    });
+
+                    // optional small delay for stability on large batches
+                    await new Promise((r) => setTimeout(r, 100));
+                } catch (err) {
+                    console.error(
+                        `Error exporting ${products[i].product}`,
+                        err,
+                    );
+                }
+            }
+
+            // Generate and download ZIP for this supplier
+            const content = await zip.generateAsync({ type: "blob" });
+            saveAs(content, `Supplier_${supplierId}_${month}.zip`);
+        }
+    };
+
+    // 🧾 Export ALL suppliers into one ZIP
+    const exportAllSuppliersAsZip = async () => {
+        if (!barcodes) return;
+
+        await document.fonts.ready; // Wait until Roboto is loaded
+
+        const zip = new JSZip();
+
+        for (const [supplierId, products] of Object.entries(barcodes)) {
+            const folder = zip.folder(`Supplier_${supplierId}`);
+
+            for (let i = 0; i < products.length; i++) {
+                const refKey = `${supplierId}-${i}`;
+                const node = productRefs.current[refKey];
+                if (!node) continue;
+
+                try {
+                    const dataUrl = await htmlToImage.toPng(node, {
+                        quality: 1,
+                        pixelRatio: 3,
+                        backgroundColor: "#ffffff",
+                        cacheBust: true,
+                        skipFonts: true, // ✅ prevents Roboto CORS issue
+                    });
+
+                    // Convert base64 to binary and add to ZIP
+                    const base64Data = dataUrl.split(",")[1];
+                    folder.file(`${products[i].product}.png`, base64Data, {
+                        base64: true,
+                    });
+
+                    // optional small delay for stability on large batches
+                    await new Promise((r) => setTimeout(r, 100));
+                } catch (err) {
+                    console.error(
+                        `Error exporting ${products[i].product}`,
+                        err,
+                    );
+                }
+            }
+        }
+
+        // Generate single ZIP for all suppliers
+        const zipName = `All_Suppliers_${month}.zip`;
+        const content = await zip.generateAsync({ type: "blob" });
+        saveAs(content, zipName);
+    };
+
     // Function to trigger the print window
     const handlePrint = () => {
         window.print();
@@ -70,19 +166,37 @@ export default function Selling({
                 >
                     Export as PNG
                 </button>
+                <button
+                    onClick={exportBarcodesAsZip}
+                    className="bg-green-500 text-white px-4 py-2 rounded-md"
+                >
+                    Export ZIP (Per Supplier)
+                </button>
+                <button
+                    onClick={exportAllSuppliersAsZip}
+                    className="bg-green-500 text-white px-4 py-2 rounded-md"
+                >
+                    Export All as ZIP
+                </button>
                 <div className="no-print">Total Product: {total_products}</div>
                 <div className="no-print">Not Selling: {not_selling}</div>
             </div>
-            <div className="container mx-auto">
+            <div
+                className="container supplier-container text-center
+          flex flex-col justify-start
+          bg-white mx-auto my-4
+          [width:210mm] [min-height:297mm] [padding:10mm]
+          print:page-break-before-always print:page-break-after-always"
+            >
                 {barcodes &&
                     typeof barcodes === "object" &&
                     Object.entries(barcodes).map(
                         ([supplierId, products], index) => (
                             <div
                                 key={supplierId}
-                                className="supplier-container text-center"
+                                className="supplier-container text-center "
                             >
-                                <div className="grid grid-cols-6 print:grid-cols-6">
+                                <div className="grid grid-cols-6 print:grid-cols-6 ">
                                     {Array.isArray(products) &&
                                         products.map((product, idx) => (
                                             <div
