@@ -22,6 +22,7 @@ import { toast } from "@/hooks/use-toast";
 import { Link } from "@inertiajs/react";
 import axios from "axios";
 import React, { useState } from "react";
+import PaginationControls from "../ui/PaginationControls";
 import {
     Select,
     SelectContent,
@@ -31,6 +32,7 @@ import {
 } from "../ui/select";
 import BarcodeSellingDialog from "./BarcodeSellingDialog";
 import ResetWithAlert from "./ResetWithAlert";
+import YearFilterButtons from "./YearFilterButton";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
@@ -43,12 +45,33 @@ export function DataTable<TData, TValue>({
     data,
     onRefresh,
 }: DataTableProps<TData, TValue>) {
-    const [columnFilters, setColumnFilters] =
-        React.useState<ColumnFiltersState>([]);
+    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [isUpdating, setIsUpdating] = useState(false);
+    const [yearFilter, setYearFilter] = useState<number | null>(null);
+    const [globalFilter, setGlobalFilter] = useState("");
+
+    const filteredData = React.useMemo(() => {
+        if (!yearFilter) return data;
+
+        return data.filter((item: any) => {
+            const barcode = item.barcode?.toString() || "";
+            const yearDigits = barcode.slice(1, 3);
+            const year = parseInt(`20${yearDigits}`, 10);
+            return year === yearFilter;
+        });
+    }, [data, yearFilter]);
+
+    const globalFilterFn = (row, columnId, filterValue) => {
+        const rawValue = row.getValue(columnId);
+        if (!rawValue) return false;
+
+        return String(rawValue)
+            .toLowerCase()
+            .includes(String(filterValue).toLowerCase());
+    };
 
     const table = useReactTable({
-        data,
+        data: filteredData,
         columns,
         getCoreRowModel: getCoreRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
@@ -56,7 +79,9 @@ export function DataTable<TData, TValue>({
         getFilteredRowModel: getFilteredRowModel(),
         state: {
             columnFilters,
+            globalFilter,
         },
+        onGlobalFilterChange: setGlobalFilter,
         autoResetPageIndex: false,
     });
 
@@ -159,19 +184,20 @@ export function DataTable<TData, TValue>({
                 <span className="font-bold text-2xl">Product list</span>
             </div>
             <div className="flex justify-between items-center py-4 gap-2">
-                <Input
-                    placeholder="Search Name of Product..."
-                    value={
-                        (table.getColumn("name")?.getFilterValue() as string) ??
-                        ""
-                    }
-                    onChange={(event) =>
-                        table
-                            .getColumn("name")
-                            ?.setFilterValue(event.target.value)
-                    }
-                    className="max-w-sm"
-                />
+                <div className="flex justify-between gap-4">
+                    <Input
+                        placeholder="Search Product / Supplier / Barcode..."
+                        value={globalFilter}
+                        onChange={(e) => setGlobalFilter(e.target.value)}
+                        className="w-72"
+                    />
+
+                    <YearFilterButtons
+                        data={data}
+                        yearFilter={yearFilter}
+                        onFilterChange={setYearFilter}
+                    />
+                </div>
                 <div className="flex gap-2">
                     <Link href={route("backsite.product.create")}>
                         <Button>New</Button>
@@ -285,24 +311,7 @@ export function DataTable<TData, TValue>({
                         </SelectContent>
                     </Select>
                 </div>
-                <div className="flex gap-2">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => table.previousPage()}
-                        disabled={!table.getCanPreviousPage()}
-                    >
-                        Previous
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => table.nextPage()}
-                        disabled={!table.getCanNextPage()}
-                    >
-                        Next
-                    </Button>
-                </div>
+                <PaginationControls table={table} />
             </div>
         </div>
     );

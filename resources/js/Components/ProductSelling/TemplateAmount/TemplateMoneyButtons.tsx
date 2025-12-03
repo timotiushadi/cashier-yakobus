@@ -11,12 +11,9 @@ export default function TemplateMoneyButtons({ setAmountReceived }) {
                     onClick={() =>
                         setAmountReceived((prevAmount) => prevAmount + amount)
                     }
-                    className="p-6 text-lg border rounded-lg bg-green-500 text-white font-semibold shadow hover:bg-green-600 transition duration-200"
+                    className="p-6 text-lg border rounded-lg bg-primary text-white font-semibold shadow hover:bg-green-600 transition duration-200"
                 >
-                    {new Intl.NumberFormat("id-ID", {
-                        style: "currency",
-                        currency: "IDR",
-                    }).format(amount)}
+                    {amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}
                 </Button>
             ))}
             <Button

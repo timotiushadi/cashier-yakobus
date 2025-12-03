@@ -13,6 +13,8 @@ class Supplier extends Model
     protected $table = 'supplier';
 
     protected $fillable = [
+        'year',
+        'no',
         'name',
         'contact',
         'address',

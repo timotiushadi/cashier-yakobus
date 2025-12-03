@@ -15,6 +15,7 @@ const SupplierPage: React.FC = () => {
             }
             const session = await response.json();
             setData(session);
+            console.log("Supplier: ", session);
         } catch (err: any) {
             setError(err.message || "An error occurred");
         } finally {

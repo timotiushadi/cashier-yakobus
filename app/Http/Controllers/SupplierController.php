@@ -42,6 +42,7 @@ class SupplierController extends Controller
                 'bca_account_number' => $validated['bca_account_number'],
                 'charity_rate' => $validated['charity_rate'],
                 'year' => $validated['year'],
+                'no' => $validated['no'],
             ]);
 
             Log::info('Supplier created successfully', [
@@ -380,5 +381,22 @@ class SupplierController extends Controller
     {
         // dd(Supplier::all());
         return Supplier::all();
+    }
+
+    public function apiAvailableNumbers()
+    {
+        // Let's say supplier.no ranges from 1–99 per year
+        $allNumbers = range(1, 100);
+
+        // Get all supplier numbers already used for this year
+        $usedNumbers = Supplier::where('year', 2026)->pluck('no')->toArray();
+
+        // Available = all - used
+        $available = array_values(array_diff($allNumbers, $usedNumbers));
+
+        return response()->json([
+            'year' => now()->year,
+            'numbers' => $available,
+        ]);
     }
 }

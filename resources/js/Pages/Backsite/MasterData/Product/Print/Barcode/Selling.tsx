@@ -4,12 +4,25 @@ import JSZip from "jszip";
 import { useRef } from "react";
 import "../../../../../../../css/custom/all-related-product.css";
 
-export default function Selling({
-    barcodes,
-    total_products,
-    not_selling,
-    month,
-}) {
+type Product = {
+    product: string;
+    selling_price: number | string;
+    barcode: string;
+    barcode_image: string;
+    supplier_no: string;
+};
+
+type Barcodes = {
+    [supplierId: string]: Product[];
+};
+
+interface SellingProps {
+    barcodes: Barcodes;
+    month: string;
+}
+
+export default function Selling({ barcodes, month }: SellingProps) {
+    console.log(barcodes);
     const formatRupiah = (number) => {
         return `${parseInt(number, 10).toLocaleString("id-ID")},-`;
     };
@@ -58,7 +71,8 @@ export default function Selling({
 
         for (const [supplierId, products] of Object.entries(barcodes)) {
             const zip = new JSZip();
-            const folder = zip.folder(`Supplier_${supplierId}`);
+            const supplierNo = products[0]?.supplier_no ?? supplierId;
+            const folder = zip.folder(`Supplier_${supplierNo}`);
 
             for (let i = 0; i < products.length; i++) {
                 const refKey = `${supplierId}-${i}`;
@@ -105,7 +119,9 @@ export default function Selling({
         const zip = new JSZip();
 
         for (const [supplierId, products] of Object.entries(barcodes)) {
-            const folder = zip.folder(`Supplier_${supplierId}`);
+            const supplierNo = products[0]?.supplier_no ?? supplierId;
+            const folder = zip.folder(`Supplier_${supplierNo}`);
+            console.log("Product:", products);
 
             for (let i = 0; i < products.length; i++) {
                 const refKey = `${supplierId}-${i}`;
@@ -178,15 +194,10 @@ export default function Selling({
                 >
                     Export All as ZIP
                 </button>
-                <div className="no-print">Total Product: {total_products}</div>
-                <div className="no-print">Not Selling: {not_selling}</div>
             </div>
             <div
-                className="container supplier-container text-center
-          flex flex-col justify-start
-          bg-white mx-auto my-4
-          [width:210mm] [min-height:297mm] [padding:10mm]
-          print:page-break-before-always print:page-break-after-always"
+                className="container supplier-container flex flex-col justify-start bg-white mx-auto [width:210mm] [min-height:297mm]
+                        print:page-break-before-always print:page-break-after-always"
             >
                 {barcodes &&
                     typeof barcodes === "object" &&
@@ -196,7 +207,7 @@ export default function Selling({
                                 key={supplierId}
                                 className="supplier-container text-center "
                             >
-                                <div className="grid grid-cols-6 print:grid-cols-6 ">
+                                <div className="grid grid-cols-7 print:grid-cols-7 ">
                                     {Array.isArray(products) &&
                                         products.map((product, idx) => (
                                             <div
@@ -206,35 +217,47 @@ export default function Selling({
                                                         `${supplierId}-${idx}`
                                                     ] = el)
                                                 }
-                                                className="barcode-container border border-black px-1 py-0.5 text-center bg-white"
-                                                style={{
-                                                    fontFamily:
-                                                        "Arial, sans-serif",
-                                                    fontSize: "8pt",
-                                                    color: "#000",
-                                                }}
+                                                className="barcode-container flex flex-row gap-0.5 border border-black px-1 bg-white shadow-sm print:shadow-none w-fit text-[7pt] mx-auto leading-none tracking-tighter"
                                             >
-                                                <div className="flex justify-between items-center mb-0.5">
-                                                    <div className="font-bold">
-                                                        {formatRupiah(
-                                                            product.selling_price,
-                                                        )}
+                                                <div className="py-1">
+                                                    {/* Harga */}
+                                                    <div className="flex flex-col gap-0.5">
+                                                        <div className="flex justify-between">
+                                                            {/* Barcode number */}
+                                                            <div className="text-gray-800 font-bold text-start tracking-normal">
+                                                                {
+                                                                    product.barcode
+                                                                }
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="text-start w-14 truncate">
+                                                            {product.product}
+                                                        </div>
+
+                                                        <div className="flex justify-between flex-row text-start font-bold text-black text-[9pt] items-center">
+                                                            <div>
+                                                                {Math.round(
+                                                                    (Number(
+                                                                        product.selling_price,
+                                                                    ) || 0) /
+                                                                        1000,
+                                                                ) + "K"}
+                                                            </div>
+
+                                                            <div className="text-gray-500 text-[7pt]">
+                                                                {`${product.supplier_no}/I`}
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                    <div>{product.barcode}</div>
                                                 </div>
+
+                                                {/* QR or Barcode image */}
                                                 <img
                                                     src={`data:image/png;base64,${product.barcode_image}`}
                                                     alt={`Barcode ${idx + 1}`}
-                                                    className="w-full h-[12px] mx-auto"
+                                                    className="w-[40px] h-[40px] mx-auto my-auto object-contain p-1"
                                                 />
-                                                <div className="w-full flex justify-between gap-0.5 items-center mt-0.5">
-                                                    <div className="font-bold tracking-tighter truncate ...">
-                                                        {product.product}
-                                                    </div>
-                                                    <div>
-                                                        {supplierId}/{month}
-                                                    </div>
-                                                </div>
                                             </div>
                                         ))}
                                 </div>

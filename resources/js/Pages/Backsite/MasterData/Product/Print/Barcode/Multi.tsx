@@ -1,8 +1,6 @@
 import "../../../../../../../css/custom/all-related-product.css";
 
 export default function Barcode({ product, barcodes }) {
-    console.log("Product", product);
-    console.log("Barcodes", barcodes);
     const formatRupiah = (number) => {
         return `${parseInt(number, 10).toLocaleString("id-ID")}`;
     };
@@ -58,9 +56,9 @@ export default function Barcode({ product, barcodes }) {
                                 >
                                     <div className="flex justify-between items-center mb-0.5">
                                         <div className="font-bold">
-                                            {formatRupiah(
-                                                product.selling_price,
-                                            )}
+                                            {Math.round(
+                                                product.selling_price / 1000,
+                                            ) + "K"}
                                         </div>
                                         <div>{product.barcode}</div>
                                     </div>

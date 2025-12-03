@@ -17,8 +17,12 @@ return new class extends Migration
             $table->foreignId('supplier_id')->constrained('supplier')->onUpdate('CASCADE')->onDelete('CASCADE');
             $table->foreignId('product_id')->constrained('product')->onUpdate('CASCADE')->onDelete('CASCADE');
             $table->unsignedTinyInteger('sold_quantity');
-            $table->decimal('total_amount', 20, 0, true);
-            $table->decimal('profit_amount', 20, 0, true);
+            $table->unsignedTinyInteger('real_quantity');
+            $table->tinyInteger('differences_quantity');
+            $table->decimal('sold_bruto', 20, 0);
+            $table->decimal('real_bruto', 20, 0);
+            $table->decimal('differences_bruto', 20, 0);
+            $table->string('declaration', 32)->default('-');
             $table->timestamps();
         });
     }

@@ -13,6 +13,7 @@ import { MoreHorizontal } from "lucide-react";
 // Define the shape of your product data
 export type Supplier = {
     id: string;
+    year: number;
     name: string;
     contact: string;
     address: string;
@@ -27,16 +28,43 @@ export const columns: ColumnDef<Supplier>[] = [
         header: "ID",
     },
     {
+        accessorKey: "no",
+        header: "No",
+    },
+    {
+        accessorKey: "year",
+        header: "Year",
+        filterFn: "yearEquals",
+    },
+    {
         accessorKey: "name",
         header: "Name",
     },
     {
         accessorKey: "contact",
         header: "Contact",
+        cell: ({ row }) => {
+            const supplier = row.original;
+
+            return (
+                <div className="w-24" title={supplier.contact}>
+                    {supplier.contact}
+                </div>
+            );
+        },
     },
     {
         accessorKey: "address",
         header: "Address",
+        cell: ({ row }) => {
+            const supplier = row.original;
+
+            return (
+                <div className="w-36" title={supplier.address}>
+                    {supplier.address}
+                </div>
+            );
+        },
     },
     {
         accessorKey: "charity_rate",

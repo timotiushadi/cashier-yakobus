@@ -17,6 +17,8 @@ class Product extends Model
     protected $table = 'product';
 
     protected $fillable = [
+        'year',
+        'product_no',
         'supplier_id',
         'category_id',
         'name',

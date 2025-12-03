@@ -21,6 +21,8 @@ import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import { Link } from "@inertiajs/react";
 import React, { useState } from "react";
+import { ButtonGroup } from "../ui/button-group";
+import PaginationControls from "../ui/PaginationControls";
 import BarcodeAlertDialog from "./BarcodeAlertDialog";
 
 interface DataTableProps<TData, TValue> {
@@ -48,6 +50,11 @@ export function DataTable<TData, TValue>({
         state: {
             columnFilters,
         },
+        filterFns: {
+            yearEquals: (row, columnId, filterValue) => {
+                return row.getValue(columnId) === filterValue;
+            },
+        },
     });
 
     return (
@@ -56,20 +63,65 @@ export function DataTable<TData, TValue>({
                 <span className="font-bold text-2xl">Supplier list</span>
             </div>
             <div className="flex justify-between py-4 gap-2">
-                <Input
-                    placeholder="Search Name of Supplier..."
-                    value={
-                        (table.getColumn("name")?.getFilterValue() as string) ??
-                        ""
-                    }
-                    onChange={(event) =>
-                        table
-                            .getColumn("name")
-                            ?.setFilterValue(event.target.value)
-                    }
-                    className="max-w-sm"
-                />
-                <div className="flex s">
+                <div className="flex justify-between gap-4">
+                    <Input
+                        placeholder="Search Name of Supplier..."
+                        value={
+                            (table
+                                .getColumn("name")
+                                ?.getFilterValue() as string) ?? ""
+                        }
+                        onChange={(event) =>
+                            table
+                                .getColumn("name")
+                                ?.setFilterValue(event.target.value)
+                        }
+                        className="w-64"
+                    />
+                    <ButtonGroup>
+                        <Button
+                            variant={
+                                !table.getColumn("year")?.getFilterValue()
+                                    ? "default"
+                                    : "outline"
+                            }
+                            onClick={() =>
+                                table
+                                    .getColumn("year")
+                                    ?.setFilterValue(undefined)
+                            }
+                        >
+                            All
+                        </Button>
+                        <Button
+                            variant={
+                                table.getColumn("year")?.getFilterValue() ===
+                                2025
+                                    ? "default"
+                                    : "outline"
+                            }
+                            onClick={() =>
+                                table.getColumn("year")?.setFilterValue(2025)
+                            }
+                        >
+                            2025
+                        </Button>
+                        <Button
+                            variant={
+                                table.getColumn("year")?.getFilterValue() ===
+                                2026
+                                    ? "default"
+                                    : "outline"
+                            }
+                            onClick={() =>
+                                table.getColumn("year")?.setFilterValue(2026)
+                            }
+                        >
+                            2026
+                        </Button>
+                    </ButtonGroup>
+                </div>
+                <div className="flex gap-2">
                     {/* Create new button */}
                     <Link href={route("backsite.supplier.create")} className="">
                         <Button>New</Button>
@@ -138,24 +190,7 @@ export function DataTable<TData, TValue>({
             </div>
             <div className="flex justify-between py-4">
                 <BarcodeAlertDialog />
-                <div className="flex justify-between space-x-2 ">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => table.previousPage()}
-                        disabled={!table.getCanPreviousPage()}
-                    >
-                        Previous
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => table.nextPage()}
-                        disabled={!table.getCanNextPage()}
-                    >
-                        Next
-                    </Button>
-                </div>
+                <PaginationControls table={table} />
             </div>
         </div>
     );

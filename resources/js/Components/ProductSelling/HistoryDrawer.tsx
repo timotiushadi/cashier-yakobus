@@ -20,7 +20,7 @@ HistoryDrawer.propTypes = {
 export default function HistoryDrawer({ session, user_id }) {
     return (
         <Drawer>
-            <DrawerTrigger className="w-72 flex justify-center rounded-lg items-center bg-primary text-white font-semibold gap-2">
+            <DrawerTrigger className="w-72 flex justify-center rounded-md items-center bg-primary text-white font-semibold gap-2">
                 History
                 <History />
             </DrawerTrigger>

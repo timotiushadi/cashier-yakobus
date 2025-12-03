@@ -17,8 +17,12 @@ class OutSupplierProductTransaction extends Model
         'supplier_id',
         'product_id',
         'sold_quantity',
-        'total_amount',
-        'profit_amount',
+        'real_quantity',
+        'differences_quantity',
+        'sold_bruto',
+        'real_bruto',
+        'differences_bruto',
+        'declaration'
     ];
 
     protected $date = [

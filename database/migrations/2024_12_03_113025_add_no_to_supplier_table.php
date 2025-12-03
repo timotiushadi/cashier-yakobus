@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('supplier', function (Blueprint $table) {
-            $table->unsignedSmallInteger('no')->nullable()->after('id')->unique();
+            $table->unsignedSmallInteger('no')->nullable()->after('id');
         });
     }
 

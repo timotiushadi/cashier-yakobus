@@ -20,6 +20,7 @@ use App\Http\Requests\ProductUpdateRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Milon\Barcode\DNS2D;
 
 class ProductController extends Controller
 {
@@ -31,7 +32,7 @@ class ProductController extends Controller
     public function create()
     {
         $category = ProductCategory::all();
-        $supplier = Supplier::all();
+        $supplier = Supplier::where('year', date('Y')+1)->get();
 
         return Inertia::render('Backsite/MasterData/Product/Create', [
             'categories' => $category,
@@ -52,7 +53,7 @@ class ProductController extends Controller
             ]);
 
             // Generate barcode
-            $barcode = $this->generateBarcode($validated['supplier_id']);
+            $barcode = $this->generateBarcode($validated['supplier_no'], $validated['year']);
 
             // Create the product
             $product = Product::create([
@@ -72,6 +73,7 @@ class ProductController extends Controller
                 'product_id' => $product->id,
                 'user_id' => auth()->id(),
                 'supplier_id' => $validated['supplier_id'],
+                'supplier_no' => $validated['supplier_no'],
             ]);
 
             return back()->with([
@@ -81,7 +83,7 @@ class ProductController extends Controller
             // Log error details
             Log::error("Failed to create product", [
                 'user_id' => auth()->id(),
-                'supplier_id' => $validated['supplier_id'],
+                'supplier_no' => $validated['supplier_no'],
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -283,7 +285,7 @@ class ProductController extends Controller
             // Generate barcodes
             for ($i = 1; $i <= $validated['count']; $i++) {
                 try {
-                    $barcodes[] = (new DNS1D)->getBarcodePNG($id->barcode, 'C128');
+                    $barcodes[] = (new DNS2D)->getBarcodePNG($id->barcode, 'QRCODE');
                 } catch (\Throwable $e) {
                     Log::error("Error generating barcode for product ID {$id->id} on iteration {$i}: {$e->getMessage()}");
                 }
@@ -425,9 +427,6 @@ class ProductController extends Controller
             $query->where('is_selling', true);
         }])->get();
 
-        $totalProducts = Product::where('is_selling', 1)->count();
-        $not_selling = Product::where('is_selling', 0)->count();
-
         $barcodes = [];
 
         foreach ($suppliers as $supplier) {
@@ -435,10 +434,11 @@ class ProductController extends Controller
                 // Iterate for the total count of `barcode_quota`
                 for ($i = 0; $i < $product->barcode_quota; $i++) {
                     $barcodes[$supplier->id][] = [
-                        'supplier' => $supplier->name,
+                        'supplier_name' => $supplier->name,
+                        'supplier_no' => $supplier->no,
                         'product' => $product->name,
                         'barcode' => $product->barcode,
-                        'barcode_image' => (new DNS1D)->getBarcodePNG($product->barcode, 'C128'), // Assuming this is a valid barcode
+                        'barcode_image' => (new DNS2D)->getBarcodePNG($product->barcode, 'QRCODE,H'), // Assuming this is a valid barcode
                         'selling_price' => $product->selling_price,
                         'id' => $product->id,
                     ];
@@ -447,10 +447,7 @@ class ProductController extends Controller
         }
 
         return Inertia::render('Backsite/MasterData/Product/Print/Barcode/Selling', [
-            'supplier' => $suppliers,
             'barcodes' => $barcodes,
-            'total_products' => $totalProducts,
-            'not_selling' => $not_selling,
             'month' => $month,
         ]);
     }
@@ -465,30 +462,13 @@ class ProductController extends Controller
 
     public function apiGetItem($barcode)
     {
-        // $data = $this->measureExecutionTime(
-        //     function () use ($barcode) {
-
-        //         $product = Product::select(['id', 'name', 'selling_price', 'stock_quantity', 'is_selling', 'supplier_id', 'category_id'])->where('barcode', $barcode)->with(['supplier:id,name', 'product_category:id,name'])->first();
-        //         if ($product) {
-        //             return response()->json($product);
-        //         } else {
-        //             return response()->json(['error' => 'Product not found'], 404);
-        //         }
-        //     }
-        // );
-
-        // return response()->json([
-        //     'transactions' => $data['result'],
-        //     'time' => $data['execution_time'],
-        // ], 200); // Return as JSON
-
         // Improved with caching
         $data = $this->measureExecutionTime(function () use ($barcode) {
             // Try to get product details from cache
             $product = Cache::remember("product_{$barcode}", 600, function () use ($barcode) {
-                return Product::select(['id', 'name', 'selling_price', 'supplier_id', 'category_id'])
+                return Product::select(['id', 'name', 'selling_price', 'supplier_id', 'category_id', 'barcode'])
                     ->where('barcode', $barcode)
-                    ->with(['supplier:id,name', 'product_category:id,name'])
+                    ->with(['supplier:id,no,name', 'product_category:id,name'])
                     ->first();
             });
 
@@ -507,7 +487,8 @@ class ProductController extends Controller
             // Add stock quantity dynamically
             $product->stock_quantity = $stock;
 
-            return response()->json($product);
+            // return response()->json($product);
+            return $product;
         });
 
         return response()->json([
@@ -522,27 +503,36 @@ class ProductController extends Controller
     }
 
     // Function here
-    function generateBarcode($supplierId)
+    function generateBarcode($supplierNo, $supplierYear )
     {
         try {
-            // Find the latest product for the supplier
-            $lastProduct = Product::where('supplier_id', $supplierId)
-                ->orderBy('id', 'desc') // Assuming `id` is sequential
+            // Year prefix starts at 1 for 2025 (2025→1, 2026→2, etc.)
+            $yearPrefix = max(1, $supplierYear - 2024);
+
+            // Last two digits of year (e.g. 2026 -> 26)
+            $yearSuffix = substr($supplierYear, -2);
+
+            // 🧩 Find last product for the given supplier number
+            $lastProduct = Product::whereHas('supplier', function ($query) use ($supplierNo, $supplierYear) {
+                $query->where('year',$supplierYear)->
+                        where('no', $supplierNo);
+            })
+                ->orderBy('id', 'desc')
                 ->first();
 
-            // Determine the next sequential number
+            // Determine next sequence
             $nextSequence = $lastProduct
                 ? intval(substr($lastProduct->barcode, -3)) + 1
-                : 1; // Start at 1 if no products exist
+                : 1;
 
-            // Generate the barcode: "125" + supplier ID (padded to 2 digits) + sequence (padded to 4 digits)
-            $barcode = sprintf('125%02d%03d', $supplierId, $nextSequence);
+            // Format: [yearPrefix][yearSuffix][supplierNo(2d)][sequence(3d)]
+            $barcode = sprintf('%d%s%02d%03d', $yearPrefix, $yearSuffix, $supplierNo, $nextSequence);
 
-            Log::info("Generated barcode for supplier ID {$supplierId}: {$barcode}");
+            Log::info("Generated barcode for supplier ID {$supplierNo} ({$supplierYear}): {$barcode}");
 
             return $barcode;
         } catch (\Throwable $e) {
-            Log::error("Error generating barcode for supplier ID {$supplierId}: {$e->getMessage()}");
+            Log::error("Error generating barcode for supplier ID {$supplierNo}: {$e->getMessage()}");
             throw new \Exception('Failed to generate barcode. Please try again.');
         }
     }

@@ -173,48 +173,54 @@ export const columns = (
         },
     },
     {
-        accessorKey: "id",
-        header: "ID",
+        accessorKey: "supplier.no",
+        header: () => (
+            <div className="w-8">
+                <span>No Vendor</span>
+            </div>
+        ),
     },
     {
         accessorKey: "supplier.name",
         header: "Supplier",
+        filterFn: "includesString",
         cell: ({ row }) => {
             const supplier = row.original.supplier;
 
-            return (
-                <span>
-                    {supplier.name}[{supplier.id}]
-                </span>
-            );
+            return <p className="truncate max-w-28">{supplier.name}</p>;
         },
     },
     {
         accessorKey: "name",
         header: "Name",
+        filterFn: "includesString",
+        cell: ({ row }) => {
+            return <p className="truncate max-w-32">{row.original.name}</p>;
+        },
     },
     {
-        accessorKey: "product_category.name",
-        header: "Category",
+        accessorKey: "barcode",
+        header: "Barcode",
+        filterFn: "includesString",
     },
     {
         accessorKey: "barcode_quota",
-        header: "Barcode Quota",
+        header: "QR Quota",
     },
     {
         accessorKey: "selling_price",
         header: "Selling Price",
         cell: ({ row }) => {
             return (
-                <span className="text-green-500 font-medium">
+                <p className="text-green-500 font-medium">
                     {row.original.selling_price}
-                </span>
+                </p>
             );
         },
     },
     {
         accessorKey: "stock_quantity",
-        header: "Stock Quantity",
+        header: () => <div className="w-8">Stock</div>,
         cell: ({ row }) => {
             const stockQuantity = row.original.stock_quantity;
 

@@ -2,11 +2,7 @@
     "methods": [
         {
             "id": 1,
-            "name": "Cash/Tunai"
-        },
-        {
-            "id": 2,
-            "name": "Transfer"
+            "name": "Tunai"
         },
         {
             "id": 3,

@@ -22,14 +22,15 @@ class SupplierCreateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|unique:supplier,name',
-            'contact' => 'required|unique:supplier,contact',
+            'name' => 'required|string',
+            'contact' => 'required|numeric',
             'address' => 'required',
             'is_special' => 'required|boolean',
             'bca_account_name' => 'required|string|max:255',
             'bca_account_number' => 'required|numeric|max_digits:10',
             'charity_rate' => 'required|integer|min:0|max:10',
             'year' => 'required|integer|min:2000',
+            'no' => 'required|integer',
         ];
     }
 
@@ -37,10 +38,10 @@ class SupplierCreateRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama pemasok wajib diisi.',
-            'name.unique' => 'Nama pemasok sudah terdaftar, gunakan nama lain.',
+            'name.string' => 'Nama pemasok harus berupa teks.',
 
             'contact.required' => 'Kontak pemasok wajib diisi.',
-            'contact.unique' => 'Kontak ini sudah digunakan oleh pemasok lain.',
+            'contact.numeric' => 'Kontak pemasok harus berupa angka.',
 
             'address.required' => 'Alamat pemasok wajib diisi.',
 
@@ -63,6 +64,9 @@ class SupplierCreateRequest extends FormRequest
             'year.required' => 'Tahun wajib diisi.',
             'year.integer' => 'Tahun harus berupa angka.',
             'year.min' => 'Tahun tidak boleh kurang dari 2000.',
+
+            'no.required' => 'Nomor pemasok wajib diisi.',
+            'no.integer' => 'Nomor pemasok harus berupa angka.',
         ];
     }
 }

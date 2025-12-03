@@ -15,6 +15,7 @@ use App\Http\Controllers\SellingSessionController;
 use App\Http\Controllers\SellingTransactionController;
 use App\Http\Controllers\ProductSellingTransactionController;
 use App\Http\Controllers\InSupplierProductTransactionController;
+use App\Http\Controllers\OutSupplierProductTransactionController;
 use App\Http\Controllers\ProductSellingTransactionPageController;
 use App\Models\ProductSellingTransaction;
 
@@ -64,6 +65,13 @@ Route::name('frontsite.')->middleware(['auth', 'verified'])->group(function () {
         Route::prefix('/product')->name('product.')->group(function () {
             Route::get('/input', [InSupplierProductTransactionController::class, 'input'])->name('input');
             Route::post('/update', [InSupplierProductTransactionController::class, 'update'])->name('update');
+        });
+    });
+
+    Route::prefix('/out')->name("out.")->group(function () {
+        Route::prefix('/product')->name('product.')->group(function () {
+            Route::get('/input', [OutSupplierProductTransactionController::class, 'input'])->name('input');
+            Route::post('/store', [OutSupplierProductTransactionController::class, 'store'])->name('store');
         });
     });
 });
@@ -125,7 +133,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::post('/store', [SupplierController::class, 'store'])->name('store');
         Route::get('/edit/{id}', [SupplierController::class, 'edit'])->name('edit');
         Route::get('/export/{id}', [SupplierController::class, 'exportSupplierProductBarcodes'])->name('export');
-        Route::patch('/update/{id}', [SupplierController::class, 'update'])->name('update');
+        Route::patch('/update/{supplier}', [SupplierController::class, 'update'])->name('update');
         Route::patch('/update-product/{id}', [SupplierController::class, 'updateSupplierProduct'])->name('update.product');
         Route::delete('/delete/{id}', [SupplierController::class, 'delete'])->name('delete');
         Route::prefix('/print')->name('print.')->group(function () {

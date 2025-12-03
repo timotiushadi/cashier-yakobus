@@ -1,9 +1,12 @@
-import InputError from "@/Components/InputError";
-import InputLabel from "@/Components/InputLabel";
 import BarcodeCard from "@/Components/InSupplierProductTransaction/BarcodeCard";
 import ButtonWithAlert from "@/Components/InSupplierProductTransaction/ConfirmButton";
 import HistoryCard from "@/Components/InSupplierProductTransaction/HistoryCard";
-import TextInput from "@/Components/TextInput";
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "@/Components/ui/accordion";
 import { Button } from "@/Components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
@@ -127,7 +130,7 @@ export default function Index({ auth }) {
             const response = await axios.get(
                 route("api.product.item", barcode),
             );
-            const product = response.data.transactions.original;
+            const product = response.data.transactions;
             console.log("Product details:", product);
 
             // Create a product object to add to the cart
@@ -139,8 +142,10 @@ export default function Index({ auth }) {
                 total_price: parseFloat(product.selling_price), // initial total price is price * quantity
                 supplier: {
                     id: product.supplier.id,
+                    no: product.supplier.no,
                     name: product.supplier.name,
                 },
+                barcode: product.barcode,
             };
 
             // Add the new product to the cart using addToCart logic
@@ -202,22 +207,35 @@ export default function Index({ auth }) {
             <Head title="Today Procurement" />
 
             {history.length > 0 && (
-                <div className="px-4 mb-4">
-                    <div className="rounded-lg bg-white p-4 text-center">
-                        <div className="font-semibold text-lg bg-primary text-white py-2 px-4 mb-2 rounded-lg">
-                            {/* TOday by date history */}
-                            History - {new Date().toLocaleDateString("id-ID")}
-                        </div>
-                        <div className="w-full flex flex-row gap-2 overflow-x-auto">
-                            {history.map((item, index) => (
-                                <HistoryCard
-                                    item={item}
-                                    refresh={fetchHistory}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                </div>
+                <Accordion
+                    type="single"
+                    collapsible
+                    className="px-4 mb-4 w-full max-h-[500px] overflow-y-auto"
+                >
+                    <AccordionItem
+                        value={new Date().toLocaleDateString("id-ID")}
+                    >
+                        <AccordionTrigger>
+                            <div className=" w-full rounded-lg bg-white p-4 text-center">
+                                <div className="font-semibold text-lg bg-primary text-white py-2 px-4 mb-2 rounded-lg">
+                                    {/* TOday by date history */}
+                                    History -{" "}
+                                    {new Date().toLocaleDateString("id-ID")}
+                                </div>
+                            </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="p-4 space-y-6">
+                            <div className="w-full flex flex-row gap-2 overflow-x-auto">
+                                {history.map((item, index) => (
+                                    <HistoryCard
+                                        item={item}
+                                        refresh={fetchHistory}
+                                    />
+                                ))}
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                </Accordion>
             )}
 
             {/* Barcode Card */}
@@ -231,160 +249,191 @@ export default function Index({ auth }) {
             </div>
 
             <form onSubmit={handleSendTransaction}>
-                <div className="w-full mb-4 gap-4 flex justify-between px-4 flex-col lg:flex-row">
+                <div
+                    className="
+                        w-full mb-4 gap-4 px-4 
+                        flex flex-col lg:flex-row
+                        md:flex-row md:items-stretch"
+                >
                     {/* Left Section */}
-                    <div className="w-full lg:w-[70%] rounded-lg bg-white border p-4">
+                    <div
+                        className="
+                        w-full lg:w-[70%] md:w-[80%]
+                        rounded-lg bg-white border p-4
+                        shadow-sm flex flex-col"
+                    >
                         {/* Card Heading */}
-                        <h4 className="font-medium text-center text-xl text-muted-foreground leading-none mb-2">
+                        <h4 className="font-medium text-center text-xl text-muted-foreground leading-none mb-3">
                             List
                         </h4>
-                        <div className="max-h-[400px] h-full overflow-y-auto">
+
+                        {/* List Items - Compact Horizontal Scroll */}
+                        <div
+                            className="
+                            flex gap-4 py-2 px-1 overflow-x-auto
+                            scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100
+                            md:flex-row md:overflow-x-auto"
+                        >
                             {cart.length === 0 ? (
-                                <div className="flex justify-center items-center min-h-full ">
-                                    <h4 className="text-gray-300 font-medium my-4">
-                                        No item here, please add using scanner
-                                        or input barcode in Barcode Field
+                                <div className="flex justify-center items-center w-full min-h-[180px] md:min-h-[250px]">
+                                    <h4 className="text-gray-400 font-medium text-center">
+                                        No item here — please scan or input a
+                                        barcode.
                                     </h4>
                                 </div>
                             ) : (
-                                cart.map((product, index) => (
-                                    <div
-                                        key={product.id}
-                                        className="grid grid-cols-6 text-base gap-4 w-full border rounded-md p-4 bg-white shadow-sm mb-4 items-center"
-                                    >
-                                        {/* Supplier Name */}
-                                        <div className="font-semibold text-md  text-center ">
-                                            {product.supplier.name}
-                                        </div>
-
-                                        {/* Product Name */}
-                                        <div className="font-semibold text-md text-center">
-                                            {product.name}
-                                        </div>
-
-                                        {/* Price */}
-                                        <div className="flex flex-col items-center space-y-1 ">
-                                            <InputLabel
-                                                htmlFor={`price-${index}`}
-                                                value="Price"
-                                            />
-                                            <h4
-                                                id={`price-${index}`}
-                                                className="text-gray-700 font-medium"
+                                cart.map(
+                                    (product, index) => (
+                                        console.log(product),
+                                        (
+                                            <div
+                                                key={product.id}
+                                                className="min-w-[180px] max-w-[200px]
+                                                md:w-[calc(33.333%-1rem)] 
+                                                flex-shrink-0 bg-white border rounded-lg
+                                                shadow-sm hover:shadow-md
+                                                transition-all p-3"
                                             >
-                                                {formatRupiah(
-                                                    product.selling_price,
-                                                )}
-                                            </h4>
-                                        </div>
+                                                {/* Header */}
+                                                <div className="flex flex-col items-center mb-2 border-b pb-1">
+                                                    <h4 className="font-semibold text-sm p-2 rounded-lg truncate bg-red-600 text-white">
+                                                        {product.name}
+                                                    </h4>
+                                                    <span className="text-xs text-gray-500 truncate max-w-24">
+                                                        {product.supplier.name}
+                                                    </span>
+                                                </div>
 
-                                        {/* Quantity */}
-                                        <div className="flex flex-col items-center space-y-1 ">
-                                            <InputLabel
-                                                htmlFor={`quantity-${index}`}
-                                                value="Quantity"
-                                            />
-                                            <div className="flex flex-row items-center gap-2">
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    className="w-8 h-8"
-                                                    onClick={() =>
-                                                        handleQuantityChange(
-                                                            index,
-                                                            product.quantity -
-                                                                1,
-                                                        )
-                                                    }
-                                                    disabled={
-                                                        product.quantity <= 1
-                                                    }
-                                                >
-                                                    -
-                                                </Button>
-                                                <TextInput
-                                                    id={`quantity-${index}`}
-                                                    type="number"
-                                                    min={1}
-                                                    className="text-xs w-14 text-center"
-                                                    value={product.quantity}
-                                                    onChange={(e) =>
-                                                        handleQuantityChange(
-                                                            index,
-                                                            parseInt(
-                                                                e.target.value,
-                                                            ),
-                                                        )
-                                                    }
-                                                    required
-                                                />
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    className="w-8 h-8"
-                                                    onClick={() =>
-                                                        handleQuantityChange(
-                                                            index,
-                                                            product.quantity +
-                                                                1,
-                                                        )
-                                                    }
-                                                >
-                                                    +
-                                                </Button>
+                                                {/* Barcode */}
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <span className="text-gray-500">
+                                                        Barcode:
+                                                    </span>
+                                                    <span className="font-mono text-[12px] bg-gray-100 px-2 py-0.5 rounded text-gray-700">
+                                                        {product.barcode}
+                                                    </span>
+                                                </div>
+
+                                                {/* Price & Quantity */}
+                                                <div className="space-y-2 text-sm">
+                                                    <div className="flex justify-between">
+                                                        <span className="text-gray-500">
+                                                            Price:
+                                                        </span>
+                                                        <span className="font-medium">
+                                                            {formatRupiah(
+                                                                product.selling_price,
+                                                            )}
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="flex justify-between items-center">
+                                                        <span className="text-gray-500">
+                                                            Qty:
+                                                        </span>
+                                                        <div className="flex items-center gap-2">
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="sm"
+                                                                className="w-6 h-6 text-xs"
+                                                                onClick={() =>
+                                                                    handleQuantityChange(
+                                                                        index,
+                                                                        product.quantity -
+                                                                            1,
+                                                                    )
+                                                                }
+                                                                disabled={
+                                                                    product.quantity <=
+                                                                    1
+                                                                }
+                                                            >
+                                                                -
+                                                            </Button>
+                                                            <input
+                                                                type="number"
+                                                                min={1}
+                                                                value={
+                                                                    product.quantity
+                                                                }
+                                                                onChange={(e) =>
+                                                                    handleQuantityChange(
+                                                                        index,
+                                                                        parseInt(
+                                                                            e
+                                                                                .target
+                                                                                .value,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                                className="w-10 text-center border rounded text-xs py-0.5"
+                                                            />
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="sm"
+                                                                className="w-6 h-6 text-xs"
+                                                                onClick={() =>
+                                                                    handleQuantityChange(
+                                                                        index,
+                                                                        product.quantity +
+                                                                            1,
+                                                                    )
+                                                                }
+                                                            >
+                                                                +
+                                                            </Button>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="flex justify-between border-t pt-2">
+                                                        <span className="text-gray-500">
+                                                            Total:
+                                                        </span>
+                                                        <span className="font-semibold text-gray-800">
+                                                            {formatRupiah(
+                                                                product.total_price,
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                {/* Delete Button */}
+                                                <div className="flex justify-end mt-3">
+                                                    <Button
+                                                        variant="destructive"
+                                                        size="sm"
+                                                        className="bg-red-500 text-white px-2 py-1 flex items-center gap-1"
+                                                        onClick={() =>
+                                                            handleDelete(index)
+                                                        }
+                                                    >
+                                                        <img
+                                                            src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS10cmFzaC0yIj48cGF0aCBkPSJNMyA2aDE4Ii8+PHBhdGggZD0iTTE5IDZ2MTRjMCAxLTEgMi0yIDJIN2MtMSAwLTItMS0yLTJWNiIvPjxwYXRoIGQ9Ik04IDZWNGMwLTEgMS0yIDItMmg0YzEgMCAyIDEgMiAydjIiLz48bGluZSB4MT0iMTAiIHgyPSIxMCIgeTE9IjExIiB5Mj0iMTciLz48bGluZSB4MT0iMTQiIHgyPSIxNCIgeTE9IjExIiB5Mj0iMTciLz48L3N2Zz4="
+                                                            className="w-4 h-4"
+                                                            alt="delete"
+                                                        />
+                                                    </Button>
+                                                </div>
                                             </div>
-                                            <InputError className="mt-1 text-red-500" />
-                                        </div>
-
-                                        {/* Total Price */}
-                                        <div className="flex flex-col items-center space-y-1">
-                                            <InputLabel
-                                                htmlFor={`totalPrice-${index}`}
-                                                value="Total"
-                                            />
-                                            <h4
-                                                id={`totalPrice-${index}`}
-                                                className="text-gray-700 font-medium"
-                                            >
-                                                {formatRupiah(
-                                                    product.total_price,
-                                                )}
-                                            </h4>
-                                        </div>
-
-                                        {/* Delete Button */}
-                                        <div className="flex justify-center">
-                                            <Button
-                                                variant="destructive"
-                                                className="bg-red-500 text-white p-3 rounded-md 1"
-                                                onClick={() =>
-                                                    handleDelete(index)
-                                                }
-                                            >
-                                                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS10cmFzaC0yIj48cGF0aCBkPSJNMyA2aDE4Ii8+PHBhdGggZD0iTTE5IDZ2MTRjMCAxLTEgMi0yIDJIN2MtMSAwLTItMS0yLTJWNiIvPjxwYXRoIGQ9Ik04IDZWNGMwLTEgMS0yIDItMmg0YzEgMCAyIDEgMiAydjIiLz48bGluZSB4MT0iMTAiIHgyPSIxMCIgeTE9IjExIiB5Mj0iMTciLz48bGluZSB4MT0iMTQiIHgyPSIxNCIgeTE9IjExIiB5Mj0iMTciLz48L3N2Zz4=" />
-                                            </Button>
-                                        </div>
-                                    </div>
-                                ))
+                                        )
+                                    ),
+                                )
                             )}
                         </div>
                     </div>
                     {/* Right Section */}
-                    <div className="w-full lg:w-[30%] space-y-4">
-                        {/* Submit Button Card */}
-                        <div className="rounded-lg bg-white border p-4 space-y-4">
-                            <div>
-                                <ButtonWithAlert
-                                    formData={{
-                                        items: cart,
-                                    }}
-                                    resetForm={() => {
-                                        setCart([]);
-                                        setTemp({ barcode: "" });
-                                    }}
-                                    refresh={fetchHistory}
-                                />
-                            </div>
+                    <div className="w-full lg:w-[30%] md:w-[20%] flex flex-col">
+                        <div className="rounded-lg bg-white border p-4 space-y-4 shadow-sm h-full flex flex-col justify-center">
+                            <ButtonWithAlert
+                                formData={{ items: cart }}
+                                resetForm={() => {
+                                    setCart([]);
+                                    setTemp({ barcode: "" });
+                                }}
+                                refresh={fetchHistory}
+                            />
                         </div>
                     </div>
                 </div>

@@ -27,6 +27,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ auth }) => {
             }
             const products = await response.json();
             setData(products);
+            console.log(products);
         } catch (err: any) {
             setError(err.message || "An error occurred");
         } finally {

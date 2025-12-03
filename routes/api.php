@@ -1,18 +1,19 @@
 <?php
 
-use App\Http\Controllers\InSupplierProductTransactionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SupplierController;
+use App\Models\InSupplierProductTransaction;
+use App\Http\Controllers\StatisticController;
 use App\Http\Controllers\PermissionController;
-use App\Http\Controllers\ProductSellingTransactionController;
 use App\Http\Controllers\SellingSessionController;
 use App\Http\Controllers\SellingTransactionController;
-use App\Http\Controllers\StatisticController;
-use App\Models\InSupplierProductTransaction;
+use App\Http\Controllers\ProductSellingTransactionController;
+use App\Http\Controllers\InSupplierProductTransactionController;
+use App\Http\Controllers\OutSupplierProductTransactionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -57,6 +58,7 @@ Route::prefix('/stats')->name('api.stats.')->group(function () {
 
 Route::prefix('/supplier')->name('api.supplier.')->group(function () {
     Route::get('/list', [SupplierController::class, 'apiGetList'])->name('list');
+    Route::get('/available-number', [SupplierController::class, 'apiAvailableNumbers'])->name('available-number');
 });
 
 Route::prefix('/permission')->name('api.permission.')->group(function () {
@@ -74,6 +76,11 @@ Route::prefix('/role')->name('api.role.')->group(function () {
 Route::prefix('/in')->name('api.in.')->group(function () {
     Route::get('/supplier-product', [InSupplierProductTransactionController::class, 'apiGetList'])->name('list');
     Route::get('/history', [InSupplierProductTransactionController::class, 'apiGetTodayHistory'])->name('history');
+});
+
+Route::prefix('/out')->name('api.out.')->group(function () {
+    Route::get('/supplier', [OutSupplierProductTransactionController::class, 'apiGetList'])->name('list');
+    Route::get('/today', [OutSupplierProductTransactionController::class, 'apiGetTodayRecap'])->name('today');
 });
 
 Route::prefix('/front')->name('api.front.')->group(function () {

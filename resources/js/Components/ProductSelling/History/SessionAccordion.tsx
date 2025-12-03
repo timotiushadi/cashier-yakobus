@@ -59,34 +59,6 @@ export default function SessionAccordion({ session, user_id }) {
                                             Sales Summary
                                         </h4>
                                         <p>
-                                            <strong>Total Transactions:</strong>{" "}
-                                            {
-                                                fetchedSessions[sessionItem.id]
-                                                    .length
-                                            }
-                                        </p>
-                                        <p>
-                                            <strong>
-                                                Total Quantity Sold:
-                                            </strong>{" "}
-                                            {fetchedSessions[
-                                                sessionItem.id
-                                            ].reduce((total, transaction) => {
-                                                return (
-                                                    total +
-                                                    transaction.product_selling_transaction.reduce(
-                                                        (qtySum, product) =>
-                                                            qtySum +
-                                                            parseInt(
-                                                                product.quantity,
-                                                                10,
-                                                            ),
-                                                        0,
-                                                    )
-                                                );
-                                            }, 0)}
-                                        </p>
-                                        <p>
                                             <strong>Total Amount:</strong>{" "}
                                             {formatRupiah(
                                                 fetchedSessions[

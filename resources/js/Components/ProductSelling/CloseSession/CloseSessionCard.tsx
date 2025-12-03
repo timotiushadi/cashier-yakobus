@@ -103,20 +103,6 @@ export default function CloseSessionCard({ transaction }) {
                                 : "N/A"}
                         </span>
                     </div>
-                    {parseFloat(transaction.selling_payment?.refund ?? 0) >
-                        0 && (
-                        <div className="flex justify-between text-red-400">
-                            <span className="">Refund:</span>
-                            <span>
-                                {parseFloat(
-                                    transaction.selling_payment.refund,
-                                ).toLocaleString("id-ID", {
-                                    style: "currency",
-                                    currency: "IDR",
-                                })}
-                            </span>
-                        </div>
-                    )}
                 </div>
                 <div className="border border-white p-2 rounded-lg">
                     <a

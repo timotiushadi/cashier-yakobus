@@ -55,12 +55,6 @@ export default function SessionHistoryCard({ data }) {
                         <strong>Amount Received:</strong>
                         {formatRupiah(data.selling_payment.amount_received)}
                     </div>
-                    {parseFloat(data.selling_payment.refund) > 0 && (
-                        <div className="flex justify-between text-red-400">
-                            <strong>Refund:</strong>
-                            {formatRupiah(data.selling_payment.refund)}
-                        </div>
-                    )}
                 </div>
             </div>
 

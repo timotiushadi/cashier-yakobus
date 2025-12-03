@@ -1,5 +1,6 @@
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
+import SupplierInfo from "@/Components/Product/SupplierInfo";
 import TextInput from "@/Components/TextInput";
 import { Button } from "@/Components/ui/button";
 import {
@@ -15,9 +16,11 @@ import { toast } from "@/hooks/use-toast";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Transition } from "@headlessui/react";
 import { Head, useForm } from "@inertiajs/react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function ProductCreate({ auth, categories, suppliers }) {
+    const [selectedSupplier, setSelectedSupplier] = useState(null);
+
     const {
         data,
         setData,
@@ -27,6 +30,7 @@ export default function ProductCreate({ auth, categories, suppliers }) {
         recentlySuccessful,
         reset,
     } = useForm({
+        supplier_no: "",
         supplier_id: "",
         category_id: "",
         name: "",
@@ -35,17 +39,16 @@ export default function ProductCreate({ auth, categories, suppliers }) {
         return_price: 0,
         is_selling: false,
         barcode_quota: "",
+        year: "",
     });
 
-    const calculateReturnPrice = (sellingPrice, supplierId) => {
+    const calculateReturnPrice = (sellingPrice, supplierID) => {
         const price = parseFloat(sellingPrice.replace(/\D/g, "")) || 0;
+        const supplier = suppliers.find((sup) => sup.id === Number(supplierID));
 
-        // Find the supplier based on the supplierId and get the charity_rate
-        const supplier = suppliers.find(
-            (sup) => sup.id.toString() === supplierId,
-        );
-
-        return price - price * (supplier.charity_rate / 100);
+        // guard against undefined
+        const charityRate = supplier?.charity_rate ?? 0;
+        return price - price * (charityRate / 100);
     };
 
     const submit = (e) => {
@@ -53,6 +56,7 @@ export default function ProductCreate({ auth, categories, suppliers }) {
 
         // Prepare cleaned data
         const formData = {
+            supplier_no: data.supplier_no,
             supplier_id: data.supplier_id,
             category_id: data.category_id,
             name: data.name,
@@ -61,6 +65,7 @@ export default function ProductCreate({ auth, categories, suppliers }) {
             return_price: data.return_price,
             is_selling: data.is_selling,
             barcode_quota: data.barcode_quota,
+            year: data.year,
         };
 
         post(route("backsite.product.store"), {
@@ -99,7 +104,6 @@ export default function ProductCreate({ auth, categories, suppliers }) {
             );
             setData("return_price", calculatedReturnPrice);
         }
-        console.log(data.selling_price);
     }, [data.selling_price, data.supplier_id]);
 
     return (
@@ -114,11 +118,11 @@ export default function ProductCreate({ auth, categories, suppliers }) {
             <Head title="Create new Product" />
 
             <div className="py-12">
-                <div className="  mx-auto sm:px-6 lg:px-8">
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div className="mx-auto sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between gap-6">
+                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg flex-1">
                         <div className="p-6 text-gray-900">
                             {/* Content here */}
-                            <section className="max-w-xl">
+                            <section className="">
                                 <header>
                                     <h2 className="text-lg font-medium text-gray-900">
                                         Product information
@@ -141,18 +145,42 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                                                 value="Supplier"
                                             />
                                             <Select
-                                                value={data.supplier_id}
+                                                value={
+                                                    data.supplier_id
+                                                        ? String(
+                                                              data.supplier_id,
+                                                          )
+                                                        : ""
+                                                }
                                                 onValueChange={(value) => {
-                                                    setData(
-                                                        "supplier_id",
-                                                        value,
-                                                    );
+                                                    const selected =
+                                                        suppliers.find(
+                                                            (sup) =>
+                                                                String(
+                                                                    sup.id,
+                                                                ) === value,
+                                                        );
+                                                    console.log(selected);
+                                                    if (selected) {
+                                                        setData((prev) => ({
+                                                            ...prev,
+                                                            supplier_id:
+                                                                selected.id,
+                                                            supplier_no:
+                                                                selected.no,
+                                                            year: selected.year,
+                                                        }));
+                                                        setSelectedSupplier(
+                                                            selected,
+                                                        );
+                                                    }
                                                 }}
                                             >
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select a supplier" />
                                                 </SelectTrigger>
-                                                <SelectContent className="overflow-y-hidden max-h-72 ">
+
+                                                <SelectContent className="max-h-72 overflow-y-auto">
                                                     <SelectGroup>
                                                         <SelectLabel>
                                                             Supplier
@@ -163,8 +191,19 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                                                                     key={
                                                                         supplier.id
                                                                     }
-                                                                    value={supplier.id.toString()}
+                                                                    value={String(
+                                                                        supplier.id,
+                                                                    )}
                                                                 >
+                                                                    [
+                                                                    {
+                                                                        supplier.no
+                                                                    }{" "}
+                                                                    -{" "}
+                                                                    {
+                                                                        supplier.year
+                                                                    }
+                                                                    ] -{" "}
                                                                     {
                                                                         supplier.name
                                                                     }
@@ -295,15 +334,15 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                                                     id="selling_price"
                                                     type="text"
                                                     className="mt-1 block w-full text-right"
-                                                    onChange={(e) =>
+                                                    onChange={(e) => {
                                                         setData(
                                                             "selling_price",
                                                             e.target.value.replace(
                                                                 /\D/g,
                                                                 "",
                                                             ),
-                                                        )
-                                                    }
+                                                        );
+                                                    }}
                                                     mask={{
                                                         alias: "numeric",
                                                         groupSeparator: ",",
@@ -366,6 +405,7 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                             </section>
                         </div>
                     </div>
+                    <SupplierInfo supplier={selectedSupplier} />
                 </div>
             </div>
         </Authenticated>

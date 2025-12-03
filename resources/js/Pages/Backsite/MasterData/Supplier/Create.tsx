@@ -2,14 +2,26 @@ import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import TextInput from "@/Components/TextInput";
 import { Button } from "@/Components/ui/button";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/Components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Head, useForm } from "@inertiajs/react";
 import axios from "axios";
+import { Loader2 } from "lucide-react";
+import { useState } from "react";
 
 export default function ProductCreate({ auth }) {
+    const [supplierNumbers, setSupplierNumbers] = useState([]);
+    const [loadingNumbers, setLoadingNumbers] = useState(false);
     const { data, setData, post, errors, processing, recentlySuccessful } =
         useForm({
+            no: "",
             contact: "",
             address: "",
             name: "",
@@ -17,7 +29,7 @@ export default function ProductCreate({ auth }) {
             bca_account_name: "",
             bca_account_number: "",
             charity_rate: "10",
-            year: "2025",
+            year: "2026",
         });
 
     const submit = async (e) => {
@@ -25,6 +37,7 @@ export default function ProductCreate({ auth }) {
 
         // Prepare cleaned data
         const formData = {
+            no: data.no,
             contact: data.contact,
             address: data.address,
             name: data.name,
@@ -34,17 +47,6 @@ export default function ProductCreate({ auth }) {
             charity_rate: data.charity_rate,
             year: data.year,
         };
-
-        // post(route("backsite.supplier.store"), {
-        //     data: formData,
-        //     preserveScroll: true,
-        //     onProgress: () => {
-        //         console.log(formData);
-        //     },
-        //     onError: (errors) => {
-        //         console.error(errors);
-        //     },
-        // });
 
         try {
             console.log("Data to send:", formData);
@@ -105,6 +107,21 @@ export default function ProductCreate({ auth }) {
         }
     };
 
+    const fetchSupplierNumbers = async () => {
+        setLoadingNumbers(true);
+        try {
+            const response = await axios.get(
+                route("api.supplier.available-number"),
+            );
+            setSupplierNumbers(response.data.numbers);
+        } catch (error) {
+            console.error("Error fetching supplier numbers:", error);
+            setSupplierNumbers([]);
+        } finally {
+            setLoadingNumbers(false);
+        }
+    };
+
     return (
         <Authenticated
             user={auth.user}
@@ -137,27 +154,81 @@ export default function ProductCreate({ auth }) {
                                     onSubmit={submit}
                                     className="mt-6 space-y-6"
                                 >
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="name"
-                                            value="Name"
-                                        />
+                                    <div className="flex flex-row justify-between items-center gap-4">
+                                        <div className="flex flex-col gap-2">
+                                            <InputLabel
+                                                htmlFor="supplier_no"
+                                                value="Number Supplier"
+                                            />
+                                            <Select
+                                                value={data.no}
+                                                onValueChange={(value) =>
+                                                    setData("no", value)
+                                                }
+                                                onOpenChange={(open) =>
+                                                    open &&
+                                                    fetchSupplierNumbers()
+                                                }
+                                            >
+                                                <SelectTrigger
+                                                    id="no"
+                                                    className="w-fit"
+                                                >
+                                                    <SelectValue placeholder="Pilih Nomor" />
+                                                </SelectTrigger>
 
-                                        <TextInput
-                                            id="name"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData("name", e.target.value)
-                                            }
-                                            required
-                                            isFocused
-                                            autoComplete="name"
-                                        />
+                                                <SelectContent>
+                                                    {loadingNumbers ? (
+                                                        <div className="flex justify-center items-center py-2 text-muted-foreground">
+                                                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                                            Loading...
+                                                        </div>
+                                                    ) : supplierNumbers.length >
+                                                      0 ? (
+                                                        supplierNumbers.map(
+                                                            (num) => (
+                                                                <SelectItem
+                                                                    key={num}
+                                                                    value={num.toString()}
+                                                                >
+                                                                    {num}
+                                                                </SelectItem>
+                                                            ),
+                                                        )
+                                                    ) : (
+                                                        <div className="text-center py-2 text-sm text-gray-500">
+                                                            Tidak ada nomor
+                                                            tersedia
+                                                        </div>
+                                                    )}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="flex-1">
+                                            <InputLabel
+                                                htmlFor="name"
+                                                value="Name"
+                                            />
 
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.name}
-                                        />
+                                            <TextInput
+                                                id="name"
+                                                className="mt-1 block w-full"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "name",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                required
+                                                isFocused
+                                                autoComplete="name"
+                                            />
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.name}
+                                            />
+                                        </div>
                                     </div>
                                     <div className="flex flex-row justify-between gap-4">
                                         <div className="w-42">

@@ -93,7 +93,7 @@ export default function ButtonWithAlert({ formData, resetForm }) {
             <AlertDialogTrigger asChild>
                 <Button
                     type="button"
-                    className="w-full text-lg p-8"
+                    className="w-full text-lg p-6"
                     disabled={isSubmitting}
                 >
                     {isSubmitting ? "Submitting..." : "Submit"}
