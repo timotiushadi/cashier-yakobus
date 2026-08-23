@@ -27,6 +27,7 @@ class SupplierProductUpdateRequest extends FormRequest
             'products.*.name' => 'required|string|max:255',
             'products.*.category_id' => 'required|integer|exists:product_category,id',
             'products.*.selling_price' => 'required|numeric|min:0',
+            'products.*.next_selling_price' => 'nullable|numeric|min:0',
             'products.*.barcode_quota' => 'required|integer|min:1',
             'products.*.stock_quantity' => 'required|integer|min:0',
             'products.*.initial_quantity' => 'required|integer|min:0',
@@ -57,6 +58,9 @@ class SupplierProductUpdateRequest extends FormRequest
             'products.*.selling_price.required' => 'Selling price is required.',
             'products.*.selling_price.numeric' => 'Selling price must be a valid number.',
             'products.*.selling_price.min' => 'Selling price must be at least 0.',
+
+            'products.*.next_selling_price.numeric' => 'Next period selling price must be a valid number.',
+            'products.*.next_selling_price.min' => 'Next period selling price must be at least 0.',
 
             'products.*.barcode_quota.required' => 'Barcode quota is required.',
             'products.*.barcode_quota.integer' => 'Barcode quota must be an integer.',

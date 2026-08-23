@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Milon\Barcode\DNS2D;
+use App\Services\BarcodeGenerator;
 
 class ProductController extends Controller
 {
@@ -237,11 +238,15 @@ class ProductController extends Controller
     }
 
 
-    public function printBarcodeFixedQuantity(Product $id)
+    public function printBarcodeFixedQuantity(Request $request, Product $id)
     {
         try {
             // Load supplier and category relationships
             $id->load('supplier', 'product_category');
+
+            if ($request->boolean('for_next_period') && $id->next_selling_price !== null) {
+                $id->selling_price = $id->next_selling_price;
+            }
 
             $barcodes = [];
 
@@ -279,6 +284,10 @@ class ProductController extends Controller
 
             // Load supplier and category relationships
             $id->load('supplier', 'product_category');
+
+            if ($request->boolean('for_next_period') && $id->next_selling_price !== null) {
+                $id->selling_price = $id->next_selling_price;
+            }
 
             $barcodes = [];
 
@@ -417,10 +426,55 @@ class ProductController extends Controller
         }
     }
 
+    public function activateNewPeriod()
+    {
+        try {
+            DB::transaction(function () {
+                Product::whereNotNull('next_selling_price')->update([
+                    'selling_price' => DB::raw('next_selling_price'),
+                    'next_selling_price' => null,
+                ]);
+
+                // is_selling is a daily operational flag set by the morning
+                // procurement scan (InSupplierProductTransactionController::update),
+                // not a period flag - activation only clears the "not yet
+                // live" gate so these products become eligible to be scanned
+                // in like any other product. It stays false until they
+                // actually are.
+                $activatedBarcodes = Product::where('pending_activation', true)->pluck('barcode');
+
+                Product::where('pending_activation', true)->update([
+                    'pending_activation' => false,
+                ]);
+
+                foreach ($activatedBarcodes as $barcode) {
+                    Cache::forget("product_{$barcode}");
+                }
+            });
+
+            Log::info('New period activated: pending prices are live, pending products are now scannable.');
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Periode baru berhasil diaktifkan.',
+            ], 200);
+        } catch (\Throwable $e) {
+            Log::error('Error activating new period: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Gagal mengaktifkan periode baru.',
+            ], 500);
+        }
+    }
+
     public function printSellingProductBarcode(Request $request)
     {
 
         $month = $request->month;
+        $forNextPeriod = $request->boolean('for_next_period');
 
         // Fetch suppliers with their products
         $suppliers = Supplier::with(['product' => function ($query) {
@@ -431,6 +485,10 @@ class ProductController extends Controller
 
         foreach ($suppliers as $supplier) {
             foreach ($supplier->product as $product) {
+                $price = ($forNextPeriod && $product->next_selling_price !== null)
+                    ? $product->next_selling_price
+                    : $product->selling_price;
+
                 // Iterate for the total count of `barcode_quota`
                 for ($i = 0; $i < $product->barcode_quota; $i++) {
                     $barcodes[$supplier->id][] = [
@@ -439,7 +497,7 @@ class ProductController extends Controller
                         'product' => $product->name,
                         'barcode' => $product->barcode,
                         'barcode_image' => (new DNS2D)->getBarcodePNG($product->barcode, 'QRCODE,H'), // Assuming this is a valid barcode
-                        'selling_price' => $product->selling_price,
+                        'selling_price' => $price,
                         'id' => $product->id,
                     ];
                 }
@@ -462,40 +520,52 @@ class ProductController extends Controller
 
     public function apiGetItem($barcode)
     {
-        // Improved with caching
-        $data = $this->measureExecutionTime(function () use ($barcode) {
-            // Try to get product details from cache
+        $result = $this->measureExecutionTime(function () use ($barcode) {
+
+            // Try to get product from cache
             $product = Cache::remember("product_{$barcode}", 600, function () use ($barcode) {
                 return Product::select(['id', 'name', 'selling_price', 'supplier_id', 'category_id', 'barcode'])
                     ->where('barcode', $barcode)
+                    // Products pending period activation aren't live yet -
+                    // block them here too, not just in the UI, so an
+                    // early-printed sticker can't be scanned into today's
+                    // procurement before "Aktifkan Periode Baru" runs.
+                    ->where('pending_activation', false)
                     ->with(['supplier:id,no,name', 'product_category:id,name'])
                     ->first();
             });
 
+            // Jika produk tidak ditemukan → return NULL (bukan response)
             if (!$product) {
-                return response()->json(['error' => 'Product not found'], 404);
+                return null;
             }
 
-            // Fetch stock dynamically (avoid caching)
+            // Dynamic stock (short-lived)
             $stock = Cache::get("stock_{$barcode}");
 
             if ($stock === null) {
                 $stock = Product::where('barcode', $barcode)->value('stock_quantity');
-                Cache::put("stock_{$barcode}", $stock, 10); // Short-lived cache
+                Cache::put("stock_{$barcode}", $stock, 10);
             }
 
-            // Add stock quantity dynamically
             $product->stock_quantity = $stock;
 
-            // return response()->json($product);
             return $product;
         });
 
+        // Keluar dari closure → baru kita tentukan responsenya
+        if (!$result['result']) {
+            return response()->json([
+                'error' => 'Product not found',
+            ], 404);
+        }
+
         return response()->json([
-            'transactions' => $data['result'],
-            'time' => $data['execution_time'],
+            'transactions' => $result['result'],
+            'time' => $result['execution_time'],
         ], 200);
     }
+
 
     public function apiFetchProduct()
     {
@@ -503,38 +573,9 @@ class ProductController extends Controller
     }
 
     // Function here
-    function generateBarcode($supplierNo, $supplierYear )
+    function generateBarcode($supplierNo, $supplierYear)
     {
-        try {
-            // Year prefix starts at 1 for 2025 (2025→1, 2026→2, etc.)
-            $yearPrefix = max(1, $supplierYear - 2024);
-
-            // Last two digits of year (e.g. 2026 -> 26)
-            $yearSuffix = substr($supplierYear, -2);
-
-            // 🧩 Find last product for the given supplier number
-            $lastProduct = Product::whereHas('supplier', function ($query) use ($supplierNo, $supplierYear) {
-                $query->where('year',$supplierYear)->
-                        where('no', $supplierNo);
-            })
-                ->orderBy('id', 'desc')
-                ->first();
-
-            // Determine next sequence
-            $nextSequence = $lastProduct
-                ? intval(substr($lastProduct->barcode, -3)) + 1
-                : 1;
-
-            // Format: [yearPrefix][yearSuffix][supplierNo(2d)][sequence(3d)]
-            $barcode = sprintf('%d%s%02d%03d', $yearPrefix, $yearSuffix, $supplierNo, $nextSequence);
-
-            Log::info("Generated barcode for supplier ID {$supplierNo} ({$supplierYear}): {$barcode}");
-
-            return $barcode;
-        } catch (\Throwable $e) {
-            Log::error("Error generating barcode for supplier ID {$supplierNo}: {$e->getMessage()}");
-            throw new \Exception('Failed to generate barcode. Please try again.');
-        }
+        return (new BarcodeGenerator())->generate($supplierNo, $supplierYear);
     }
 
     function measureExecutionTime(callable $callback)

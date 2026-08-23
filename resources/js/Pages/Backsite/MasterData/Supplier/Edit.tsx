@@ -32,11 +32,14 @@ export default function ProductEdit({ auth, supplier, categories }) {
             charity_rate: supplier.charity_rate,
             bca_account_number: supplier.bca_account_number,
             bca_account_name: supplier.bca_account_name,
+            year: supplier.year,
+            no: supplier.no,
             products: supplier.product.map((product) => ({
                 id: product.id,
                 name: product.name,
                 category_id: product.category_id,
                 selling_price: product.selling_price,
+                next_selling_price: product.next_selling_price,
                 stock_quantity: product.stock_quantity,
                 barcode_quota: product.barcode_quota,
                 initial_quantity: product.initial_quantity,
@@ -58,6 +61,8 @@ export default function ProductEdit({ auth, supplier, categories }) {
             contact: data.contact,
             address: data.address,
             charity_rate: data.charity_rate,
+            year: data.year,
+            no: data.no,
             bca_account_number: data.bca_account_number,
             bca_account_name: data.bca_account_name,
         };
@@ -92,6 +97,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
         const formData = {
             name: updatedProduct.name,
             selling_price: updatedProduct.selling_price,
+            next_selling_price: updatedProduct.next_selling_price,
             barcode_quota: updatedProduct.barcode_quota,
             stock_quantity: updatedProduct.stock_quantity,
             initial_quantity: updatedProduct.initial_quantity,
@@ -177,7 +183,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                 </Link>
                                 <Link
                                     as="button"
-                                    disabled={nextSupplierId > 167}
+                                    disabled={nextSupplierId > 250}
                                     href={route(
                                         "backsite.supplier.edit",
                                         nextSupplierId,
@@ -185,7 +191,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                 >
                                     <Button
                                         variant="secondary"
-                                        disabled={nextSupplierId > 167}
+                                        disabled={nextSupplierId > 250}
                                     >
                                         Next Supplier
                                     </Button>
@@ -215,27 +221,57 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                     onSubmit={submitEditSupplier}
                                     className="mt-6 space-y-6"
                                 >
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="name"
-                                            value="Name"
-                                        />
+                                    <div className="flex flex-row justify-between gap-4">
+                                        <div className="flex-1">
+                                            <InputLabel
+                                                htmlFor="name"
+                                                value="Name"
+                                            />
 
-                                        <TextInput
-                                            id="name"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData("name", e.target.value)
-                                            }
-                                            value={data.name}
-                                            isFocused
-                                            autoComplete="name"
-                                        />
+                                            <TextInput
+                                                id="name"
+                                                className="mt-1 block w-full"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "name",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                value={data.name}
+                                                isFocused
+                                                autoComplete="name"
+                                            />
 
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.name}
-                                        />
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.name}
+                                            />
+                                        </div>
+                                        <div>
+                                            <InputLabel
+                                                htmlFor="no"
+                                                value="No"
+                                            />
+
+                                            <TextInput
+                                                id="no"
+                                                className="mt-1 block w-full"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "no",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                value={data.no}
+                                                isFocused
+                                                autoComplete="no"
+                                            />
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.no}
+                                            />
+                                        </div>
                                     </div>
 
                                     <div>
@@ -290,30 +326,57 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                         />
                                     </div>
 
-                                    <div>
-                                        <InputLabel
-                                            htmlFor="charity_rate"
-                                            value="Charity Rate"
-                                        />
+                                    <div className="flex flex-row justify-between gap-4">
+                                        <div className="w-full">
+                                            <InputLabel
+                                                htmlFor="charity_rate"
+                                                value="Charity Rate"
+                                            />
 
-                                        <TextInput
-                                            id="charity_rate"
-                                            type="text"
-                                            inputMode="numeric"
-                                            className="mt-1 block w-full"
-                                            onChange={(e) =>
-                                                setData(
-                                                    "charity_rate",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            value={data.charity_rate}
-                                        />
+                                            <TextInput
+                                                id="charity_rate"
+                                                type="text"
+                                                inputMode="numeric"
+                                                className="mt-1 block w-full"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "charity_rate",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                value={data.charity_rate}
+                                            />
 
-                                        <InputError
-                                            className="mt-2"
-                                            message={errors.charity_rate}
-                                        />
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.charity_rate}
+                                            />
+                                        </div>
+                                        <div>
+                                            <InputLabel
+                                                htmlFor="year"
+                                                value="Year"
+                                            />
+
+                                            <TextInput
+                                                id="year"
+                                                type="text"
+                                                inputMode="numeric"
+                                                className="mt-1 block w-full"
+                                                onChange={(e) =>
+                                                    setData(
+                                                        "year",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                value={data.year}
+                                            />
+
+                                            <InputError
+                                                className="mt-2"
+                                                message={errors.year}
+                                            />
+                                        </div>
                                     </div>
 
                                     <div className="flex flex-row justify-between gap-4">
@@ -732,6 +795,75 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                                                             ]
                                                                         }
                                                                         className="mt-2"
+                                                                    />
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="flex flex-row justify-between gap-4">
+                                                                {/* Next Period Selling Price */}
+                                                                <div className="flex-1">
+                                                                    <InputLabel
+                                                                        htmlFor={`next_selling_price-${product.id}`}
+                                                                        value="Harga Periode Depan"
+                                                                    />
+                                                                    <TextInput
+                                                                        id={`next_selling_price-${product.id}`}
+                                                                        type="text"
+                                                                        className="mt-1 block w-full"
+                                                                        placeholder="—"
+                                                                        onChange={(
+                                                                            e,
+                                                                        ) => {
+                                                                            const digits =
+                                                                                e.target.value.replace(
+                                                                                    /\D/g,
+                                                                                    "",
+                                                                                );
+                                                                            const newNextSellingPrice =
+                                                                                digits ===
+                                                                                ""
+                                                                                    ? null
+                                                                                    : parseFloat(
+                                                                                          digits,
+                                                                                      );
+                                                                            const updatedProducts =
+                                                                                data.products.map(
+                                                                                    (
+                                                                                        p,
+                                                                                    ) =>
+                                                                                        p.id ===
+                                                                                        product.id
+                                                                                            ? {
+                                                                                                  ...p,
+                                                                                                  next_selling_price:
+                                                                                                      newNextSellingPrice,
+                                                                                              }
+                                                                                            : p,
+                                                                                );
+
+                                                                            setData(
+                                                                                "products",
+                                                                                updatedProducts,
+                                                                            );
+                                                                        }}
+                                                                        value={
+                                                                            product.next_selling_price ??
+                                                                            ""
+                                                                        }
+                                                                        mask={{
+                                                                            alias: "numeric",
+                                                                            groupSeparator:
+                                                                                ",",
+                                                                            prefix: "Rp ",
+                                                                        }}
+                                                                    />
+                                                                    <InputError
+                                                                        className="mt-2"
+                                                                        message={
+                                                                            errors[
+                                                                                `products.${product.id}.next_selling_price`
+                                                                            ]
+                                                                        }
                                                                     />
                                                                 </div>
                                                             </div>

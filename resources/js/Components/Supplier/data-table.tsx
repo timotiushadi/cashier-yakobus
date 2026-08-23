@@ -21,7 +21,7 @@ import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import { Link } from "@inertiajs/react";
 import React, { useState } from "react";
-import { ButtonGroup } from "../ui/button-group";
+import YearFilterButtons from "../Product/YearFilterButton";
 import PaginationControls from "../ui/PaginationControls";
 import BarcodeAlertDialog from "./BarcodeAlertDialog";
 
@@ -36,25 +36,43 @@ export function DataTable<TData, TValue>({
     data,
     onRefresh,
 }: DataTableProps<TData, TValue>) {
-    const [columnFilters, setColumnFilters] =
-        React.useState<ColumnFiltersState>([]);
+    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [isUpdating, setIsUpdating] = useState(false);
+    const [yearFilter, setYearFilter] = useState<number | null>(null);
+    const [globalFilter, setGlobalFilter] = useState("");
+
+    const filteredData = React.useMemo(() => {
+        if (!yearFilter) return data;
+
+        return data.filter((item: any) => {
+            const year = Number(item.year);
+            return year === yearFilter;
+        });
+    }, [data, yearFilter]);
+
+    const globalFilterFn = (row, columnId, filterValue) => {
+        const rawValue = row.getValue(columnId);
+        if (!rawValue) return false;
+
+        return String(rawValue)
+            .toLowerCase()
+            .includes(String(filterValue).toLowerCase());
+    };
 
     const table = useReactTable({
-        data,
+        data: filteredData,
         columns,
         getCoreRowModel: getCoreRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
         onColumnFiltersChange: setColumnFilters,
         getFilteredRowModel: getFilteredRowModel(),
+        globalFilterFn,
         state: {
             columnFilters,
+            globalFilter,
         },
-        filterFns: {
-            yearEquals: (row, columnId, filterValue) => {
-                return row.getValue(columnId) === filterValue;
-            },
-        },
+        onGlobalFilterChange: setGlobalFilter,
+        autoResetPageIndex: false,
     });
 
     return (
@@ -65,66 +83,27 @@ export function DataTable<TData, TValue>({
             <div className="flex justify-between py-4 gap-2">
                 <div className="flex justify-between gap-4">
                     <Input
-                        placeholder="Search Name of Supplier..."
-                        value={
-                            (table
-                                .getColumn("name")
-                                ?.getFilterValue() as string) ?? ""
-                        }
+                        placeholder="Search Supplier..."
+                        value={globalFilter}
                         onChange={(event) =>
-                            table
-                                .getColumn("name")
-                                ?.setFilterValue(event.target.value)
+                            setGlobalFilter(event.target.value)
                         }
                         className="w-64"
                     />
-                    <ButtonGroup>
-                        <Button
-                            variant={
-                                !table.getColumn("year")?.getFilterValue()
-                                    ? "default"
-                                    : "outline"
-                            }
-                            onClick={() =>
-                                table
-                                    .getColumn("year")
-                                    ?.setFilterValue(undefined)
-                            }
-                        >
-                            All
-                        </Button>
-                        <Button
-                            variant={
-                                table.getColumn("year")?.getFilterValue() ===
-                                2025
-                                    ? "default"
-                                    : "outline"
-                            }
-                            onClick={() =>
-                                table.getColumn("year")?.setFilterValue(2025)
-                            }
-                        >
-                            2025
-                        </Button>
-                        <Button
-                            variant={
-                                table.getColumn("year")?.getFilterValue() ===
-                                2026
-                                    ? "default"
-                                    : "outline"
-                            }
-                            onClick={() =>
-                                table.getColumn("year")?.setFilterValue(2026)
-                            }
-                        >
-                            2026
-                        </Button>
-                    </ButtonGroup>
+                    <YearFilterButtons
+                        data={data}
+                        yearFilter={yearFilter}
+                        onFilterChange={setYearFilter}
+                        getYear={(item: any) => Number(item.year)}
+                    />
                 </div>
                 <div className="flex gap-2">
                     {/* Create new button */}
                     <Link href={route("backsite.supplier.create")} className="">
                         <Button>New</Button>
+                    </Link>
+                    <Link href={route("backsite.supplier.import.index")}>
+                        <Button variant="outline">Import Menu (Excel)</Button>
                     </Link>
                     <Button
                         onClick={onRefresh}

@@ -14,10 +14,12 @@ import axios from "axios";
 import { useState } from "react";
 import InputLabel from "../InputLabel";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 
 export default function BarcodeSellingDialog({}) {
     const [month, setMonth] = useState("");
+    const [forNextPeriod, setForNextPeriod] = useState(false);
 
     const handlePrint = async () => {
         try {
@@ -26,6 +28,7 @@ export default function BarcodeSellingDialog({}) {
                 {
                     params: {
                         month,
+                        for_next_period: forNextPeriod,
                     },
                 },
             );
@@ -98,6 +101,21 @@ export default function BarcodeSellingDialog({}) {
                             </div>
                         </div>
                     </form>
+                    <div className="flex items-center gap-2 mt-4">
+                        <Checkbox
+                            id="for_next_period"
+                            checked={forNextPeriod}
+                            onCheckedChange={(checked) =>
+                                setForNextPeriod(checked === true)
+                            }
+                        />
+                        <InputLabel
+                            htmlFor="for_next_period"
+                            className="text-sm font-medium text-gray-700"
+                        >
+                            Cetak harga periode depan
+                        </InputLabel>
+                    </div>
                 </div>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>

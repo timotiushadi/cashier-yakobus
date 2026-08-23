@@ -24,11 +24,13 @@ class Product extends Model
         'name',
         'barcode_quota',
         'selling_price',
+        'next_selling_price',
         'initial_quantity',
         'stock_quantity',
         'barcode',
         'return_price',
         'is_selling',
+        'pending_activation',
     ];
 
     protected $date = [

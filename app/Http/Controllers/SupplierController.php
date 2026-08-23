@@ -136,6 +136,7 @@ class SupplierController extends Controller
                         'name' => $productData['name'],
                         'category_id' => $productData['category_id'],
                         'selling_price' => $productData['selling_price'],
+                        'next_selling_price' => $productData['next_selling_price'] ?? null,
                         'stock_quantity' => $productData['stock_quantity'],
                         'barcode_quota' => $productData['barcode_quota'],
                         'initial_quantity' => $productData['stock_quantity'],
@@ -188,6 +189,7 @@ class SupplierController extends Controller
 
         $month = $request->month;
         $week = $request->week;
+        $forNextPeriod = $request->boolean('for_next_period');
 
         // Fetch suppliers with their products
         $suppliers = Supplier::with(['product'])->whereNotIn('id', [72, 73])->get();
@@ -211,6 +213,10 @@ class SupplierController extends Controller
 
         foreach ($suppliers as $supplier) {
             foreach ($supplier->product as $product) {
+                $price = ($forNextPeriod && $product->next_selling_price !== null)
+                    ? $product->next_selling_price
+                    : $product->selling_price;
+
                 // Iterate for the total count of `barcode_quota`
                 for ($i = 0; $i < $product->barcode_quota; $i++) {
                     $barcodes[$supplier->id][] = [
@@ -218,7 +224,7 @@ class SupplierController extends Controller
                         'product' => $product->name,
                         'barcode' => $product->barcode,
                         'barcode_image' => (new DNS1D)->getBarcodePNG($product->barcode, 'C128'), // Assuming this is a valid barcode
-                        'selling_price' => $product->selling_price,
+                        'selling_price' => $price,
                         'id' => $product->id,
                     ];
                 }
@@ -235,9 +241,11 @@ class SupplierController extends Controller
     }
 
 
-    public function printAllSupplierProductBarcode(Supplier $id)
+    public function printAllSupplierProductBarcode(Request $request, Supplier $id)
     {
         $id->load('product');
+
+        $forNextPeriod = $request->boolean('for_next_period');
 
         // dd($id);
 
@@ -245,11 +253,15 @@ class SupplierController extends Controller
 
         // Loop through each product and generate barcodes based on the product's quantity
         foreach ($id->product as $product) {
+            $price = ($forNextPeriod && $product->next_selling_price !== null)
+                ? $product->next_selling_price
+                : $product->selling_price;
+
             // Generate barcode images for each quantity of the product
             for ($i = 0; $i < $product->stock_quantity; $i++) {
                 $barcodes[] = [
                     'product_name' => $product->name,
-                    'product_price' => $product->selling_price,
+                    'product_price' => $price,
                     'barcode_image' => (new DNS1D)->getBarcodePNG($product->barcode, 'C128'),
                     'barcode_number' => $product->barcode,
                 ];
@@ -265,9 +277,11 @@ class SupplierController extends Controller
         ]);
     }
 
-    public function exportSupplierProductBarcodes(Supplier $id)
+    public function exportSupplierProductBarcodes(Request $request, Supplier $id)
     {
         $id->load('product');
+
+        $forNextPeriod = $request->boolean('for_next_period');
 
         // Define storage paths
         $basePath = storage_path('app/barcode');
@@ -283,6 +297,9 @@ class SupplierController extends Controller
         // 1️⃣ Generate barcodes for each product based on stock quantity
         foreach ($id->product as $product) {
             $total = max(1, (int) $product->stock_quantity);
+            $price = ($forNextPeriod && $product->next_selling_price !== null)
+                ? $product->next_selling_price
+                : $product->selling_price;
 
             for ($i = 1; $i <= $total; $i++) {
                 $safeName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $product->name);
@@ -330,7 +347,7 @@ class SupplierController extends Controller
                 $fontSize = 12;
 
                 // 1st line: price and barcode number
-                $priceText = number_format($product->selling_price, 0, ',', '.');
+                $priceText = number_format($price, 0, ',', '.');
                 $topText = "{$priceText}        {$product->barcode}";
                 imagettftext($canvas, $fontSize, 0, $margin + 5, $margin + 15, $black, $font, $topText);
 
@@ -389,7 +406,7 @@ class SupplierController extends Controller
         $allNumbers = range(1, 100);
 
         // Get all supplier numbers already used for this year
-        $usedNumbers = Supplier::where('year', 2026)->pluck('no')->toArray();
+        $usedNumbers = Supplier::where('year', now()->year)->pluck('no')->toArray();
 
         // Available = all - used
         $available = array_values(array_diff($allNumbers, $usedNumbers));

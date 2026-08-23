@@ -268,6 +268,21 @@ export const columns = (
                         >
                             <DropdownMenuItem>Barcode</DropdownMenuItem>
                         </a>
+                        <a
+                            className="w-full"
+                            href={route(
+                                "backsite.product.print.barcode.fixed",
+                                {
+                                    id: product.id,
+                                    for_next_period: 1,
+                                },
+                            )}
+                            target="_blank"
+                        >
+                            <DropdownMenuItem>
+                                Barcode (Harga Periode Depan)
+                            </DropdownMenuItem>
+                        </a>
                         <DropdownMenuSeparator />
 
                         <Link

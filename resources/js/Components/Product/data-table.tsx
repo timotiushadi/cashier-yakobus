@@ -30,6 +30,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "../ui/select";
+import ActivateNewPeriodAlert from "./ActivateNewPeriodAlert";
 import BarcodeSellingDialog from "./BarcodeSellingDialog";
 import ResetWithAlert from "./ResetWithAlert";
 import YearFilterButtons from "./YearFilterButton";
@@ -178,6 +179,40 @@ export function DataTable<TData, TValue>({
         }
     };
 
+    const handleActivateNewPeriod = async () => {
+        setIsUpdating(true);
+        try {
+            const response = await axios.patch(
+                route("backsite.product.activate-new-period"),
+            );
+
+            toast({
+                title:
+                    response.data.status === "success" ? "Success" : "Error",
+                description: response.data.message,
+                duration: 2000,
+                variant:
+                    response.data.status === "success"
+                        ? "default"
+                        : "destructive",
+            });
+
+            await onRefresh();
+        } catch (error) {
+            console.error("Error activating new period:", error);
+            toast({
+                title: "Error",
+                description:
+                    error.response?.data?.message ||
+                    "Gagal mengaktifkan periode baru.",
+                variant: "destructive",
+                duration: 2000,
+            });
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
     return (
         <div>
             <div className="flex justify-center">
@@ -286,6 +321,9 @@ export function DataTable<TData, TValue>({
                         {isUpdating ? "Updating..." : "Sell All"}
                     </Button>
                     <ResetWithAlert handleReset={handleReset} />
+                    <ActivateNewPeriodAlert
+                        handleActivateNewPeriod={handleActivateNewPeriod}
+                    />
                     <Select
                         value={`${table.getState().pagination.pageSize}`}
                         onValueChange={(value) => {

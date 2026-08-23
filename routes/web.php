@@ -17,6 +17,7 @@ use App\Http\Controllers\ProductSellingTransactionController;
 use App\Http\Controllers\InSupplierProductTransactionController;
 use App\Http\Controllers\OutSupplierProductTransactionController;
 use App\Http\Controllers\ProductSellingTransactionPageController;
+use App\Http\Controllers\SupplierMenuImportController;
 use App\Models\ProductSellingTransaction;
 
 /*
@@ -97,6 +98,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         )->name('updateIsSelling');
         Route::patch('/sell-all', [ProductController::class, 'sell_all'])->name('sell-all');
         Route::post('/reset', [ProductController::class, 'resetProductQuantities'])->name('reset');
+        Route::patch('/activate-new-period', [ProductController::class, 'activateNewPeriod'])->name('activate-new-period');
     });
 
     Route::prefix('/session')->name('session.')->group(function () {
@@ -141,6 +143,12 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
                 Route::get('/related/{id}', [SupplierController::class, 'printAllSupplierProductBarcode'])->name('related');
                 Route::get('/all', [SupplierController::class, 'printAllProductBarcode'])->name('all');
             });
+        });
+        Route::prefix('/import')->name('import.')->group(function () {
+            Route::get('/', [SupplierMenuImportController::class, 'index'])->name('index');
+            Route::get('/template', [SupplierMenuImportController::class, 'downloadTemplate'])->name('template');
+            Route::post('/preview', [SupplierMenuImportController::class, 'preview'])->name('preview');
+            Route::post('/commit', [SupplierMenuImportController::class, 'commit'])->name('commit');
         });
     });
 

@@ -111,6 +111,20 @@ export const columns: ColumnDef<Supplier>[] = [
                         >
                             <DropdownMenuItem>Barcode</DropdownMenuItem>
                         </a>
+                        <a
+                            href={route(
+                                "backsite.supplier.print.product.related",
+                                {
+                                    id: supplier.id,
+                                    for_next_period: 1,
+                                },
+                            )}
+                            target="_blank"
+                        >
+                            <DropdownMenuItem>
+                                Barcode (Harga Periode Depan)
+                            </DropdownMenuItem>
+                        </a>
                         <Link
                             as="button"
                             className="w-full"

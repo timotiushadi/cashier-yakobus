@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SupplierCreateRequest extends FormRequest
 {
@@ -30,7 +31,11 @@ class SupplierCreateRequest extends FormRequest
             'bca_account_number' => 'required|numeric|max_digits:10',
             'charity_rate' => 'required|integer|min:0|max:10',
             'year' => 'required|integer|min:2000',
-            'no' => 'required|integer',
+            'no' => [
+                'required',
+                'integer',
+                Rule::unique('supplier', 'no')->where('year', $this->input('year', now()->year)),
+            ],
         ];
     }
 
@@ -67,6 +72,7 @@ class SupplierCreateRequest extends FormRequest
 
             'no.required' => 'Nomor pemasok wajib diisi.',
             'no.integer' => 'Nomor pemasok harus berupa angka.',
+            'no.unique' => 'Nomor pemasok ini sudah dipakai vendor lain di tahun yang sama.',
         ];
     }
 }

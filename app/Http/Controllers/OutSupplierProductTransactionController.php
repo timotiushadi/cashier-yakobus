@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\OutSupplierProductTransactionCreateRequest;
-use App\Models\OutSupplierProductTransaction;
+use Inertia\Inertia;
 use App\Models\Product;
 use App\Models\Supplier;
-use Inertia\Inertia;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Models\OutSupplierProductTransaction;
+use App\Http\Requests\OutSupplierProductTransactionCreateRequest;
 
 class OutSupplierProductTransactionController extends Controller
 {
