@@ -12,7 +12,6 @@ import { Link } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
 import axios from "axios";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
-import React from "react";
 
 // Define the shape of your product data
 export type ProductSellingTransaction = {
@@ -21,10 +20,6 @@ export type ProductSellingTransaction = {
     created_by: number;
     created_at: number;
     updated_at: string;
-    product: {
-        id: number;
-        name: string;
-    };
     user: {
         id: number;
         name: string;
@@ -41,9 +36,18 @@ export type ProductSellingTransaction = {
         refund: number;
     };
     product_selling_transaction: {
+        id: number;
         product_id: number;
-        transaction_id: number;
         quantity: number;
+        product: {
+            id: number;
+            name: string;
+            supplier: {
+                id: number;
+                no: string;
+                year: string;
+            };
+        };
     }[];
 };
 
@@ -95,66 +99,25 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
         accessorKey: "product_selling_transaction",
         header: "Produk",
         cell: ({ row }) => {
-            const { product_selling_transaction, product } = row.original;
+            const transactions = row.original.product_selling_transaction;
 
-            // Check if product_selling_transaction and product are arrays
-            if (
-                Array.isArray(product_selling_transaction) &&
-                Array.isArray(product)
-            ) {
-                if (
-                    product_selling_transaction.length > 0 &&
-                    product.length > 0
-                ) {
-                    return (
-                        <>
-                            {product_selling_transaction.map(
-                                (transaction, index) => {
-                                    // Find the related product based on product_id
-                                    const relatedProduct = product.find(
-                                        (prod) =>
-                                            String(prod.id) ===
-                                            String(transaction.product_id),
-                                    );
+            if (!transactions?.length) return "No Products";
 
-                                    return relatedProduct ? (
-                                        <React.Fragment key={index}>
-                                            {"["}
-                                            {relatedProduct.id}
-                                            {"] "} {relatedProduct.name}, Qty:{" "}
-                                            {transaction.quantity}
-                                            <br />
-                                        </React.Fragment>
-                                    ) : (
-                                        <React.Fragment key={index}>
-                                            Product ID: {transaction.product_id}
-                                            , Qty: {transaction.quantity}
-                                            <br />
-                                        </React.Fragment>
-                                    );
-                                },
-                            )}
-                        </>
-                    );
-                }
-            }
+            return (
+                <>
+                    {transactions.map((item: any) => {
+                        const product = item.product;
+                        const supplier = product?.supplier;
 
-            return "No Products";
-        },
-        filterFn: (row, columnId, filterValue) => {
-            const { product_selling_transaction, product } = row.original;
-
-            // Check if product_selling_transaction and product are arrays
-            if (
-                Array.isArray(product_selling_transaction) &&
-                Array.isArray(product)
-            ) {
-                // Find if any product name contains the filter value
-                return product.some((prod) =>
-                    prod.name.toLowerCase().includes(filterValue.toLowerCase()),
-                );
-            }
-            return false;
+                        return (
+                            <div key={item.id}>
+                                [{supplier?.no}] {product?.name}, Qty:{" "}
+                                {item.quantity}
+                            </div>
+                        );
+                    })}
+                </>
+            );
         },
     },
     {

@@ -95,6 +95,8 @@ class SupplierController extends Controller
                 'contact' => $validated['contact'],
                 'address' => $validated['address'],
                 'charity_rate' => $validated['charity_rate'],
+                'no' => $validated['no'],
+                'year' => $validated['year'],
                 'bca_account_number' => $validated['bca_account_number'],
                 'bca_account_name' => $validated['bca_account_name'],
             ]);

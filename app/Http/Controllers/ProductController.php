@@ -33,7 +33,7 @@ class ProductController extends Controller
     public function create()
     {
         $category = ProductCategory::all();
-        $supplier = Supplier::where('year', date('Y')+1)->get();
+        $supplier = Supplier::where('year', date('Y'))->get();
 
         return Inertia::render('Backsite/MasterData/Product/Create', [
             'categories' => $category,

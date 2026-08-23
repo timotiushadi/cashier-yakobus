@@ -34,7 +34,9 @@ export const columns: ColumnDef<Supplier>[] = [
     {
         accessorKey: "year",
         header: "Year",
-        filterFn: "yearEquals",
+        filterFn: (row, columnId, filterValue) => {
+            return row.getValue(columnId) === filterValue;
+        },
     },
     {
         accessorKey: "name",

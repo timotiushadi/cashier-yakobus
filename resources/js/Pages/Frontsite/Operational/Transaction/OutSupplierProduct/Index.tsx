@@ -1,4 +1,4 @@
-import GrandTotalModal from "@/Components/OutSupplierProductTransaction/Modal";
+import GrandTotalModal from "@/Components/OutSupplierProductTransaction/GrandTotalModal";
 import { Button } from "@/Components/ui/button";
 import { Card, CardContent } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
@@ -31,6 +31,7 @@ export default function Index({ auth }) {
         try {
             const response = await axios.get(route("api.out.list"));
             setSuppliers(response.data.data);
+            console.log(suppliers);
         } catch (error) {
             console.error("Error fetching list:", error);
         } finally {
@@ -526,13 +527,6 @@ export default function Index({ auth }) {
                                         {/* Action Buttons */}
                                         <div className="flex justify-end mt-4 gap-3">
                                             <GrandTotalModal
-                                                suppliers={suppliers}
-                                                calculateTotals={
-                                                    calculateTotals
-                                                }
-                                                calculateGrandTotal={
-                                                    calculateGrandTotal
-                                                }
                                                 formatRupiah={formatRupiah}
                                             />
 

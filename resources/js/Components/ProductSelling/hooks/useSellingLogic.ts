@@ -34,22 +34,22 @@ export default function useSellingLogic(session_id) {
     };
 
     const formatRupiah = (value) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    })
-        .format(value)
-        .replace(/,00$/, ",-");
+        new Intl.NumberFormat("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            minimumFractionDigits: 0,
+        })
+            .format(value)
+            .replace(/,00$/, ",-");
 
-    const onSuccess = () => {
-    setCart([]);
-    setTotalPayment(0);
-    setAmountReceived(0);
-    setRefund(0);
-    setSelectedPayment("");
-    fetchProducts();
-};
+        const onSuccess = () => {
+        setCart([]);
+        setTotalPayment(0);
+        setAmountReceived(0);
+        setRefund(0);
+        setSelectedPayment("");
+        fetchProducts();
+    };
 
 
     const addToCart = (product) => {
@@ -138,32 +138,31 @@ export default function useSellingLogic(session_id) {
     }, [amountReceived, totalPayment]);
 
     return {
-    barcodeInputRef,
-    cart,
-    products,
-    selectedPayment,
-    totalPayment,
-    amountReceived,
-    refund,
+        barcodeInputRef,
+        cart,
+        products,
+        selectedPayment,
+        totalPayment,
+        amountReceived,
+        refund,
 
-    // functions
-    addToCart,
-    handleDelete,
-    handleQuantityChange,
-    handlePaymentMethodChange,
-    fetchProductDetails,
-    setAmountReceived,
-    fetchProducts,
-    refocus,
-    setSelectedPayment,
-    setCart,
+        // functions
+        addToCart,
+        handleDelete,
+        handleQuantityChange,
+        handlePaymentMethodChange,
+        fetchProductDetails,
+        setAmountReceived,
+        fetchProducts,
+        refocus,
+        setSelectedPayment,
+        setCart,
 
-    // NEW
-    formatRupiah,
-    errors,
-    onSuccess,
-        session_id,
-    loading,
-};
-
+        // NEW
+        formatRupiah,
+        errors,
+        onSuccess,
+            session_id,
+        loading,
+    };
 }

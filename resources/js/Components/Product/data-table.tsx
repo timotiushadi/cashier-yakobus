@@ -62,6 +62,15 @@ export function DataTable<TData, TValue>({
         });
     }, [data, yearFilter]);
 
+    const extractYearFromBarcode = (barcode: string | undefined) => {
+        if (!barcode) return null;
+
+        const yearDigits = barcode.toString().slice(1, 3);
+        const parsed = parseInt(`20${yearDigits}`, 10);
+
+        return isNaN(parsed) ? null : parsed;
+    };
+
     const globalFilterFn = (row, columnId, filterValue) => {
         const rawValue = row.getValue(columnId);
         if (!rawValue) return false;
@@ -231,6 +240,9 @@ export function DataTable<TData, TValue>({
                         data={data}
                         yearFilter={yearFilter}
                         onFilterChange={setYearFilter}
+                        getYear={(item: any) =>
+                            extractYearFromBarcode(item.barcode)
+                        }
                     />
                 </div>
                 <div className="flex gap-2">

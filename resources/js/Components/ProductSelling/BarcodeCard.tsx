@@ -38,7 +38,7 @@ export default function BarcodeCard({
     const submitBarcode = async () => {
         const code = tempBarcode.trim();
 
-        if (!code || code.length !== 8) {
+        if (!code || code.length < 8) {
             setErrors("Barcode harus berisi 8 angka.");
             return;
         }

@@ -166,13 +166,20 @@ class SellingTransactionController extends Controller
     // API
     public function apiGetList()
     {
-        // API to get all selling transactions
         return SellingTransaction::with([
             'user:id,name',
-            'product_selling_transaction:product_id,selling_transaction_id,quantity',
-            'product:id,name',
             'selling_session:id,name',
-            'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
-        ])->orderBy('created_at', 'desc')->get();
+            'selling_payment:id,selling_transaction_id,amount,payment_method,amount_received,refund',
+
+            'product_selling_transaction' => function ($query) {
+                    $query->select('id', 'product_id', 'selling_transaction_id', 'quantity')
+                        ->with([
+                            'product:id,name,supplier_id',
+                            'product.supplier:id,no,year,name'
+                        ]);
+                }
+            ])
+            ->orderBy('created_at', 'desc')
+            ->get();
     }
 }

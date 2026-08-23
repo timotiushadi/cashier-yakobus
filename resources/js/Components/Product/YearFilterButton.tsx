@@ -1,31 +1,28 @@
 // YearFilterButtons.tsx
 import { Button } from "@/Components/ui/button";
+import React from "react";
 import { ButtonGroup } from "../ui/button-group";
 
-interface YearFilterButtonsProps {
-    data: any[];
+interface YearFilterButtonsProps<T> {
+    data: T[];
     yearFilter: number | null;
     onFilterChange: (year: number | null) => void;
+    getYear: (item: T) => number | null; // 🔥 extractor function
 }
 
-export default function YearFilterButtons({
+export default function YearFilterButtons<T>({
     data,
     yearFilter,
     onFilterChange,
-}: YearFilterButtonsProps) {
-    // Extract available years dynamically from barcodes
-    const availableYears = Array.from(
-        new Set(
-            data
-                .map((item) => {
-                    const barcode = item.barcode?.toString() || "";
-                    const yearDigits = barcode.slice(1, 3); // Example: "25" from "12501001"
-                    const parsedYear = parseInt(`20${yearDigits}`, 10);
-                    return isNaN(parsedYear) ? null : parsedYear;
-                })
-                .filter(Boolean),
-        ),
-    ).sort((a, b) => a - b);
+    getYear,
+}: YearFilterButtonsProps<T>) {
+    const availableYears = React.useMemo(() => {
+        const years = data
+            .map(getYear)
+            .filter((year): year is number => year !== null && !isNaN(year));
+
+        return Array.from(new Set(years)).sort((a, b) => a - b);
+    }, [data, getYear]);
 
     return (
         <ButtonGroup>

@@ -17,12 +17,13 @@
             "ziggy-js": [
                 "./vendor/tightenco/ziggy"
             ]
-        }
+        },
+        // "noImplicitAny": true
     },
     "include": [
         "resources/js/**/*.ts",
         "resources/js/**/*.tsx",
         "resources/js/**/*.d.ts"
     ],
-    "noImplicitAny": false
+    "noImplicitAny": true
 }
