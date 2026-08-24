@@ -32,21 +32,9 @@ export default function TotalSupplierCard({}) {
         }
     };
 
-    // count the percentage change
-    const getPercentageChange = () => {
-        if (totalSupplier.new_supplier === 0) {
-            return "0";
-        }
-        const change =
-            ((totalSupplier.new_supplier - totalSupplier.total_supplier) /
-                totalSupplier.total_supplier) *
-            100;
-        return change.toFixed(2);
-    };
-
-    const percentageChange = getPercentageChange();
-    const isTrendingUp = percentageChange && parseFloat(percentageChange) > 0;
-    const isTrendingDown = percentageChange && parseFloat(percentageChange) < 0;
+    // new_supplier only ever counts suppliers created this month, so it can
+    // never be negative - there is no "removed" case to detect here.
+    const hasNewSuppliers = totalSupplier.new_supplier > 0;
 
     useEffect(() => {
         fetchTotalSupplier();
@@ -80,19 +68,12 @@ export default function TotalSupplierCard({}) {
                     {totalSupplier.total_supplier}
                 </div>
 
-                {isTrendingUp ? (
+                {hasNewSuppliers ? (
                     <div className="text-xs text-muted-foreground">
                         <span className="text-green-500">
                             +{totalSupplier.new_supplier}
                         </span>{" "}
                         new supplier
-                    </div>
-                ) : isTrendingDown ? (
-                    <div className="text-xs text-muted-foreground">
-                        <span className="text-red-500">
-                            -{totalSupplier.new_supplier}
-                        </span>{" "}
-                        supplier removed
                     </div>
                 ) : (
                     <div className="text-xs text-muted-foreground">

@@ -51,9 +51,16 @@ Route::prefix('/stats')->name('api.stats.')->group(function () {
     Route::get('/total', [StatisticController::class, 'apiStatisticGetTotalSelling'])->name('total');
     Route::get('/qr-total', [StatisticController::class, 'apiStatisticGetTotalPaymentMethodLastSell'])->name('qr-total');
     Route::get('/transaction-total', [StatisticController::class, 'apiGetTotalTransaction'])->name('all');
+    Route::get('/sales-total', [StatisticController::class, 'apiGetTotalSales'])->name('sales-total');
+    Route::get('/sales-yoy', [StatisticController::class, 'apiGetSalesYearOverYear'])->name('sales-yoy');
+    Route::get('/avg-transaction-value', [StatisticController::class, 'apiGetAverageTransactionValue'])->name('avg-transaction-value');
+    Route::get('/payment-method-breakdown', [StatisticController::class, 'apiGetPaymentMethodBreakdown'])->name('payment-method-breakdown');
+    Route::get('/top-products', [StatisticController::class, 'apiGetTopSellingProducts'])->name('top-products');
+    Route::get('/top-suppliers', [StatisticController::class, 'apiGetTopSuppliersBySales'])->name('top-suppliers');
     Route::get('/product-total', [StatisticController::class, 'apiGetTotalProduct'])->name('product-total');
     Route::get('/supplier-total', [StatisticController::class, 'apiGetTotalSupplier'])->name('supplier-total');
     Route::get('/lastest-sales', [StatisticController::class, 'apiGetLastestSales'])->name('latest-sales');
+    Route::get('/today-sales-breakdown', [StatisticController::class, 'apiGetTodaySalesByUserAndSession'])->name('today-sales-breakdown');
 });
 
 Route::prefix('/supplier')->name('api.supplier.')->group(function () {

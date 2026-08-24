@@ -32,10 +32,11 @@ export default function TotalTransactionsCard({}) {
         }
     };
 
-    // count the percentage change
+    // count the percentage change - undefined (not zero) when last_month is 0,
+    // since dividing by it would produce a bogus Infinity% reading.
     const getPercentageChange = () => {
-        if (totalTransactions.this_month === 0) {
-            return "0";
+        if (totalTransactions.last_month === 0) {
+            return null;
         }
         const change =
             ((totalTransactions.this_month - totalTransactions.last_month) /
@@ -45,9 +46,11 @@ export default function TotalTransactionsCard({}) {
     };
 
     const percentageChange = getPercentageChange();
-    const isTrendingUp = parseFloat(percentageChange) > 0;
-    const isTrendingDown = parseFloat(percentageChange) < 0;
-    const isNoChange = parseFloat(percentageChange) === 0;
+    const hasNoComparison = percentageChange === null;
+    const isTrendingUp =
+        percentageChange !== null && parseFloat(percentageChange) > 0;
+    const isTrendingDown =
+        percentageChange !== null && parseFloat(percentageChange) < 0;
 
     useEffect(() => {
         fetchTotalTransactions();
@@ -92,13 +95,22 @@ export default function TotalTransactionsCard({}) {
                 ) : isTrendingDown ? (
                     <div className="text-xs text-muted-foreground">
                         <span className="text-red-500">
-                            -{percentageChange}%
+                            {percentageChange}%
                         </span>{" "}
                         from last month ({totalTransactions.last_month})
                     </div>
-                ) : (
+                ) : hasNoComparison && totalTransactions.this_month > 0 ? (
+                    <div className="text-xs text-muted-foreground">
+                        No transactions last month to compare against.
+                    </div>
+                ) : totalTransactions.this_month === 0 &&
+                  totalTransactions.last_month === 0 ? (
                     <div className="text-xs text-muted-foreground">
                         No transactions have been made.
+                    </div>
+                ) : (
+                    <div className="text-xs text-muted-foreground">
+                        No change from last month.
                     </div>
                 )}
             </CardContent>

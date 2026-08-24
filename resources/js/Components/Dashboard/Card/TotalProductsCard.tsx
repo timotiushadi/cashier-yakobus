@@ -32,22 +32,9 @@ export default function TotalProductsCard({}) {
         }
     };
 
-    // count the percentage change
-    const getPercentageChange = () => {
-        if (totalProducts.new_product === 0) {
-            return "0";
-        }
-        const change =
-            ((totalProducts.new_product - totalProducts.total_product) /
-                totalProducts.total_product) *
-            100;
-        return change.toFixed(2);
-    };
-
-    const percentageChange = getPercentageChange();
-    const isTrendingUp = percentageChange && parseFloat(percentageChange) > 0;
-    const isTrendingDown = percentageChange && parseFloat(percentageChange) < 0;
-    const isNoChange = percentageChange && parseFloat(percentageChange) === 0;
+    // new_product only ever counts products created this month, so it can
+    // never be negative - there is no "removed" case to detect here.
+    const hasNewProducts = totalProducts.new_product > 0;
 
     useEffect(() => {
         fetchTotalProducts();
@@ -81,19 +68,12 @@ export default function TotalProductsCard({}) {
                     {totalProducts.total_product}
                 </div>
 
-                {isTrendingUp ? (
+                {hasNewProducts ? (
                     <div className="text-xs text-muted-foreground">
                         <span className="text-green-500">
                             +{totalProducts.new_product}
                         </span>{" "}
                         new product
-                    </div>
-                ) : isTrendingDown ? (
-                    <div className="text-xs text-muted-foreground">
-                        <span className="text-red-500">
-                            -{totalProducts.new_product}
-                        </span>{" "}
-                        products removed
                     </div>
                 ) : (
                     <div className="text-xs text-muted-foreground">
