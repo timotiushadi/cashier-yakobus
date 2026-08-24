@@ -14,7 +14,7 @@ import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Head, useForm } from "@inertiajs/react";
 import axios from "axios";
 import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function ProductCreate({ auth }) {
     const [supplierNumbers, setSupplierNumbers] = useState([]);
@@ -112,6 +112,11 @@ export default function ProductCreate({ auth }) {
         try {
             const response = await axios.get(
                 route("api.supplier.available-number"),
+                {
+                    params: {
+                        year: data.year,
+                    },
+                },
             );
             setSupplierNumbers(response.data.numbers);
         } catch (error) {
@@ -121,6 +126,13 @@ export default function ProductCreate({ auth }) {
             setLoadingNumbers(false);
         }
     };
+
+    // Numbers are scoped per year - a number picked for one year may not be
+    // available (or may wrongly still look picked) once the year changes.
+    useEffect(() => {
+        setData("no", "");
+        fetchSupplierNumbers();
+    }, [data.year]);
 
     return (
         <Authenticated

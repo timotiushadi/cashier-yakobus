@@ -402,19 +402,21 @@ class SupplierController extends Controller
         return Supplier::all();
     }
 
-    public function apiAvailableNumbers()
+    public function apiAvailableNumbers(Request $request)
     {
-        // Let's say supplier.no ranges from 1–99 per year
+        $year = (int) $request->query('year', now()->year);
+
+        // supplier.no ranges from 1-100, scoped per year
         $allNumbers = range(1, 100);
 
-        // Get all supplier numbers already used for this year
-        $usedNumbers = Supplier::where('year', now()->year)->pluck('no')->toArray();
+        // Get all supplier numbers already used for the requested year
+        $usedNumbers = Supplier::where('year', $year)->pluck('no')->toArray();
 
         // Available = all - used
         $available = array_values(array_diff($allNumbers, $usedNumbers));
 
         return response()->json([
-            'year' => now()->year,
+            'year' => $year,
             'numbers' => $available,
         ]);
     }
