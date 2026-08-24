@@ -23,6 +23,7 @@ export type Product = {
     name: string;
     category: string;
     selling_price: number;
+    next_selling_price: number | null;
     stock_quantity: number;
     return_price: number;
     product_category: {
@@ -215,6 +216,29 @@ export const columns = (
                 <p className="text-green-500 font-medium">
                     {row.original.selling_price}
                 </p>
+            );
+        },
+    },
+    {
+        accessorKey: "next_selling_price",
+        header: "Next Period Price",
+        cell: ({ row }) => {
+            const nextSellingPrice = row.original.next_selling_price;
+
+            if (nextSellingPrice === null || nextSellingPrice === undefined) {
+                return <p className="text-muted-foreground">-</p>;
+            }
+
+            const formatted = new Intl.NumberFormat("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                minimumFractionDigits: 0,
+            })
+                .format(Number(nextSellingPrice))
+                .replace(/,00$/, ",-");
+
+            return (
+                <p className="text-orange-500 font-medium">{formatted}</p>
             );
         },
     },
