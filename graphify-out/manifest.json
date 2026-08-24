@@ -80,9 +80,9 @@
     "semantic_hash": "96eb85b7d3d776c09a757782912a583f"
   },
   "app/Http/Controllers/OutSupplierProductTransactionController.php": {
-    "mtime": 1765352624.3796835,
-    "ast_hash": "29d86e4e8e2038e9621837b16abb607e",
-    "semantic_hash": "29d86e4e8e2038e9621837b16abb607e"
+    "mtime": 1787484540.8405979,
+    "ast_hash": "bfce18d1997f0b7d6c4c28976abbba48",
+    "semantic_hash": "bfce18d1997f0b7d6c4c28976abbba48"
   },
   "app/Http/Controllers/PermissionController.php": {
     "mtime": 1728442783.8194442,
@@ -100,9 +100,9 @@
     "semantic_hash": "8b69b7cd924393be0580f2b72fa7fdd2"
   },
   "app/Http/Controllers/ProductController.php": {
-    "mtime": 1770699680.0132358,
-    "ast_hash": "41119c524b73e02baaa1933bd5f180db",
-    "semantic_hash": "41119c524b73e02baaa1933bd5f180db"
+    "mtime": 1787493646.2795916,
+    "ast_hash": "175cececa80531f8fba37a20edc3a053",
+    "semantic_hash": "175cececa80531f8fba37a20edc3a053"
   },
   "app/Http/Controllers/ProductSellingTransactionController.php": {
     "mtime": 1770877136.6447637,
@@ -155,9 +155,9 @@
     "semantic_hash": "91e4c704753b5323d62f855364134f4e"
   },
   "app/Http/Controllers/SupplierController.php": {
-    "mtime": 1770867872.7092712,
-    "ast_hash": "e2e962067bc38fd2b87a9c0f700658b3",
-    "semantic_hash": "e2e962067bc38fd2b87a9c0f700658b3"
+    "mtime": 1787494428.768131,
+    "ast_hash": "683117dff51e8d602f59f616fb0933d5",
+    "semantic_hash": "683117dff51e8d602f59f616fb0933d5"
   },
   "app/Http/Controllers/UserController.php": {
     "mtime": 1728539847.9535613,
@@ -270,19 +270,19 @@
     "semantic_hash": "a47ae31cd840e0c7a75bab369e6f0747"
   },
   "app/Http/Requests/SupplierCreateRequest.php": {
-    "mtime": 1763451059.6134276,
-    "ast_hash": "0737a9ba72ed4f1354c9fe9d8e6b1e19",
-    "semantic_hash": "0737a9ba72ed4f1354c9fe9d8e6b1e19"
+    "mtime": 1787494440.4636438,
+    "ast_hash": "d2133177bc7ad97809659cab9685ffd8",
+    "semantic_hash": "d2133177bc7ad97809659cab9685ffd8"
   },
   "app/Http/Requests/SupplierProductUpdateRequest.php": {
-    "mtime": 1736567875.0440214,
-    "ast_hash": "3549e26fc8c856be20f80230ff5f8bb3",
-    "semantic_hash": "3549e26fc8c856be20f80230ff5f8bb3"
+    "mtime": 1787487942.426335,
+    "ast_hash": "9cc2dc3bd2657156a20770c569e479d3",
+    "semantic_hash": "9cc2dc3bd2657156a20770c569e479d3"
   },
   "app/Http/Requests/SupplierUpdateRequest.php": {
-    "mtime": 1770867899.4347465,
-    "ast_hash": "2a4998cd298c19b72ac328cfe7329088",
-    "semantic_hash": "2a4998cd298c19b72ac328cfe7329088"
+    "mtime": 1787494454.2699838,
+    "ast_hash": "78dbd28da2ab850489fa12f29996befe",
+    "semantic_hash": "78dbd28da2ab850489fa12f29996befe"
   },
   "app/Http/Requests/UserCreateRequest.php": {
     "mtime": 1728462440.8581533,
@@ -330,9 +330,9 @@
     "semantic_hash": "b39fca20e07c7eb678a2c4b0441643d3"
   },
   "app/Models/Product.php": {
-    "mtime": 1770877158.6588075,
-    "ast_hash": "c45b4730ac6dbca917f7160fd332999e",
-    "semantic_hash": "c45b4730ac6dbca917f7160fd332999e"
+    "mtime": 1787487877.9183578,
+    "ast_hash": "3ded068241444754945782cdc4f6350a",
+    "semantic_hash": "3ded068241444754945782cdc4f6350a"
   },
   "app/Models/ProductCategory.php": {
     "mtime": 1731742336.9924903,
@@ -1075,9 +1075,9 @@
     "semantic_hash": "2e2728dd775adf6125ce5346d4e7a286"
   },
   "resources/js/Components/Product/BarcodeSellingDialog.tsx": {
-    "mtime": 1742267687.5321782,
-    "ast_hash": "2e820ccd39e6cf91b9229006cfd8f680",
-    "semantic_hash": "2e820ccd39e6cf91b9229006cfd8f680"
+    "mtime": 1787488136.6312625,
+    "ast_hash": "fca3ab667ce930a6d34fe95f2eab3b9d",
+    "semantic_hash": "fca3ab667ce930a6d34fe95f2eab3b9d"
   },
   "resources/js/Components/Product/ResetWithAlert.tsx": {
     "mtime": 1741404388.2655423,
@@ -1095,14 +1095,14 @@
     "semantic_hash": "fdb2b907fadd1b982009158885f70f3c"
   },
   "resources/js/Components/Product/columns.tsx": {
-    "mtime": 1764664183.712407,
-    "ast_hash": "a9ba51df1e4157fcbb854f7319b9c2da",
-    "semantic_hash": "a9ba51df1e4157fcbb854f7319b9c2da"
+    "mtime": 1787488163.9389129,
+    "ast_hash": "e343034fb06e171363628c3800eb1efc",
+    "semantic_hash": "e343034fb06e171363628c3800eb1efc"
   },
   "resources/js/Components/Product/data-table.tsx": {
-    "mtime": 1779687082.0320592,
-    "ast_hash": "6a7ab43a4bb306152d2b0ac3b26c4de1",
-    "semantic_hash": "6a7ab43a4bb306152d2b0ac3b26c4de1"
+    "mtime": 1787488037.4901004,
+    "ast_hash": "708eb38544812b61c79d292e887e35c6",
+    "semantic_hash": "708eb38544812b61c79d292e887e35c6"
   },
   "resources/js/Components/Product/page.tsx": {
     "mtime": 1764139395.5237877,
@@ -1195,19 +1195,19 @@
     "semantic_hash": "57d7bace37dd7424286c4f9369a0aee1"
   },
   "resources/js/Components/Supplier/BarcodeAlertDialog.tsx": {
-    "mtime": 1739344978.513311,
-    "ast_hash": "7f09c011064710e1107bad506c77aa5d",
-    "semantic_hash": "7f09c011064710e1107bad506c77aa5d"
+    "mtime": 1787488151.2825494,
+    "ast_hash": "bbe3a4866138aa3ebbf8fb39aea26c28",
+    "semantic_hash": "bbe3a4866138aa3ebbf8fb39aea26c28"
   },
   "resources/js/Components/Supplier/columns.tsx": {
-    "mtime": 1764729873.9188738,
-    "ast_hash": "1f1909a2f04db8954b872fed2e37c749",
-    "semantic_hash": "1f1909a2f04db8954b872fed2e37c749"
+    "mtime": 1787488172.6583986,
+    "ast_hash": "507175cea4d9ccf711acb1f2379bf028",
+    "semantic_hash": "507175cea4d9ccf711acb1f2379bf028"
   },
   "resources/js/Components/Supplier/data-table.tsx": {
-    "mtime": 1779687054.1646655,
-    "ast_hash": "82f930ea42c42ffe368e0ad7f5955180",
-    "semantic_hash": "82f930ea42c42ffe368e0ad7f5955180"
+    "mtime": 1787488362.773311,
+    "ast_hash": "29056a3b65317c3796fccfb44eb0362e",
+    "semantic_hash": "29056a3b65317c3796fccfb44eb0362e"
   },
   "resources/js/Components/Supplier/page.tsx": {
     "mtime": 1763625087.806843,
@@ -1535,9 +1535,9 @@
     "semantic_hash": "c3069efaf3788ba1004074af58b2544e"
   },
   "resources/js/Pages/Backsite/MasterData/Supplier/Edit.tsx": {
-    "mtime": 1770868069.3390355,
-    "ast_hash": "875ac788506339d5bb2dc76e830f2485",
-    "semantic_hash": "875ac788506339d5bb2dc76e830f2485"
+    "mtime": 1787487981.6498756,
+    "ast_hash": "28d598d4fe2bf4ec5ce223b37e1d5e19",
+    "semantic_hash": "28d598d4fe2bf4ec5ce223b37e1d5e19"
   },
   "resources/js/Pages/Backsite/MasterData/Supplier/Index.tsx": {
     "mtime": 1741404104.0662901,
@@ -1705,9 +1705,9 @@
     "semantic_hash": "62bfb59371c073b4ec966528fdd9c3f9"
   },
   "routes/web.php": {
-    "mtime": 1764130145.6372206,
-    "ast_hash": "0d859d6e2601e6955fe5204b14eb3792",
-    "semantic_hash": "0d859d6e2601e6955fe5204b14eb3792"
+    "mtime": 1787490244.9518301,
+    "ast_hash": "4891659de224e3f4cfa891ef9f565157",
+    "semantic_hash": "4891659de224e3f4cfa891ef9f565157"
   },
   "tailwind.config.js": {
     "mtime": 1741233958.5970998,
@@ -1793,5 +1793,50 @@
     "mtime": 1676388717.0,
     "ast_hash": "b6216d61c03e6ce0c9aea6ca7808f7ca",
     "semantic_hash": "b6216d61c03e6ce0c9aea6ca7808f7ca"
+  },
+  "app/Exports/SupplierMenuTemplateExport.php": {
+    "mtime": 1787490869.5069757,
+    "ast_hash": "b7adecf844c1c4f78bcd793f12017b78",
+    "semantic_hash": "b7adecf844c1c4f78bcd793f12017b78"
+  },
+  "app/Http/Controllers/SupplierMenuImportController.php": {
+    "mtime": 1787491761.5158038,
+    "ast_hash": "3b8f0679e409d7b867f9e8632dfdf841",
+    "semantic_hash": "3b8f0679e409d7b867f9e8632dfdf841"
+  },
+  "app/Http/Requests/SupplierMenuImportCommitRequest.php": {
+    "mtime": 1787490296.7626834,
+    "ast_hash": "9e1b595ec2500e350e54fff49779de71",
+    "semantic_hash": "9e1b595ec2500e350e54fff49779de71"
+  },
+  "app/Http/Requests/SupplierMenuImportRequest.php": {
+    "mtime": 1787488202.949189,
+    "ast_hash": "8f94ea12436fd995ec0121408f77b375",
+    "semantic_hash": "8f94ea12436fd995ec0121408f77b375"
+  },
+  "app/Imports/SupplierMenuImport.php": {
+    "mtime": 1787488197.880989,
+    "ast_hash": "ebbd97df4539db1f22e4144833c90797",
+    "semantic_hash": "ebbd97df4539db1f22e4144833c90797"
+  },
+  "app/Services/BarcodeGenerator.php": {
+    "mtime": 1787487913.6422417,
+    "ast_hash": "95fc831158f56a27bbfb4f865c47e42c",
+    "semantic_hash": "95fc831158f56a27bbfb4f865c47e42c"
+  },
+  "database/migrations/2026_08_23_192430_add_next_period_fields_to_product_table.php": {
+    "mtime": 1787487873.6481717,
+    "ast_hash": "d354bc7b3b1843ec041ccbf7e288843f",
+    "semantic_hash": "d354bc7b3b1843ec041ccbf7e288843f"
+  },
+  "resources/js/Components/Product/ActivateNewPeriodAlert.tsx": {
+    "mtime": 1787488025.1009846,
+    "ast_hash": "54541c573224f2040703a33b27629d3e",
+    "semantic_hash": "54541c573224f2040703a33b27629d3e"
+  },
+  "resources/js/Pages/Backsite/MasterData/Supplier/ImportMenu.tsx": {
+    "mtime": 1787491773.1290624,
+    "ast_hash": "57b55178be2a5bdcaa77ef111969700a",
+    "semantic_hash": "57b55178be2a5bdcaa77ef111969700a"
   }
 }
