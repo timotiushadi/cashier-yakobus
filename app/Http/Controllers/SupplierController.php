@@ -337,8 +337,8 @@ class SupplierController extends Controller
                 imagefilledrectangle($canvas, 0, 0, $newWidth, $newHeight, $white);
 
                 // 🟩 Draw border (top, bottom, left, right)
-                for ($i = 0; $i < $borderThickness; $i++) {
-                    imagerectangle($canvas, $i, $i, $newWidth - 1 - $i, $newHeight - 1 - $i, $black);
+                for ($b = 0; $b < $borderThickness; $b++) {
+                    imagerectangle($canvas, $b, $b, $newWidth - 1 - $b, $newHeight - 1 - $b, $black);
                 }
 
                 // Step 3: Copy barcode into canvas
