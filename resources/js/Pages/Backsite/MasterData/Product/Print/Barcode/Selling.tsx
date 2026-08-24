@@ -246,7 +246,7 @@ export default function Selling({ barcodes, month }: SellingProps) {
                                                             </div>
 
                                                             <div className="text-gray-500 text-[7pt]">
-                                                                {`${product.supplier_no}/I`}
+                                                                {`${product.supplier_no}/${month}`}
                                                             </div>
                                                         </div>
                                                     </div>
