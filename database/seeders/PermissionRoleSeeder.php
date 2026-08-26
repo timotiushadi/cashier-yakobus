@@ -19,19 +19,26 @@ class PermissionRoleSeeder extends Seeder
         Role::findOrFail(1)->permission()->sync($getPermission->pluck('id'));
 
         $rolesAndPermissions = [
+            // Kasie Cafe
             2 => [
-                'user' => ['access', 'show', 'edit', 'salary'],
+                // every role lands on /dashboard right after login
+                'dashboard' => ['access'],
+                'user' => ['access', 'show', 'edit'],
                 'supplier' => ['access','create','show','edit','delete','print_excel'],
                 'product' => ['access','create','update','delete','print_barcode','print_excel'],
                 'supply' => ['access','create','update','delete','print_invoice'],
-                'sell' => ['access','create','delete','print_invoice',]
+                'sell' => ['access','create','delete','print_invoice',],
+                'session' => ['access', 'create', 'edit', 'delete'],
+                'out_supply' => ['access', 'create'],
             ],
+            // Operator - cashier only, on purpose
             3 => [
+                'dashboard' => ['access'],
                 'sell' => ['access', 'create', 'delete', 'print_invoice',]
             ],
-            4 => [
-                'product' => ['access', 'create', 'update', 'delete', 'print_barcode', 'print_excel'],
-            ]
+            // Supplier (4) - self-service concept was cancelled; role is
+            // kept dormant with no permissions. Staff (Kasie Cafe) already
+            // covers product_* and supply_* on suppliers' behalf.
         ];
 
         foreach ($rolesAndPermissions as $roleId => $permissionsForRole) {

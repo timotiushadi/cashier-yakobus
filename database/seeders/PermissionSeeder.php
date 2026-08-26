@@ -34,9 +34,6 @@ class PermissionSeeder extends Seeder
                 'edit' => 'Edit users',
                 'delete' => 'Delete users',
             ],
-            'type_user' => [
-                'access' => 'Access type user management',
-            ],
             'supplier' => [
                 'access' => 'Access supplier management',
                 'create' => 'Create new suppliers',
@@ -52,6 +49,9 @@ class PermissionSeeder extends Seeder
                 'delete' => 'Delete products',
                 'print_barcode' => 'Print product barcodes',
                 'print_excel' => 'Export products to Excel',
+                'reset' => 'Reset all product quantities to zero',
+                'sell_all' => 'Bulk toggle all products for sale',
+                'activate_period' => 'Activate the next pricing period for all products',
             ],
             'supply' => [
                 'access' => 'Access supply management',
@@ -65,6 +65,16 @@ class PermissionSeeder extends Seeder
                 'create' => 'Create new sales',
                 'delete' => 'Delete sales',
                 'print_invoice' => 'Print sales invoices',
+            ],
+            'session' => [
+                'access' => 'Access selling session management',
+                'create' => 'Create new selling sessions',
+                'edit' => 'Edit selling sessions',
+                'delete' => 'Delete selling sessions',
+            ],
+            'out_supply' => [
+                'access' => 'Access product return (stock out) management',
+                'create' => 'Record product returns to supplier',
             ],
         ];
 
