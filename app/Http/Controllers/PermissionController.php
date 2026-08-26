@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Gate;
 use Inertia\Inertia;
 use App\Models\Permission;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 
 class PermissionController extends Controller
 {
@@ -15,9 +13,6 @@ class PermissionController extends Controller
      */
     public function index()
     {
-        // validate if user have permission to access
-        abort_if(Gate::denies('permission_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
-
         return Inertia::render('Backsite/ManagementAccess/Permission/Index');
     }
 

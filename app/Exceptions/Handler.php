@@ -2,7 +2,10 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -44,5 +47,21 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    /**
+     * Render a friendly Inertia page for permission-denied requests instead
+     * of Laravel's blank default 403 view (the "can:" route middleware
+     * throws AuthorizationException for a missing permission).
+     */
+    public function render($request, Throwable $e)
+    {
+        if ($e instanceof AuthorizationException && !$request->expectsJson()) {
+            return Inertia::render('Errors/403', [
+                'message' => $e->getMessage() ?: 'Anda tidak memiliki izin untuk mengakses halaman ini.',
+            ])->toResponse($request)->setStatusCode(403);
+        }
+
+        return parent::render($request, $e);
     }
 }
