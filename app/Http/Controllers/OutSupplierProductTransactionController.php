@@ -91,7 +91,7 @@ class OutSupplierProductTransactionController extends Controller
         try {
             return response()->json([
                 'status' => 'success',
-                'data' => Supplier::where('year', 2026)->with('product')->orderBy('no', 'asc')->get()
+                'data' => Supplier::where('year', now()->year)->with('product')->orderBy('no', 'asc')->get()
             ], 200);
         } catch (\Throwable $e) {
             \Log::error('apiGetList failed', [
