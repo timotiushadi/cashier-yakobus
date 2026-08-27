@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\SellingTransaction;
 use App\Exports\MonthlyReportExport;
 use App\Models\Product;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
@@ -68,10 +69,6 @@ class SellingTransactionController extends Controller
                 $transaction = SellingTransaction::with(['product_selling_transaction', 'selling_payment'])
                     ->findOrFail($transactionId);
 
-                if (!$transaction) {
-                    throw new Exception("Transaction with ID $transactionId not found.");
-                }
-
                 // Revert product stock based on the product_selling_transaction records
                 foreach ($transaction->product_selling_transaction as $productTransaction) {
                     // Check if the product exists
@@ -111,7 +108,7 @@ class SellingTransactionController extends Controller
                 'status' => 'error',
                 'message' => "Transaction with ID $transactionId does not exist.",
             ], 404);
-        } catch (Throwable $e) {
+        } catch (\Throwable $e) {
             Log::error("Error reverting transaction $transactionId: " . $e->getMessage());
             return response()->json([
                 'status' => 'error',
