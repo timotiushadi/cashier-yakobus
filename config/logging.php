@@ -114,6 +114,13 @@ return [
             'handler' => NullHandler::class,
         ],
 
+        'controller_activity' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/controller-activity.log'),
+            'level' => 'info',
+            'days' => 14,
+        ],
+
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
