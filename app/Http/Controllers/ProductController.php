@@ -528,7 +528,7 @@ class ProductController extends Controller
 
             // Try to get product from cache
             $product = Cache::remember("product_{$barcode}", 600, function () use ($barcode) {
-                return Product::select(['id', 'name', 'selling_price', 'supplier_id', 'category_id', 'barcode'])
+                return Product::select(['id', 'name', 'selling_price', 'supplier_id', 'category_id', 'barcode', 'is_selling'])
                     ->where('barcode', $barcode)
                     // Products pending period activation aren't live yet -
                     // block them here too, not just in the UI, so an

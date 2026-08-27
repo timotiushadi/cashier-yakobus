@@ -80,11 +80,13 @@ export default function useSellingLogic(session_id) {
 
     const handleQuantityChange = (id, quantity) =>
         setCart((prev) =>
-            prev.map((item) =>
-                item.id === id
-                    ? { ...item, quantity, total_price: quantity * item.selling_price }
-                    : item,
-            ),
+            prev.map((item) => {
+                if (item.id === id) {
+                    const validQty = Math.max(1, Math.min(Number(quantity) || 1, Number(item.stock_quantity)));
+                    return { ...item, quantity: validQty, total_price: validQty * item.selling_price };
+                }
+                return item;
+            })
         );
 
     const handlePaymentMethodChange = (value) => {
@@ -103,10 +105,10 @@ export default function useSellingLogic(session_id) {
             const response = await axios.get(route("api.product.item", barcode));
             const p = response.data.transactions;
 
-            if (p.stock_quantity === "0")
+            if (Number(p.stock_quantity) <= 0)
                 return toast({ title: "Error", description: `${p.name} habis`, variant: "destructive" });
 
-            if (p.is_selling === "0")
+            if (Number(p.is_selling) === 0)
                 return toast({ title: "Error", description: `${p.name} tidak dijual`, variant: "destructive" });
 
             addToCart({

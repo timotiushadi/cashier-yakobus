@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Inertia\Inertia;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\InSupplierProductTransaction;
 use App\Http\Requests\InSupplierProductTransactionCreateRequest;
@@ -27,17 +28,17 @@ class InSupplierProductTransactionController extends Controller
         $validated = $request->validated();
 
         try {
-            foreach ($validated['data']['items'] as $item) {
-                // dd($item);
-                try {
-                    // Fetch the product to update stock and initial quantity
-                    $product = Product::where('id', $item['id'])->first();
+            DB::transaction(function () use ($validated) {
+                foreach ($validated['data']['items'] as $item) {
+                    // Fetch the product to update stock and initial quantity (with lock)
+                    $product = Product::where('id', $item['id'])->lockForUpdate()->first();
 
                     if ($product) {
-                        // Check if there is already a transaction for this product today
+                        // Check if there is already a transaction for this product today (with lock)
                         $existingTransaction = InSupplierProductTransaction::where('product_id', $item['id'])
                             ->whereDate('supply_date', Carbon::today())
                             ->where('supplier_id', $item['supplier']['id'])
+                            ->lockForUpdate()
                             ->first();
 
                         if ($existingTransaction) {
@@ -73,10 +74,8 @@ class InSupplierProductTransactionController extends Controller
                         }
                     }
                     Log::info("Item ID {$item['id']} processed successfully.");
-                } catch (\Throwable $e) {
-                    Log::error("Error processing item ID {$item['id']}: {$e->getMessage()}");
                 }
-            }
+            });
 
             return response()->json([
                 'status' => 'success',
@@ -94,40 +93,52 @@ class InSupplierProductTransactionController extends Controller
     public function revert($id)
     {
         try {
-            // Fetch the transaction to be reverted
-            $transaction = InSupplierProductTransaction::find($id);
+            DB::transaction(function () use ($id) {
+                // Fetch the transaction to be reverted
+                $transaction = InSupplierProductTransaction::lockForUpdate()->find($id);
 
-            if (!$transaction) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Transaction not found.',
-                ], 404);
-            }
+                if (!$transaction) {
+                    throw new \Exception('Transaction not found.', 404);
+                }
 
-            // Fetch the associated product
-            $product = Product::find($transaction->product_id);
+                // Fetch the associated product
+                $product = Product::lockForUpdate()->find($transaction->product_id);
 
-            if (!$product) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Associated product not found.',
-                ], 404);
-            }
+                if (!$product) {
+                    throw new \Exception('Associated product not found.', 404);
+                }
 
-            // Revert the product quantities
-            $product->update([
-                'initial_quantity' => max(0, $product->initial_quantity - $transaction->supply_quantity),
-                'stock_quantity' => max(0, $product->stock_quantity - $transaction->supply_quantity),
-                'is_selling' => false
-            ]);
+                $newInitialQty = max(0, $product->initial_quantity - $transaction->supply_quantity);
+                $newStockQty = max(0, $product->stock_quantity - $transaction->supply_quantity);
 
-            $transaction->delete();
+                // Revert the product quantities
+                $product->update([
+                    'initial_quantity' => $newInitialQty,
+                    'stock_quantity' => $newStockQty,
+                    'is_selling' => $newStockQty > 0
+                ]);
+
+                $transaction->delete();
+            });
+
             Log::info("Transaction {$id} reverted successfully.");
 
             return response()->json([
                 'status' => 'success',
                 'message' => 'Transaction successfully reverted.',
             ], 200);
+        } catch (\Exception $e) {
+            if ($e->getCode() == 404) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $e->getMessage(),
+                ], 404);
+            }
+            Log::error("Revert Transaction Error: {$e->getMessage()}");
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to revert transaction.',
+            ], 500);
         } catch (\Throwable $e) {
             Log::error("Revert Transaction Error: {$e->getMessage()}");
             return response()->json([
