@@ -457,15 +457,17 @@ class ProductController extends Controller
                 // live" gate so these products become eligible to be scanned
                 // in like any other product. It stays false until they
                 // actually are.
-                $activatedBarcodes = Product::where('pending_activation', true)->pluck('barcode');
+                Product::where('pending_activation', true)->chunkById(100, function ($products) {
+                    $barcodes = $products->pluck('barcode');
+                    
+                    Product::whereIn('id', $products->pluck('id'))->update([
+                        'pending_activation' => false,
+                    ]);
 
-                Product::where('pending_activation', true)->update([
-                    'pending_activation' => false,
-                ]);
-
-                foreach ($activatedBarcodes as $barcode) {
-                    Cache::forget("product_{$barcode}");
-                }
+                    foreach ($barcodes as $barcode) {
+                        Cache::forget("product_{$barcode}");
+                    }
+                });
             });
 
             Log::info('New period activated: pending prices are live, pending products are now scannable.');
