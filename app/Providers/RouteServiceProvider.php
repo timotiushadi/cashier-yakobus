@@ -27,7 +27,15 @@ class RouteServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
 
         $this->routes(function () {
-            Route::middleware('api')
+            // 'web' (not 'api') because 'auth' needs the session to have
+            // been started to recognize the same cookie every Inertia page
+            // already relies on - the 'api' group has no session
+            // middleware, so auth would see every request as a guest.
+            // 'throttle:api' keeps the rate limiting the 'api' group used
+            // to provide. See docs/BUG_REPORT.md bug #1 for why this isn't
+            // auth:sanctum (Sanctum's SPA stateful middleware isn't enabled
+            // in this app, so it would reject every request instead).
+            Route::middleware(['web', 'auth', 'throttle:api'])
                 ->prefix('api')
                 ->group(base_path('routes/api.php'));
 

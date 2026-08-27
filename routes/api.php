@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
@@ -25,10 +24,6 @@ use App\Http\Controllers\OutSupplierProductTransactionController;
 | be assigned to the "api" middleware group. Make something great!
 |
 */
-
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
 
 Route::prefix('/product')->name('api.product.')->group(function () {
     Route::get('/list', [ProductController::class, 'apiGetList'])->name('list');
