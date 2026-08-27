@@ -12,7 +12,7 @@ class ProductSellingTransactionCreateRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return auth()->check() && auth()->user()->role()->whereIn('role_id', [1, 2, 3])->exists();
+        return auth()->check() && \Illuminate\Support\Facades\Gate::allows('sell_create');
     }
 
     /**
