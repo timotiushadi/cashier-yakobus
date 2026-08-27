@@ -53,21 +53,25 @@ class ProductController extends Controller
                 'data' => $validated,
             ]);
 
-            // Generate barcode
-            $barcode = $this->generateBarcode($validated['supplier_no'], $validated['year']);
+            // Barcode generation locks the supplier/product rows to stay
+            // unique under concurrent creates - that lock only holds for as
+            // long as this transaction stays open, so it must wrap the
+            // insert too, not just the generation call.
+            $product = DB::transaction(function () use ($validated) {
+                $barcode = $this->generateBarcode($validated['supplier_no'], $validated['year']);
 
-            // Create the product
-            $product = Product::create([
-                'category_id' => $validated['category_id'],
-                'supplier_id' => $validated['supplier_id'],
-                'name' => $validated['name'],
-                'selling_price' => $validated['selling_price'],
-                'initial_quantity' => $validated['stock_quantity'],
-                'stock_quantity' => $validated['stock_quantity'],
-                'return_price' => $validated['return_price'],
-                'barcode_quota' => $validated['barcode_quota'],
-                'barcode' => $barcode,
-            ]);
+                return Product::create([
+                    'category_id' => $validated['category_id'],
+                    'supplier_id' => $validated['supplier_id'],
+                    'name' => $validated['name'],
+                    'selling_price' => $validated['selling_price'],
+                    'initial_quantity' => $validated['stock_quantity'],
+                    'stock_quantity' => $validated['stock_quantity'],
+                    'return_price' => $validated['return_price'],
+                    'barcode_quota' => $validated['barcode_quota'],
+                    'barcode' => $barcode,
+                ]);
+            });
 
             // Log success
             Log::info("Product created successfully", [

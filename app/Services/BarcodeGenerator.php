@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Product;
+use App\Models\Supplier;
 use Illuminate\Support\Facades\Log;
 
 class BarcodeGenerator
@@ -11,6 +12,14 @@ class BarcodeGenerator
      * Generate the next sequential barcode for a given supplier no/year.
      *
      * Format: [yearPrefix][yearSuffix][supplierNo(2d)][sequence(3d)]
+     *
+     * Must be called from within a DB::transaction() that also performs the
+     * Product::create() using the returned barcode - the lockForUpdate()
+     * below only serializes concurrent callers for as long as that
+     * transaction stays open. Locking the supplier row (not just the last
+     * product row) means two products created back-to-back for a supplier
+     * with no existing products yet still serialize correctly, instead of
+     * both computing sequence 1.
      */
     public function generate($supplierNo, $supplierYear): string
     {
@@ -21,12 +30,18 @@ class BarcodeGenerator
             // Last two digits of year (e.g. 2026 -> 26)
             $yearSuffix = substr($supplierYear, -2);
 
+            $supplier = Supplier::where('year', $supplierYear)
+                ->where('no', $supplierNo)
+                ->lockForUpdate()
+                ->first();
+
             // Find last product for the given supplier number
             $lastProduct = Product::whereHas('supplier', function ($query) use ($supplierNo, $supplierYear) {
                 $query->where('year', $supplierYear)->
                         where('no', $supplierNo);
             })
                 ->orderBy('id', 'desc')
+                ->lockForUpdate()
                 ->first();
 
             // Determine next sequence
