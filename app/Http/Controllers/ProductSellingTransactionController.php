@@ -52,6 +52,11 @@ class ProductSellingTransactionController extends Controller
             }
 
             // Step 2: Process each item in the cart
+            // computedTotal is derived from the product's authoritative
+            // selling_price, never from client-supplied price/total fields,
+            // so a tampered or stale payload can't under- or over-charge.
+            $computedTotal = 0;
+
             foreach ($validated['data']['items'] as $item) {
                 try {
                     // Lock product for update to prevent race conditions
@@ -65,12 +70,17 @@ class ProductSellingTransactionController extends Controller
                         throw new \Exception("Insufficient stock for product ID {$item['id']}. Stock available: {$product->stock_quantity}");
                     }
 
-                    // Create product selling transaction
+                    // Create product selling transaction, snapshotting the
+                    // current price so historical revenue stays accurate
+                    // even after the product's price changes later.
                     ProductSellingTransaction::create([
                         'product_id' => $item['id'],
                         'selling_transaction_id' => $sellingTransaction->id,
                         'quantity' => $item['quantity'],
+                        'price' => $product->selling_price,
                     ]);
+
+                    $computedTotal += $product->selling_price * $item['quantity'];
 
                     // Decrement product stock
                     $product->decrement('stock_quantity', $item['quantity']);
@@ -91,14 +101,38 @@ class ProductSellingTransactionController extends Controller
                 }
             }
 
+            // Step 2.5: Derive the actual amount received/refund from the
+            // server-computed total instead of trusting the client's values.
+            $paymentMethod = $validated['data']['payment_method'];
+            $amountReceived = $validated['data']['amount_received'];
+
+            if ($paymentMethod == 1) {
+                // Cash: the cashier's physical amount received is the one
+                // input we can't derive, but it must cover the real total.
+                if ($amountReceived < $computedTotal) {
+                    DB::rollBack();
+
+                    return response()->json([
+                        'message' => "Amount received ({$amountReceived}) is less than the total payment ({$computedTotal}).",
+                        'status' => 'error',
+                    ], 422);
+                }
+
+                $refund = $amountReceived - $computedTotal;
+            } else {
+                // Non-cash methods are always paid exactly, no refund.
+                $amountReceived = $computedTotal;
+                $refund = 0;
+            }
+
             // Step 3: Create payment data
             try {
                 SellingPayment::create([
                     'selling_transaction_id' => $sellingTransaction->id,
-                    'amount' => $validated['data']['total_payment'],
-                    'payment_method' => $validated['data']['payment_method'],
-                    'amount_received' => $validated['data']['amount_received'],
-                    'refund' => $validated['data']['refund'],
+                    'amount' => $computedTotal,
+                    'payment_method' => $paymentMethod,
+                    'amount_received' => $amountReceived,
+                    'refund' => $refund,
                 ]);
 
                 Log::info("Payment data created for transaction ID {$sellingTransaction->id}.");
@@ -117,12 +151,18 @@ class ProductSellingTransactionController extends Controller
             // Step 4: Return response
             return SellingTransaction::find($sellingTransaction->id)->load([
                 'user:id,name',
-                'product_selling_transaction:product_id,selling_transaction_id,quantity',
+                'product_selling_transaction:product_id,selling_transaction_id,quantity,price',
                 'product:id,name,selling_price',
                 'selling_session:id,name',
                 'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund',
             ]);
         } catch (\Throwable $e) {
+            // Guard against "no active transaction" if this throws after
+            // DB::commit() already ran (e.g. while building the response).
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+
             Log::error("Error occurred during transaction processing: {$e->getMessage()}");
 
             return response()->json([
