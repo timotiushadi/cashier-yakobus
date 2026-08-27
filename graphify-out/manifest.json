@@ -75,14 +75,14 @@
     "semantic_hash": "e8f7915b1026e09aed4e9f70d627b087"
   },
   "app/Http/Controllers/InSupplierProductTransactionController.php": {
-    "mtime": 1758608308.8421197,
-    "ast_hash": "96eb85b7d3d776c09a757782912a583f",
-    "semantic_hash": "96eb85b7d3d776c09a757782912a583f"
+    "mtime": 1787845645.0907028,
+    "ast_hash": "d740535775d9bc1400c6380445077a13",
+    "semantic_hash": "d740535775d9bc1400c6380445077a13"
   },
   "app/Http/Controllers/OutSupplierProductTransactionController.php": {
-    "mtime": 1787484540.8405979,
-    "ast_hash": "bfce18d1997f0b7d6c4c28976abbba48",
-    "semantic_hash": "bfce18d1997f0b7d6c4c28976abbba48"
+    "mtime": 1787841288.903788,
+    "ast_hash": "20967782e2eeb1ef8b7b31cfdb4063b5",
+    "semantic_hash": "20967782e2eeb1ef8b7b31cfdb4063b5"
   },
   "app/Http/Controllers/PermissionController.php": {
     "mtime": 1787726052.2849822,
@@ -100,9 +100,9 @@
     "semantic_hash": "8b69b7cd924393be0580f2b72fa7fdd2"
   },
   "app/Http/Controllers/ProductController.php": {
-    "mtime": 1787493646.2795916,
-    "ast_hash": "175cececa80531f8fba37a20edc3a053",
-    "semantic_hash": "175cececa80531f8fba37a20edc3a053"
+    "mtime": 1787846913.4409032,
+    "ast_hash": "fa821bd5352c4fd047b4385ce0c16d26",
+    "semantic_hash": "fa821bd5352c4fd047b4385ce0c16d26"
   },
   "app/Http/Controllers/ProductSellingTransactionController.php": {
     "mtime": 1787723180.8920062,
@@ -245,9 +245,9 @@
     "semantic_hash": "23d3f3a43fa4f561f37bcff1d24b1964"
   },
   "app/Http/Requests/ProductSellingTransactionCreateRequest.php": {
-    "mtime": 1767431873.8357594,
-    "ast_hash": "b0a2fc7c4d82a6c130904775b0458160",
-    "semantic_hash": "b0a2fc7c4d82a6c130904775b0458160"
+    "mtime": 1787846930.6991997,
+    "ast_hash": "ad7387dbcfe3404cc865fa09de8b0463",
+    "semantic_hash": "ad7387dbcfe3404cc865fa09de8b0463"
   },
   "app/Http/Requests/ProductUpdateRequest.php": {
     "mtime": 1739937194.0657215,
@@ -288,11 +288,6 @@
     "mtime": 1740212179.78949,
     "ast_hash": "5abe92a25817a64649432d0172f564a1",
     "semantic_hash": "5abe92a25817a64649432d0172f564a1"
-  },
-  "app/Jobs/ProductSellingTransactionJob.php": {
-    "mtime": 1733634898.3915596,
-    "ast_hash": "efd23ef3b6756cd2b2b9e902d6ff2ca3",
-    "semantic_hash": "efd23ef3b6756cd2b2b9e902d6ff2ca3"
   },
   "app/Models/FutureProduct.php": {
     "mtime": 1733204082.3202848,
@@ -905,9 +900,9 @@
     "semantic_hash": "3b8fc40df89b08f81709ff534d7f6b42"
   },
   "resources/js/Components/InSupplierProductTransaction/columns.tsx": {
-    "mtime": 1787792614.10393,
-    "ast_hash": "65f585c9399dac61d065c76a40d3051e",
-    "semantic_hash": "65f585c9399dac61d065c76a40d3051e"
+    "mtime": 1787846974.9814045,
+    "ast_hash": "3dceb1bdd46ab2373553bf3e2126976c",
+    "semantic_hash": "3dceb1bdd46ab2373553bf3e2126976c"
   },
   "resources/js/Components/InSupplierProductTransaction/data-table.tsx": {
     "mtime": 1787792592.530787,
@@ -960,9 +955,9 @@
     "semantic_hash": "5eabda382310f31c51fdf005360470ed"
   },
   "resources/js/Components/Permission/columns.tsx": {
-    "mtime": 1728443650.4678824,
-    "ast_hash": "c71292af52e9c8ab356a5e32f1b5625b",
-    "semantic_hash": "c71292af52e9c8ab356a5e32f1b5625b"
+    "mtime": 1787846942.078156,
+    "ast_hash": "752666784d610399b0cc8b211a04fa71",
+    "semantic_hash": "752666784d610399b0cc8b211a04fa71"
   },
   "resources/js/Components/Permission/data-table.tsx": {
     "mtime": 1728442877.1767678,
@@ -1065,9 +1060,9 @@
     "semantic_hash": "9ad7d0e991420945ebcee8c593ba8503"
   },
   "resources/js/Components/ProductSelling/hooks/useSellingLogic.ts": {
-    "mtime": 1764745542.4181821,
-    "ast_hash": "2e2728dd775adf6125ce5346d4e7a286",
-    "semantic_hash": "2e2728dd775adf6125ce5346d4e7a286"
+    "mtime": 1787846605.008479,
+    "ast_hash": "241453c1c5d1593e315cad5d58d309ec",
+    "semantic_hash": "241453c1c5d1593e315cad5d58d309ec"
   },
   "resources/js/Components/Product/BarcodeSellingDialog.tsx": {
     "mtime": 1787488136.6312625,
@@ -1815,9 +1810,9 @@
     "semantic_hash": "ebbd97df4539db1f22e4144833c90797"
   },
   "app/Services/BarcodeGenerator.php": {
-    "mtime": 1787487913.6422417,
-    "ast_hash": "95fc831158f56a27bbfb4f865c47e42c",
-    "semantic_hash": "95fc831158f56a27bbfb4f865c47e42c"
+    "mtime": 1787817085.251031,
+    "ast_hash": "d1d58f9d1163f5a9929a6db498930935",
+    "semantic_hash": "d1d58f9d1163f5a9929a6db498930935"
   },
   "database/migrations/2026_08_23_192430_add_next_period_fields_to_product_table.php": {
     "mtime": 1787487873.6481717,
