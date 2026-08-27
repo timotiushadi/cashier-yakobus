@@ -254,13 +254,16 @@ class ProductController extends Controller
 
             $barcodes = [];
 
-            // Generate barcodes
-            for ($i = 1; $i <= $id->barcode_quota; $i++) {
-                try {
-                    $barcodes[] = (new DNS1D)->getBarcodePNG($id->barcode, 'C128');
-                } catch (\Throwable $e) {
-                    Log::error("Error generating barcode for product ID {$id->id} on iteration {$i}: {$e->getMessage()}");
+            try {
+                // Generate PNG once, since it's identical for every copy
+                $barcodeImage = (new DNS1D)->getBarcodePNG($id->barcode, 'C128');
+
+                // Populate array with the same image
+                for ($i = 1; $i <= $id->barcode_quota; $i++) {
+                    $barcodes[] = $barcodeImage;
                 }
+            } catch (\Throwable $e) {
+                Log::error("Error generating barcode for product ID {$id->id}: {$e->getMessage()}");
             }
 
             // Return barcode as an image
@@ -295,13 +298,16 @@ class ProductController extends Controller
 
             $barcodes = [];
 
-            // Generate barcodes
-            for ($i = 1; $i <= $validated['count']; $i++) {
-                try {
-                    $barcodes[] = (new DNS2D)->getBarcodePNG($id->barcode, 'QRCODE');
-                } catch (\Throwable $e) {
-                    Log::error("Error generating barcode for product ID {$id->id} on iteration {$i}: {$e->getMessage()}");
+            try {
+                // Generate PNG once, since it's identical for every copy
+                $barcodeImage = (new DNS2D)->getBarcodePNG($id->barcode, 'QRCODE');
+
+                // Populate array with the same image
+                for ($i = 1; $i <= $validated['count']; $i++) {
+                    $barcodes[] = $barcodeImage;
                 }
+            } catch (\Throwable $e) {
+                Log::error("Error generating barcode for product ID {$id->id}: {$e->getMessage()}");
             }
 
             // Render the barcode view
@@ -402,18 +408,24 @@ class ProductController extends Controller
     public function resetProductQuantities()
     {
         try {
-            // Step 1: Backup current product data for auditing (optional)
-            $products = Product::all(['id', 'name', 'stock_quantity', 'initial_quantity']);
-            Log::info('Backup of product quantities before reset:', $products->toArray());
+            $year = now()->year;
+
+            // Step 1: Backup current product data for auditing
+            $products = Product::whereHas('supplier', function($q) use ($year) {
+                $q->where('year', $year);
+            })->get(['id', 'name', 'stock_quantity', 'initial_quantity']);
+            Log::info("Backup of product quantities for year {$year} before reset:", $products->toArray());
 
             // Step 2: Reset stock_quantity and initial_quantity to 0
-            Product::query()->update([
+            Product::whereHas('supplier', function($q) use ($year) {
+                $q->where('year', $year);
+            })->update([
                 'stock_quantity' => 0,
                 'initial_quantity' => 0,
             ]);
 
             // Step 3: Log success message
-            Log::info('All product quantities have been reset to 0.');
+            Log::info("Product quantities for year {$year} have been reset to 0.");
 
             return response()->json([
                 'status' => 'success',
@@ -493,6 +505,8 @@ class ProductController extends Controller
                     ? $product->next_selling_price
                     : $product->selling_price;
 
+                $barcodeImage = (new DNS2D)->getBarcodePNG($product->barcode, 'QRCODE,H');
+
                 // Iterate for the total count of `barcode_quota`
                 for ($i = 0; $i < $product->barcode_quota; $i++) {
                     $barcodes[$supplier->id][] = [
@@ -500,7 +514,7 @@ class ProductController extends Controller
                         'supplier_no' => $supplier->no,
                         'product' => $product->name,
                         'barcode' => $product->barcode,
-                        'barcode_image' => (new DNS2D)->getBarcodePNG($product->barcode, 'QRCODE,H'), // Assuming this is a valid barcode
+                        'barcode_image' => $barcodeImage,
                         'selling_price' => $price,
                         'id' => $product->id,
                     ];
