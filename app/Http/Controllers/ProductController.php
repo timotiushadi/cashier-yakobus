@@ -121,16 +121,20 @@ class ProductController extends Controller
                 'data' => $validated,
             ]);
 
-            // Update product
-            $id->update([
-                'category_id' => $validated['category_id'],
-                'name' => $validated['name'],
-                'selling_price' => $validated['selling_price'],
-                'stock_quantity' => $validated['stock_quantity'],
-                'initial_quantity' => $validated['initial_quantity'],
-                'return_price' => $validated['return_price'],
-                'barcode_quota' => $validated['barcode_quota'],
-            ]);
+            // Update product safely
+            DB::transaction(function () use ($id, $validated) {
+                // Lock row
+                $lockedProduct = Product::where('id', $id->id)->lockForUpdate()->first();
+                $lockedProduct->update([
+                    'category_id' => $validated['category_id'],
+                    'name' => $validated['name'],
+                    'selling_price' => $validated['selling_price'],
+                    'stock_quantity' => $validated['stock_quantity'],
+                    'initial_quantity' => $validated['initial_quantity'],
+                    'return_price' => $validated['return_price'],
+                    'barcode_quota' => $validated['barcode_quota'],
+                ]);
+            });
 
             // Log successful update
             Log::info("Product updated successfully", [
@@ -218,7 +222,11 @@ class ProductController extends Controller
     {
         try {
             // Attempt to delete the product
-            $id->forceDelete();
+            DB::transaction(function () use ($id) {
+                // We should technically soft delete or handle relations.
+                // Assuming forceDelete is intended, wrap in transaction.
+                $id->forceDelete();
+            });
 
             // Log successful deletion
             Log::info('Product deleted successfully.', [
@@ -336,8 +344,12 @@ class ProductController extends Controller
             // Check if any products are currently for sale
             if (Product::where('is_selling', true)->exists()) {
                 try {
-                    // Update all products to not for sale
-                    Product::where('is_selling', true)->update(['is_selling' => false]);
+                    // Update all products to not for sale safely
+                    DB::transaction(function () {
+                        // Because this updates all, locking everything could be heavy,
+                        // but wrapping in a transaction ensures atomic update.
+                        Product::where('is_selling', true)->update(['is_selling' => false]);
+                    });
 
                     Log::info('All products updated to not for sale.');
 
@@ -363,10 +375,12 @@ class ProductController extends Controller
                 ->exists()
             ) {
                 try {
-                    // Update all products with stock to for sale
-                    Product::where('is_selling', false)
-                        // ->where('stock_quantity', '>', 0)
-                        ->update(['is_selling' => true]);
+                    // Update all products with stock to for sale safely
+                    DB::transaction(function () {
+                        Product::where('is_selling', false)
+                            // ->where('stock_quantity', '>', 0)
+                            ->update(['is_selling' => true]);
+                    });
 
                     Log::info('All products with stock updated to for sale.');
 
@@ -416,13 +430,15 @@ class ProductController extends Controller
             })->get(['id', 'name', 'stock_quantity', 'initial_quantity']);
             Log::info("Backup of product quantities for year {$year} before reset:", $products->toArray());
 
-            // Step 2: Reset stock_quantity and initial_quantity to 0
-            Product::whereHas('supplier', function($q) use ($year) {
-                $q->where('year', $year);
-            })->update([
-                'stock_quantity' => 0,
-                'initial_quantity' => 0,
-            ]);
+            // Step 2: Reset stock_quantity and initial_quantity to 0 safely
+            DB::transaction(function () use ($year) {
+                Product::whereHas('supplier', function($q) use ($year) {
+                    $q->where('year', $year);
+                })->update([
+                    'stock_quantity' => 0,
+                    'initial_quantity' => 0,
+                ]);
+            });
 
             // Step 3: Log success message
             Log::info("Product quantities for year {$year} have been reset to 0.");
