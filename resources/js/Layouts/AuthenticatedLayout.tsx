@@ -2,6 +2,7 @@ import AppSidebar from "@/Components/Sidebar/Main";
 import { SidebarProvider, SidebarTrigger } from "@/Components/ui/sidebar";
 import { Toaster } from "@/Components/ui/toaster";
 import { User } from "@/types";
+import { usePage } from "@inertiajs/react";
 import { PropsWithChildren, ReactNode, useState } from "react";
 
 export default function Authenticated({
@@ -12,13 +13,14 @@ export default function Authenticated({
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
 
-    const userRoleTitle = user.role.length > 0 ? user.role[0].title : "";
+    const { auth } = usePage().props as any;
+    const can: string[] = auth?.can ?? [];
 
     return (
         // console.log("Current route: ", currentRoute),
         <div className="min-h-screen bg-gray-100">
             <SidebarProvider defaultOpen={false}>
-                <AppSidebar role={userRoleTitle} user={user} />
+                <AppSidebar can={can} user={user} />
 
                 <main className="w-full">
                     <SidebarTrigger className="ml-4 mt-4 h-6 w-6 text-slate-800 shadow-sm" />

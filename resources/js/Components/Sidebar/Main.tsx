@@ -21,8 +21,15 @@ import {
 } from "../ui/dropdown-menu";
 import TooltipSidebar from "./TooltipSidebar";
 
-export default function AppSidebar({ role, user }) {
-    const menu = menuData[role] || [];
+export default function AppSidebar({ can, user }) {
+    const menu = menuData
+        .map((menuCategory) => ({
+            ...menuCategory,
+            items: menuCategory.items.filter((item) =>
+                can.includes(item.permission),
+            ),
+        }))
+        .filter((menuCategory) => menuCategory.items.length > 0);
     const { post } = useForm();
 
     const handleLogOut = () => {

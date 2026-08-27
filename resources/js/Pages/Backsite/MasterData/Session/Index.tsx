@@ -17,7 +17,7 @@ export default function Index({ auth }) {
 
             <div className="  my-4 mx-auto px-4">
                 <div className="bg-white overflow-hidden shadow-sm rounded-lg p-4">
-                    {auth.can["session_create"] && (
+                    {auth.can.includes("session_create") && (
                         <div className="">
                             {/* Create new button */}
                             <Link
