@@ -6,6 +6,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/Components/ui/dropdown-menu";
+import usePermission from "@/hooks/use-permission";
 import { Link } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
@@ -94,6 +95,7 @@ export const columns: ColumnDef<Supplier>[] = [
         header: "Actions",
         cell: ({ row }) => {
             const supplier = row.original;
+            const { can } = usePermission();
 
             return (
                 <DropdownMenu>
@@ -104,63 +106,78 @@ export const columns: ColumnDef<Supplier>[] = [
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        <a
-                            href={route(
-                                "backsite.supplier.print.product.related",
-                                supplier.id,
-                            )}
-                            target="_blank"
-                        >
-                            <DropdownMenuItem>Barcode</DropdownMenuItem>
-                        </a>
-                        <a
-                            href={route(
-                                "backsite.supplier.print.product.related",
-                                {
-                                    id: supplier.id,
-                                    for_next_period: 1,
-                                },
-                            )}
-                            target="_blank"
-                        >
-                            <DropdownMenuItem>
-                                Barcode (Harga Periode Depan)
-                            </DropdownMenuItem>
-                        </a>
-                        <Link
-                            as="button"
-                            className="w-full"
-                            href={route("backsite.supplier.edit", supplier.id)}
-                        >
-                            <DropdownMenuItem className="text-orange-500">
-                                Edit
-                            </DropdownMenuItem>
-                        </Link>
+                        {can("product_print_barcode") && (
+                            <>
+                                <a
+                                    href={route(
+                                        "backsite.supplier.print.product.related",
+                                        supplier.id,
+                                    )}
+                                    target="_blank"
+                                >
+                                    <DropdownMenuItem>
+                                        Barcode
+                                    </DropdownMenuItem>
+                                </a>
+                                <a
+                                    href={route(
+                                        "backsite.supplier.print.product.related",
+                                        {
+                                            id: supplier.id,
+                                            for_next_period: 1,
+                                        },
+                                    )}
+                                    target="_blank"
+                                >
+                                    <DropdownMenuItem>
+                                        Barcode (Harga Periode Depan)
+                                    </DropdownMenuItem>
+                                </a>
+                            </>
+                        )}
 
-                        <DropdownMenuSeparator />
+                        {can("supplier_edit") && (
+                            <Link
+                                as="button"
+                                className="w-full"
+                                href={route(
+                                    "backsite.supplier.edit",
+                                    supplier.id,
+                                )}
+                            >
+                                <DropdownMenuItem className="text-orange-500">
+                                    Edit
+                                </DropdownMenuItem>
+                            </Link>
+                        )}
 
-                        <Link
-                            as="button"
-                            className="w-full"
-                            href={route(
-                                "backsite.supplier.delete",
-                                supplier.id,
-                            )}
-                            method="delete"
-                            onClick={(e) => {
-                                if (
-                                    !confirm(
-                                        "Are you sure you want to delete this supplier?",
-                                    )
-                                ) {
-                                    e.preventDefault();
-                                }
-                            }}
-                        >
-                            <DropdownMenuItem className="text-red-500">
-                                Delete
-                            </DropdownMenuItem>
-                        </Link>
+                        {can("supplier_delete") && (
+                            <>
+                                <DropdownMenuSeparator />
+                                <Link
+                                    as="button"
+                                    className="w-full"
+                                    href={route(
+                                        "backsite.supplier.delete",
+                                        supplier.id,
+                                    )}
+                                    method="delete"
+                                    onClick={(e) => {
+                                        if (
+                                            !confirm(
+                                                "Are you sure you want to delete this supplier?",
+                                            )
+                                        ) {
+                                            e.preventDefault();
+                                        }
+                                    }}
+                                >
+                                    <DropdownMenuItem className="text-red-500">
+                                        Delete
+                                    </DropdownMenuItem>
+                                </Link>
+                            </>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             );

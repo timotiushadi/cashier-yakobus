@@ -21,6 +21,7 @@ import {
 
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
+import usePermission from "@/hooks/use-permission";
 import { Link } from "@inertiajs/react";
 import { RefreshCcw } from "lucide-react";
 import React from "react";
@@ -37,6 +38,7 @@ export function DataTable<TData, TValue>({
     data,
     onRefresh,
 }: DataTableProps<TData, TValue>) {
+    const { can } = usePermission();
     const [columnFilters, setColumnFilters] =
         React.useState<ColumnFiltersState>([]);
     const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -90,10 +92,15 @@ export function DataTable<TData, TValue>({
                     className="max-w-sm"
                 />
                 <div className="flex justify-between space-x-4">
-                    <Link href={route("frontsite.start.index")} className="">
-                        <Button>New</Button>
-                    </Link>
-                    <ExportAlertDialog />
+                    {can("sell_create") && (
+                        <Link
+                            href={route("frontsite.start.index")}
+                            className=""
+                        >
+                            <Button>New</Button>
+                        </Link>
+                    )}
+                    {can("sell_print_invoice") && <ExportAlertDialog />}
                     <Button onClick={onRefresh} className="bg-green-400 gap-2">
                         Refresh <RefreshCcw />
                     </Button>

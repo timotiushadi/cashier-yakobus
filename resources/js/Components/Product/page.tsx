@@ -1,3 +1,4 @@
+import usePermission from "@/hooks/use-permission";
 import React, { useEffect, useState } from "react";
 import { Product, columns } from "./columns";
 import { DataTable } from "./data-table";
@@ -15,6 +16,7 @@ interface ProductPageProps {
 }
 
 const ProductPage: React.FC<ProductPageProps> = ({ auth }) => {
+    const { can } = usePermission();
     const [data, setData] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -57,7 +59,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ auth }) => {
     return (
         <div className="mx-auto py-4">
             <DataTable
-                columns={columns(setData)}
+                columns={columns(setData, can)}
                 data={data}
                 onRefresh={fetchData}
             />

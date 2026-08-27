@@ -5,6 +5,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/Components/ui/dropdown-menu";
+import usePermission from "@/hooks/use-permission";
 import { Link } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
@@ -25,6 +26,7 @@ export const columns: ColumnDef<Session>[] = [
         header: "Actions",
         cell: ({ row }) => {
             const session = row.original;
+            const { can } = usePermission();
 
             return (
                 <DropdownMenu>
@@ -35,35 +37,45 @@ export const columns: ColumnDef<Session>[] = [
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        <Link
-                            as="button"
-                            className="w-full"
-                            href={route("backsite.session.edit", session.id)}
-                        >
-                            <DropdownMenuItem className="text-orange-500">
-                                Edit
-                            </DropdownMenuItem>
-                        </Link>
+                        {can("session_edit") && (
+                            <Link
+                                as="button"
+                                className="w-full"
+                                href={route(
+                                    "backsite.session.edit",
+                                    session.id,
+                                )}
+                            >
+                                <DropdownMenuItem className="text-orange-500">
+                                    Edit
+                                </DropdownMenuItem>
+                            </Link>
+                        )}
 
-                        <Link
-                            as="button"
-                            className="w-full"
-                            href={route("backsite.session.delete", session.id)}
-                            method="delete"
-                            onClick={(e) => {
-                                if (
-                                    !confirm(
-                                        "Are you sure you want to delete this product?",
-                                    )
-                                ) {
-                                    e.preventDefault();
-                                }
-                            }}
-                        >
-                            <DropdownMenuItem className="text-red-500">
-                                Delete
-                            </DropdownMenuItem>
-                        </Link>
+                        {can("session_delete") && (
+                            <Link
+                                as="button"
+                                className="w-full"
+                                href={route(
+                                    "backsite.session.delete",
+                                    session.id,
+                                )}
+                                method="delete"
+                                onClick={(e) => {
+                                    if (
+                                        !confirm(
+                                            "Are you sure you want to delete this product?",
+                                        )
+                                    ) {
+                                        e.preventDefault();
+                                    }
+                                }}
+                            >
+                                <DropdownMenuItem className="text-red-500">
+                                    Delete
+                                </DropdownMenuItem>
+                            </Link>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             );

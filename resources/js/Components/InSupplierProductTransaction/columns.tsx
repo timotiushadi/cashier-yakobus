@@ -8,6 +8,7 @@ import {
     DropdownMenuTrigger,
 } from "@/Components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
+import usePermission from "@/hooks/use-permission";
 import { Link } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
 import axios from "axios";
@@ -81,6 +82,7 @@ export const columns: ColumnDef<InSupplierProduct>[] = [
         header: "Actions",
         cell: ({ row }) => {
             const transaction = row.original;
+            const { can } = usePermission();
 
             return (
                 <DropdownMenu>
@@ -102,6 +104,8 @@ export const columns: ColumnDef<InSupplierProduct>[] = [
                         >
                             <DropdownMenuItem>Receipt Note</DropdownMenuItem>
                         </Link>
+                        {can("supply_delete") && (
+                        <>
                         <DropdownMenuSeparator />
                         <button
                             className="w-full"
@@ -174,6 +178,8 @@ export const columns: ColumnDef<InSupplierProduct>[] = [
                                 Delete
                             </DropdownMenuItem>
                         </Link>
+                        </>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             );

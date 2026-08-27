@@ -19,6 +19,7 @@ import {
     TableRow,
 } from "@/Components/ui/table";
 import { toast } from "@/hooks/use-toast";
+import usePermission from "@/hooks/use-permission";
 import { Link } from "@inertiajs/react";
 import axios from "axios";
 import React, { useState } from "react";
@@ -46,6 +47,7 @@ export function DataTable<TData, TValue>({
     data,
     onRefresh,
 }: DataTableProps<TData, TValue>) {
+    const { can } = usePermission();
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [isUpdating, setIsUpdating] = useState(false);
     const [yearFilter, setYearFilter] = useState<number | null>(null);
@@ -246,9 +248,11 @@ export function DataTable<TData, TValue>({
                     />
                 </div>
                 <div className="flex gap-2">
-                    <Link href={route("backsite.product.create")}>
-                        <Button>New</Button>
-                    </Link>
+                    {can("product_create") && (
+                        <Link href={route("backsite.product.create")}>
+                            <Button>New</Button>
+                        </Link>
+                    )}
                     <Button
                         onClick={onRefresh}
                         className="px-4 py-2 rounded-md"
@@ -323,19 +327,25 @@ export function DataTable<TData, TValue>({
             </div>
             <div className="flex justify-between mt-2 gap-2">
                 <div className="flex flex-row gap-2 items-center overflow-x-auto">
-                    <BarcodeSellingDialog />
-                    <Button
-                        onClick={handleSellAll}
-                        disabled={isUpdating}
-                        variant="outline"
-                        size="sm"
-                    >
-                        {isUpdating ? "Updating..." : "Sell All"}
-                    </Button>
-                    <ResetWithAlert handleReset={handleReset} />
-                    <ActivateNewPeriodAlert
-                        handleActivateNewPeriod={handleActivateNewPeriod}
-                    />
+                    {can("product_print_barcode") && <BarcodeSellingDialog />}
+                    {can("product_sell_all") && (
+                        <Button
+                            onClick={handleSellAll}
+                            disabled={isUpdating}
+                            variant="outline"
+                            size="sm"
+                        >
+                            {isUpdating ? "Updating..." : "Sell All"}
+                        </Button>
+                    )}
+                    {can("product_reset") && (
+                        <ResetWithAlert handleReset={handleReset} />
+                    )}
+                    {can("product_activate_period") && (
+                        <ActivateNewPeriodAlert
+                            handleActivateNewPeriod={handleActivateNewPeriod}
+                        />
+                    )}
                     <Select
                         value={`${table.getState().pagination.pageSize}`}
                         onValueChange={(value) => {

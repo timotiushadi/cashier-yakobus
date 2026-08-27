@@ -10,6 +10,30 @@ window.axios = axios;
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 /**
+ * Surface a toast whenever an axios request is denied by the backend's
+ * permission gates (can: middleware), instead of a silent/confusing
+ * generic error - covers cases like a permission being revoked while the
+ * page's own auth.can snapshot is still stale.
+ */
+import { toast } from '@/hooks/use-toast';
+
+window.axios.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 403) {
+            toast({
+                title: 'Akses Ditolak',
+                description: 'Anda tidak punya izin untuk melakukan aksi ini.',
+                variant: 'destructive',
+                duration: 4000,
+            });
+        }
+
+        return Promise.reject(error);
+    },
+);
+
+/**
  * Echo exposes an expressive API for subscribing to channels and listening
  * for events that are broadcast by Laravel. Echo and event broadcasting
  * allows your team to easily build robust real-time web applications.

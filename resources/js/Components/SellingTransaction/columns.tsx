@@ -8,6 +8,7 @@ import {
     DropdownMenuTrigger,
 } from "@/Components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
+import usePermission from "@/hooks/use-permission";
 import { Link } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
 import axios from "axios";
@@ -145,6 +146,7 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
         header: "Actions",
         cell: ({ row }) => {
             const transaction = row.original;
+            const { can } = usePermission();
 
             return (
                 <DropdownMenu>
@@ -155,18 +157,26 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Print</DropdownMenuLabel>
-                        <Link
-                            as="button"
-                            className="w-full"
-                            href={route(
-                                "backsite.transaction.selling.product.print",
-                                transaction.id,
-                            )}
-                        >
-                            <DropdownMenuItem>Invoice</DropdownMenuItem>
-                        </Link>
-                        <DropdownMenuSeparator />
+                        {can("sell_print_invoice") && (
+                            <>
+                                <DropdownMenuLabel>Print</DropdownMenuLabel>
+                                <Link
+                                    as="button"
+                                    className="w-full"
+                                    href={route(
+                                        "backsite.transaction.selling.product.print",
+                                        transaction.id,
+                                    )}
+                                >
+                                    <DropdownMenuItem>
+                                        Invoice
+                                    </DropdownMenuItem>
+                                </Link>
+                                <DropdownMenuSeparator />
+                            </>
+                        )}
+                        {can("sell_delete") && (
+                        <>
                         <button
                             className="w-full"
                             onClick={async (e) => {
@@ -240,6 +250,8 @@ export const columns: ColumnDef<ProductSellingTransaction>[] = [
                                 Delete
                             </DropdownMenuItem>
                         </Link>
+                        </>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             );

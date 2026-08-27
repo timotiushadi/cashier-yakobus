@@ -18,6 +18,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/Components/ui/table";
+import usePermission from "@/hooks/use-permission";
 import { Link } from "@inertiajs/react";
 import React from "react";
 
@@ -30,6 +31,7 @@ export function DataTable<TData, TValue>({
     columns,
     data,
 }: DataTableProps<TData, TValue>) {
+    const { can } = usePermission();
     const [columnFilters, setColumnFilters] =
         React.useState<ColumnFiltersState>([]);
 
@@ -64,9 +66,15 @@ export function DataTable<TData, TValue>({
                     }
                     className="max-w-sm"
                 />
-                <Link href={route("backsite.management-access.user.create")}>
-                    <Button>New User</Button>
-                </Link>
+                {can("user_create") && (
+                    <Link
+                        href={route(
+                            "backsite.management-access.user.create",
+                        )}
+                    >
+                        <Button>New User</Button>
+                    </Link>
+                )}
             </div>
             <div className="rounded-md border">
                 <Table>

@@ -39,6 +39,7 @@ export type Product = {
 
 export const columns = (
     setData: React.Dispatch<React.SetStateAction<Product[]>>,
+    can: (permission: string) => boolean,
 ): ColumnDef<Product>[] => [
     {
         accessorKey: "is_selling",
@@ -51,6 +52,7 @@ export const columns = (
                     <Checkbox
                         id="is_selling"
                         checked
+                        disabled={!can("product_update")}
                         onCheckedChange={async (checked) => {
                             const isSellingValue = checked ? "1" : "0";
                             try {
@@ -113,6 +115,7 @@ export const columns = (
                     <Checkbox
                         id="is_selling"
                         checked={false}
+                        disabled={!can("product_update")}
                         onCheckedChange={async (checked) => {
                             const isSellingValue = checked ? "1" : "0";
                             try {
@@ -281,63 +284,79 @@ export const columns = (
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Print</DropdownMenuLabel>
-                        <a
-                            className="w-full"
-                            href={route(
-                                "backsite.product.print.barcode.fixed",
-                                product.id,
-                            )}
-                            target="_blank"
-                        >
-                            <DropdownMenuItem>Barcode</DropdownMenuItem>
-                        </a>
-                        <a
-                            className="w-full"
-                            href={route(
-                                "backsite.product.print.barcode.fixed",
-                                {
-                                    id: product.id,
-                                    for_next_period: 1,
-                                },
-                            )}
-                            target="_blank"
-                        >
-                            <DropdownMenuItem>
-                                Barcode (Harga Periode Depan)
-                            </DropdownMenuItem>
-                        </a>
-                        <DropdownMenuSeparator />
+                        {can("product_print_barcode") && (
+                            <>
+                                <DropdownMenuLabel>Print</DropdownMenuLabel>
+                                <a
+                                    className="w-full"
+                                    href={route(
+                                        "backsite.product.print.barcode.fixed",
+                                        product.id,
+                                    )}
+                                    target="_blank"
+                                >
+                                    <DropdownMenuItem>
+                                        Barcode
+                                    </DropdownMenuItem>
+                                </a>
+                                <a
+                                    className="w-full"
+                                    href={route(
+                                        "backsite.product.print.barcode.fixed",
+                                        {
+                                            id: product.id,
+                                            for_next_period: 1,
+                                        },
+                                    )}
+                                    target="_blank"
+                                >
+                                    <DropdownMenuItem>
+                                        Barcode (Harga Periode Depan)
+                                    </DropdownMenuItem>
+                                </a>
+                                <DropdownMenuSeparator />
+                            </>
+                        )}
 
-                        <Link
-                            as="button"
-                            className="w-full"
-                            href={route("backsite.product.edit", product.id)}
-                        >
-                            <DropdownMenuItem className="text-orange-500">
-                                Edit
-                            </DropdownMenuItem>
-                        </Link>
+                        {can("product_update") && (
+                            <Link
+                                as="button"
+                                className="w-full"
+                                href={route(
+                                    "backsite.product.edit",
+                                    product.id,
+                                )}
+                            >
+                                <DropdownMenuItem className="text-orange-500">
+                                    Edit
+                                </DropdownMenuItem>
+                            </Link>
+                        )}
 
-                        <Link
-                            as="button"
-                            className="w-full"
-                            href={route("backsite.product.delete", product.id)}
-                            method="delete"
-                            onClick={(e) => {
-                                if (
-                                    !confirm(
-                                        "Are you sure you want to delete this product?",
-                                    )
-                                ) {
-                                    e.preventDefault();
-                                }
-                            }}
-                        >
-                            <DropdownMenuItem className="text-red-500">
-                                Delete
-                            </DropdownMenuItem>
-                        </Link>
+                        {can("product_delete") && (
+                            <Link
+                                as="button"
+                                className="w-full"
+                                href={route(
+                                    "backsite.product.delete",
+                                    product.id,
+                                )}
+                                method="delete"
+                                onClick={(e) => {
+                                    if (
+                                        !confirm(
+                                            "Are you sure you want to delete this product?",
+                                        )
+                                    ) {
+                                        e.preventDefault();
+                                    }
+                                }}
+                            >
+                                <DropdownMenuItem className="text-red-500">
+                                    Delete
+                                </DropdownMenuItem>
+                            </Link>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             );
@@ -351,6 +370,10 @@ export const columns = (
             const { data, setData, get, errors } = useForm({
                 count: "1",
             });
+
+            if (!can("product_print_barcode")) {
+                return null;
+            }
 
             const submit = (e) => {
                 e.preventDefault();

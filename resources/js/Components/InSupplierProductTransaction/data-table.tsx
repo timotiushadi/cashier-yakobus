@@ -18,6 +18,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/Components/ui/table";
+import usePermission from "@/hooks/use-permission";
 import { Link } from "@inertiajs/react";
 import React from "react";
 
@@ -30,6 +31,7 @@ export function DataTable<TData, TValue>({
     columns,
     data,
 }: DataTableProps<TData, TValue>) {
+    const { can } = usePermission();
     const [columnFilters, setColumnFilters] =
         React.useState<ColumnFiltersState>([]);
 
@@ -71,9 +73,11 @@ export function DataTable<TData, TValue>({
                     <Link href={route("backsite.transaction.in.print")}>
                         <Button variant="outline">Print today Input</Button>
                     </Link>
-                    <Link href={route("frontsite.in.product.input")}>
-                        <Button>Input</Button>
-                    </Link>
+                    {can("supply_create") && (
+                        <Link href={route("frontsite.in.product.input")}>
+                            <Button>Input</Button>
+                        </Link>
+                    )}
                 </div>
             </div>
             <div className="rounded-md border">

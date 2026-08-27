@@ -1,4 +1,5 @@
 import { toast } from "@/hooks/use-toast";
+import usePermission from "@/hooks/use-permission";
 import { Link, useForm } from "@inertiajs/react";
 import axios from "axios";
 import { useEffect, useState } from "react";
@@ -8,6 +9,7 @@ import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";
 
 export default function EditPermission({ roles, all_permissions }) {
+    const { can } = usePermission();
     const [permissionToUpdate, setPermissionToUpdate] = useState({});
     const [permission, setPermission] = useState(
         roles.permission.map((permission) => ({
@@ -133,25 +135,28 @@ export default function EditPermission({ roles, all_permissions }) {
                         onSubmit={submitPermission}
                         className="mt-6 space-y-6"
                     >
-                        {/* Multiple select to select any permission for this role */}
-                        <div>
-                            <InputLabel
-                                htmlFor="permission"
-                                value="Permission"
-                            />
-                            <Select
-                                name="permissionToSync"
-                                options={availablePermissions.map(
-                                    (permission) => ({
-                                        label: permission.title,
-                                        value: permission.id,
-                                    }),
-                                )}
-                                onChange={handleOnChange}
-                            />
-                        </div>
+                        {can("role_edit") && (
+                            <div>
+                                <InputLabel
+                                    htmlFor="permission"
+                                    value="Permission"
+                                />
+                                <Select
+                                    name="permissionToSync"
+                                    options={availablePermissions.map(
+                                        (permission) => ({
+                                            label: permission.title,
+                                            value: permission.id,
+                                        }),
+                                    )}
+                                    onChange={handleOnChange}
+                                />
+                            </div>
+                        )}
                         <div className="flex items-center gap-4">
-                            <Button type="submit">Update</Button>
+                            {can("role_edit") && (
+                                <Button type="submit">Update</Button>
+                            )}
 
                             <Link
                                 href={route(
@@ -185,17 +190,19 @@ export default function EditPermission({ roles, all_permissions }) {
                                     className="flex items-center text-gray-900 font-medium p-2 bg-slate-200 rounded-lg"
                                 >
                                     <span>{permission.label}</span>
-                                    <button
-                                        type="button"
-                                        className="ml-2 text-red-500 hover:text-red-700"
-                                        onClick={() =>
-                                            handleDetachPermission(
-                                                permission.value,
-                                            )
-                                        }
-                                    >
-                                        &#x2716;{" "}
-                                    </button>
+                                    {can("role_edit") && (
+                                        <button
+                                            type="button"
+                                            className="ml-2 text-red-500 hover:text-red-700"
+                                            onClick={() =>
+                                                handleDetachPermission(
+                                                    permission.value,
+                                                )
+                                            }
+                                        >
+                                            &#x2716;{" "}
+                                        </button>
+                                    )}
                                 </div>
                             ))}
                         </div>

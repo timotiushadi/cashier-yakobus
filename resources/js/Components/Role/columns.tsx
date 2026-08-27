@@ -7,6 +7,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/Components/ui/dropdown-menu";
+import usePermission from "@/hooks/use-permission";
 import { Link } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
@@ -43,6 +44,7 @@ export const columns: ColumnDef<Role>[] = [
         header: "Actions",
         cell: ({ row }) => {
             const role = row.original;
+            const { can } = usePermission();
 
             return (
                 <DropdownMenu>
@@ -55,41 +57,45 @@ export const columns: ColumnDef<Role>[] = [
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Configure</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <Link
-                            as="button"
-                            className="w-full"
-                            href={route(
-                                "backsite.management-access.role.edit",
-                                role.id,
-                            )}
-                        >
-                            <DropdownMenuItem className="text-orange-500">
-                                Edit
-                            </DropdownMenuItem>
-                        </Link>
+                        {can("role_access") && (
+                            <Link
+                                as="button"
+                                className="w-full"
+                                href={route(
+                                    "backsite.management-access.role.edit",
+                                    role.id,
+                                )}
+                            >
+                                <DropdownMenuItem className="text-orange-500">
+                                    Edit
+                                </DropdownMenuItem>
+                            </Link>
+                        )}
 
-                        <Link
-                            as="button"
-                            className="w-full"
-                            href={route(
-                                "backsite.management-access.role.destroy",
-                                role.id,
-                            )}
-                            method="delete"
-                            onClick={(e) => {
-                                if (
-                                    !confirm(
-                                        "Are you sure you want to delete this role?",
-                                    )
-                                ) {
-                                    e.preventDefault();
-                                }
-                            }}
-                        >
-                            <DropdownMenuItem className="text-red-500">
-                                Delete
-                            </DropdownMenuItem>
-                        </Link>
+                        {can("role_delete") && (
+                            <Link
+                                as="button"
+                                className="w-full"
+                                href={route(
+                                    "backsite.management-access.role.destroy",
+                                    role.id,
+                                )}
+                                method="delete"
+                                onClick={(e) => {
+                                    if (
+                                        !confirm(
+                                            "Are you sure you want to delete this role?",
+                                        )
+                                    ) {
+                                        e.preventDefault();
+                                    }
+                                }}
+                            >
+                                <DropdownMenuItem className="text-red-500">
+                                    Delete
+                                </DropdownMenuItem>
+                            </Link>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             );

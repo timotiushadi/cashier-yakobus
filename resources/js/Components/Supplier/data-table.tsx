@@ -19,6 +19,7 @@ import {
 
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
+import usePermission from "@/hooks/use-permission";
 import { Link } from "@inertiajs/react";
 import React, { useState } from "react";
 import YearFilterButtons from "../Product/YearFilterButton";
@@ -36,6 +37,7 @@ export function DataTable<TData, TValue>({
     data,
     onRefresh,
 }: DataTableProps<TData, TValue>) {
+    const { can } = usePermission();
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [isUpdating, setIsUpdating] = useState(false);
     const [yearFilter, setYearFilter] = useState<number | null>(null);
@@ -99,12 +101,21 @@ export function DataTable<TData, TValue>({
                 </div>
                 <div className="flex gap-2">
                     {/* Create new button */}
-                    <Link href={route("backsite.supplier.create")} className="">
-                        <Button>New</Button>
-                    </Link>
-                    <Link href={route("backsite.supplier.import.index")}>
-                        <Button variant="outline">Import Menu (Excel)</Button>
-                    </Link>
+                    {can("supplier_create") && (
+                        <Link
+                            href={route("backsite.supplier.create")}
+                            className=""
+                        >
+                            <Button>New</Button>
+                        </Link>
+                    )}
+                    {can("supplier_create") && (
+                        <Link href={route("backsite.supplier.import.index")}>
+                            <Button variant="outline">
+                                Import Menu (Excel)
+                            </Button>
+                        </Link>
+                    )}
                     <Button
                         onClick={onRefresh}
                         variant="outline"
@@ -168,7 +179,7 @@ export function DataTable<TData, TValue>({
                 </Table>
             </div>
             <div className="flex justify-between py-4">
-                <BarcodeAlertDialog />
+                {can("product_print_barcode") ? <BarcodeAlertDialog /> : <div />}
                 <PaginationControls table={table} />
             </div>
         </div>
