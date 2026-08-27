@@ -93,17 +93,7 @@ export const columns: ColumnDef<InSupplierProduct>[] = [
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Print</DropdownMenuLabel>
-                        <Link
-                            as="button"
-                            className="w-full"
-                            href={route(
-                                "backsite.transaction.selling.product.print",
-                                transaction.id,
-                            )}
-                        >
-                            <DropdownMenuItem>Receipt Note</DropdownMenuItem>
-                        </Link>
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         {can("supply_delete") && (
                         <>
                         <DropdownMenuSeparator />
