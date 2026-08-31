@@ -9,6 +9,7 @@ use App\Models\Supplier;
 use Milon\Barcode\DNS1D;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\ProductCategory;
 use Illuminate\Support\Facades\Log;
@@ -183,7 +184,10 @@ class SupplierController extends Controller
 
     public function delete(Supplier $id)
     {
-        $id->forceDelete();
+        DB::transaction(function () use ($id) {
+            // Use soft delete to preserve historical transaction data (issue #22)
+            $id->delete();
+        });
     }
 
     public function printAllProductBarcode(Request $request)

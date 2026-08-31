@@ -49,6 +49,6 @@ class OutSupplierProductTransaction extends Model
      */
     public function supplier(): BelongsTo
     {
-        return $this->belongsTo(Supplier::class, 'product_id', 'id');
+        return $this->belongsTo(Supplier::class, 'product_id', 'id')->withTrashed();
     }
 }
