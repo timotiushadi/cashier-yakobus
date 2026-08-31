@@ -223,9 +223,8 @@ class ProductController extends Controller
         try {
             // Attempt to delete the product
             DB::transaction(function () use ($id) {
-                // We should technically soft delete or handle relations.
-                // Assuming forceDelete is intended, wrap in transaction.
-                $id->forceDelete();
+                // Use soft delete to preserve historical transaction data (issue #18)
+                $id->delete();
             });
 
             // Log successful deletion
