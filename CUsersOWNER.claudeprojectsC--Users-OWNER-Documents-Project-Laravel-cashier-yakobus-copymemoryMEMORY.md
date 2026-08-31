@@ -1,1 +1,0 @@
-- [Workflow GitHub issue before fix](workflow_github_issue_before_fix.md) — Aturan wajib buat GitHub issue & minta izin user sebelum fix bug
