@@ -53,19 +53,25 @@ export default function useSellingLogic(session_id) {
 
 
     const addToCart = (product) => {
+        // Check the limit and fire the toast here, outside setCart's
+        // updater - React 18 StrictMode invokes updater functions twice in
+        // dev to catch side effects, so a toast() call left inside one
+        // fires twice per click (issue #30). The updater below stays pure.
+        const existing = cart.find((item) => item.id === product.id);
+
+        if (existing && existing.quantity >= product.stock_quantity) {
+            toast({
+                title: "Limit",
+                description: `Stock hanya ${product.stock_quantity}`,
+                variant: "destructive",
+            });
+            return;
+        }
+
         setCart((prev) => {
             const existing = prev.find((item) => item.id === product.id);
             if (!existing)
                 return [...prev, { ...product, quantity: 1, total_price: product.selling_price }];
-
-            if (existing.quantity >= product.stock_quantity) {
-                toast({
-                    title: "Limit",
-                    description: `Stock hanya ${product.stock_quantity}`,
-                    variant: "destructive",
-                });
-                return prev;
-            }
 
             return prev.map((item) =>
                 item.id === product.id
