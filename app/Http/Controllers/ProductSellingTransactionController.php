@@ -57,7 +57,13 @@ class ProductSellingTransactionController extends Controller
             // so a tampered or stale payload can't under- or over-charge.
             $computedTotal = 0;
 
-            foreach ($validated['data']['items'] as $item) {
+            // Sort by product ID before locking so concurrent checkouts
+            // always acquire row locks in the same order, preventing the
+            // circular-wait deadlock that unsorted client-supplied cart
+            // order can otherwise cause (issue #24).
+            $items = collect($validated['data']['items'])->sortBy('id')->values()->all();
+
+            foreach ($items as $item) {
                 try {
                     // Lock product for update to prevent race conditions
                     $product = Product::where('id', $item['id'])->lockForUpdate()->first();
