@@ -63,6 +63,14 @@ class ProductSellingTransactionController extends Controller
             // order can otherwise cause (issue #24).
             $items = collect($validated['data']['items'])->sortBy('id')->values()->all();
 
+            // Barcodes touched in this checkout, so their stale stock cache
+            // entries can be cleared once the DB transaction actually
+            // commits (issue #28) - never inside the loop, since a later
+            // item failing and triggering DB::rollBack() would otherwise
+            // leave earlier items' cache decremented while their DB stock
+            // was reverted.
+            $touchedBarcodes = [];
+
             foreach ($items as $item) {
                 try {
                     // Lock product for update to prevent race conditions
@@ -92,15 +100,7 @@ class ProductSellingTransactionController extends Controller
                     $product->decrement('stock_quantity', $item['quantity']);
                     Log::info("Processed item with product ID {$item['id']}: quantity {$item['quantity']} decremented.");
 
-                    // Step 2.1: Update cache to reflect real-time stock changes
-                    $cacheKey = "stock_{$product->barcode}";
-                    $cachedStock = Cache::get($cacheKey);
-
-                    if ($cachedStock !== null) {
-                        Cache::decrement($cacheKey, $item['quantity']);
-                    } else {
-                        Cache::put($cacheKey, $product->stock_quantity, 10); // Refresh stock cache
-                    }
+                    $touchedBarcodes[] = $product->barcode;
                 } catch (\Throwable $e) {
                     Log::error("Error processing product ID {$item['id']}: {$e->getMessage()}");
                     throw $e; // Exit further processing
@@ -149,6 +149,14 @@ class ProductSellingTransactionController extends Controller
 
             // Commit the transaction
             DB::commit();
+
+            // Step 3.5: Now that the DB state is final, drop the stale
+            // stock cache entries for every product touched by this
+            // checkout. The next scan (ProductController::apiGetItem)
+            // naturally refills the cache from the now-committed DB value.
+            foreach (array_unique($touchedBarcodes) as $barcode) {
+                Cache::forget("stock_{$barcode}");
+            }
 
             // Log execution time
             $executionTime = microtime(true) - $start;
