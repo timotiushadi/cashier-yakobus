@@ -1,0 +1,12 @@
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE in_supplier_product_transaction;
+TRUNCATE TABLE future_product;
+TRUNCATE TABLE future_supplier;
+TRUNCATE TABLE out_supplier_product_transaction;
+TRUNCATE TABLE product;
+TRUNCATE TABLE product_selling_transaction;
+TRUNCATE TABLE selling_expenses;
+TRUNCATE TABLE selling_payment;
+TRUNCATE TABLE selling_transaction;
+TRUNCATE TABLE supplier;
+SET FOREIGN_KEY_CHECKS = 1;
