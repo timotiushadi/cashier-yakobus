@@ -71,8 +71,10 @@ class SellingTransactionController extends Controller
 
                 // Revert product stock based on the product_selling_transaction records
                 foreach ($transaction->product_selling_transaction as $productTransaction) {
-                    // Check if the product exists
-                    $product = Product::find($productTransaction->product_id);
+                    // Lock the row for the duration of the transaction to avoid a
+                    // lost update if a new sale for the same product commits
+                    // concurrently with this revert (issue #56).
+                    $product = Product::where('id', $productTransaction->product_id)->lockForUpdate()->first();
                     if (!$product) {
                         Log::warning("Product with ID {$productTransaction->product_id} not found while reverting transaction $transactionId.");
                         continue; // Skip this product and proceed to the next
