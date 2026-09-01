@@ -57,30 +57,69 @@ export default function useSellingLogic(session_id) {
     };
 
 
-    const addToCart = (product) => {
+    // Takes a barcode (not a pre-fetched product object) and re-verifies
+    // stock_quantity/is_selling against the API right before insert (issue
+    // #50) - the caller can no longer bypass this check by passing in a
+    // stale/hand-built product object.
+    const addToCart = async (barcode) => {
+        let p;
+        try {
+            const response = await axios.get(route("api.product.item", barcode));
+            p = response.data.transactions;
+        } catch (err) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: err.response?.data?.error || "Barcode tidak ditemukan",
+            });
+            return;
+        }
+
+        if (Number(p.stock_quantity) <= 0)
+            return toast({ title: "Error", description: `${p.name} habis`, variant: "destructive" });
+
+        if (Number(p.is_selling) === 0)
+            return toast({ title: "Error", description: `${p.name} tidak dijual`, variant: "destructive" });
+
         // Check the limit and fire the toast here, outside setCart's
         // updater - React 18 StrictMode invokes updater functions twice in
         // dev to catch side effects, so a toast() call left inside one
         // fires twice per click (issue #30). The updater below stays pure.
-        const existing = cart.find((item) => item.id === product.id);
+        const existing = cart.find((item) => item.id === p.id);
 
-        if (existing && existing.quantity >= product.stock_quantity) {
+        if (existing && existing.quantity >= Number(p.stock_quantity)) {
             toast({
                 title: "Limit",
-                description: `Stock hanya ${product.stock_quantity}`,
+                description: `Stock hanya ${p.stock_quantity}`,
                 variant: "destructive",
             });
             return;
         }
 
         setCart((prev) => {
-            const existing = prev.find((item) => item.id === product.id);
-            if (!existing)
-                return [...prev, { ...product, quantity: 1, total_price: product.selling_price }];
+            const existingInPrev = prev.find((item) => item.id === p.id);
+            if (!existingInPrev)
+                return [
+                    ...prev,
+                    {
+                        barcode: p.barcode,
+                        id: p.id,
+                        name: p.name,
+                        selling_price: p.selling_price,
+                        quantity: 1,
+                        stock_quantity: p.stock_quantity,
+                        total_price: parseFloat(p.selling_price),
+                    },
+                ];
 
             return prev.map((item) =>
-                item.id === product.id
-                    ? { ...item, quantity: item.quantity + 1, total_price: (item.quantity + 1) * item.selling_price }
+                item.id === p.id
+                    ? {
+                          ...item,
+                          quantity: item.quantity + 1,
+                          stock_quantity: p.stock_quantity,
+                          total_price: (item.quantity + 1) * item.selling_price,
+                      }
                     : item,
             );
         });
@@ -109,33 +148,10 @@ export default function useSellingLogic(session_id) {
         }
     };
 
+    // addToCart now does its own fetch + validation (issue #50); this is
+    // just the barcode-scan entry point that also refocuses the input.
     const fetchProductDetails = async (barcode) => {
-        try {
-            const response = await axios.get(route("api.product.item", barcode));
-            const p = response.data.transactions;
-
-            if (Number(p.stock_quantity) <= 0)
-                return toast({ title: "Error", description: `${p.name} habis`, variant: "destructive" });
-
-            if (Number(p.is_selling) === 0)
-                return toast({ title: "Error", description: `${p.name} tidak dijual`, variant: "destructive" });
-
-            addToCart({
-                barcode: p.barcode,
-                id: p.id,
-                name: p.name,
-                selling_price: p.selling_price,
-                quantity: 1,
-                stock_quantity: p.stock_quantity,
-                total_price: parseFloat(p.selling_price),
-            });
-        } catch (err) {
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: err.response?.data?.error || "Barcode tidak ditemukan",
-            });
-        }
+        await addToCart(barcode);
         refocus();
     };
 
