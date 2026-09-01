@@ -2,7 +2,7 @@
 
 import { useToast } from "@/hooks/use-toast";
 import axios from "axios";
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 export default function useSellingLogic(session_id) {
     const barcodeInputRef = useRef(null);
@@ -11,11 +11,18 @@ export default function useSellingLogic(session_id) {
     const [cart, setCart] = useState([]);
     const [products, setProducts] = useState([]);
     const [selectedPayment, setSelectedPayment] = useState("");
-    const [totalPayment, setTotalPayment] = useState(0);
     const [amountReceived, setAmountReceived] = useState(0);
-    const [refund, setRefund] = useState(0);
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false);
+
+    // Derived directly from cart/amountReceived in the same render pass -
+    // previously these were chained useEffects (issue #48), which left
+    // totalPayment/refund stale for 1-2 render ticks after a cart change.
+    const totalPayment = useMemo(
+        () => cart.reduce((sum, item) => sum + Number(item.total_price || 0), 0),
+        [cart],
+    );
+    const refund = useMemo(() => amountReceived - totalPayment, [amountReceived, totalPayment]);
 
 
     const refocus = () => barcodeInputRef.current?.focus();
@@ -44,9 +51,7 @@ export default function useSellingLogic(session_id) {
 
         const onSuccess = () => {
         setCart([]);
-        setTotalPayment(0);
         setAmountReceived(0);
-        setRefund(0);
         setSelectedPayment("");
         fetchProducts();
     };
@@ -99,10 +104,8 @@ export default function useSellingLogic(session_id) {
         setSelectedPayment(value);
         if (value === "2" || value === "3") {
             setAmountReceived(totalPayment);
-            setRefund(0);
         } else {
             setAmountReceived(0);
-            setRefund(0);
         }
     };
 
@@ -135,15 +138,6 @@ export default function useSellingLogic(session_id) {
         }
         refocus();
     };
-
-    useEffect(() => {
-        const total = cart.reduce((sum, item) => sum + Number(item.total_price || 0), 0);
-        setTotalPayment(total);
-    }, [cart]);
-
-    useEffect(() => {
-        setRefund(amountReceived - totalPayment);
-    }, [amountReceived, totalPayment]);
 
     return {
         barcodeInputRef,
