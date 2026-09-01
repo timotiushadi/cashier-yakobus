@@ -189,6 +189,7 @@ class SellingTransactionController extends Controller
                 }
             ])
             ->orderBy('created_at', 'desc')
-            ->get();
+            // Unbounded ->get() risked OOM as the table grows (issue #60).
+            ->paginate(50);
     }
 }

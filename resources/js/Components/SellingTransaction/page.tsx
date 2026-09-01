@@ -6,16 +6,24 @@ const ProductSellingTransactionPage: React.FC = () => {
     const [data, setData] = useState<ProductSellingTransaction[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    // Backend now paginates (issue #60) - track current/last page from the
+    // Laravel paginator response instead of fetching the whole table once.
+    const [page, setPage] = useState(1);
+    const [lastPage, setLastPage] = useState(1);
 
-    const fetchData = async () => {
+    const fetchData = async (pageNumber: number = page) => {
         try {
-            const response = await fetch(route("api.selling.list"));
+            setLoading(true);
+            const response = await fetch(
+                route("api.selling.list", { page: pageNumber }),
+            );
             if (!response.ok) {
                 throw new Error("Failed to fetch selling transaction list");
             }
-            const selling_transaction = await response.json();
-            // console.log(selling_transaction);
-            setData(selling_transaction);
+            const json = await response.json();
+            setData(json.data);
+            setPage(json.current_page);
+            setLastPage(json.last_page);
         } catch (err: any) {
             setError(err.message || "An error occurred");
         } finally {
@@ -23,7 +31,7 @@ const ProductSellingTransactionPage: React.FC = () => {
         }
     };
     useEffect(() => {
-        fetchData();
+        fetchData(1);
     }, []);
 
     if (loading) {
@@ -42,7 +50,14 @@ const ProductSellingTransactionPage: React.FC = () => {
 
     return (
         <div className="mx-auto py-4">
-            <DataTable columns={columns} data={data} onRefresh={fetchData} />
+            <DataTable
+                columns={columns}
+                data={data}
+                onRefresh={() => fetchData(page)}
+                page={page}
+                lastPage={lastPage}
+                onPageChange={fetchData}
+            />
         </div>
     );
 };
