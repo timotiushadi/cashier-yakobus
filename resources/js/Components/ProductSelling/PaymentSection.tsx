@@ -19,6 +19,10 @@ export default function PaymentSection({
     formatRupiah,
 }) {
     const isCash = selectedPayment === "1";
+    // Backend already rejects amount_received < total for cash (422), but
+    // the UI let the cashier click Submit anyway and only find out after
+    // the round trip (issue #72). Block it here too.
+    const isAmountInsufficient = isCash && Number(amountReceived) < Number(totalPayment);
 
     return (
         <div className="w-[25%] space-y-4">
@@ -120,6 +124,7 @@ export default function PaymentSection({
                         session_id: session_id.id,
                     }}
                     resetForm={onSuccess}
+                    disabled={isAmountInsufficient}
                 />
             </div>
         </div>

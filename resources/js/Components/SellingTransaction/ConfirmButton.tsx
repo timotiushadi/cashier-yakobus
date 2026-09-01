@@ -14,7 +14,7 @@ import axios from "axios";
 import { useState } from "react";
 import { ToastAction } from "../ui/toast";
 
-export default function ButtonWithAlert({ formData, resetForm }) {
+export default function ButtonWithAlert({ formData, resetForm, disabled = false }) {
     const { toast } = useToast();
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -94,7 +94,7 @@ export default function ButtonWithAlert({ formData, resetForm }) {
                 <Button
                     type="button"
                     className="w-full text-lg p-6"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || disabled}
                 >
                     {isSubmitting ? "Submitting..." : "Submit"}
                 </Button>
