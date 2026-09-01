@@ -4,7 +4,6 @@ import {
     flexRender,
     getCoreRowModel,
     getFilteredRowModel,
-    getPaginationRowModel,
     getSortedRowModel,
     SortingState,
     useReactTable,
@@ -31,12 +30,20 @@ interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
     data: TData[];
     onRefresh: () => void;
+    // Server-side pagination (issue #60) - `data` is already just the
+    // current page's rows from the backend paginator.
+    page: number;
+    lastPage: number;
+    onPageChange: (page: number) => void;
 }
 
 export function DataTable<TData, TValue>({
     columns,
     data,
     onRefresh,
+    page,
+    lastPage,
+    onPageChange,
 }: DataTableProps<TData, TValue>) {
     const { can } = usePermission();
     const [columnFilters, setColumnFilters] =
@@ -47,7 +54,6 @@ export function DataTable<TData, TValue>({
         data,
         columns,
         getCoreRowModel: getCoreRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
         onColumnFiltersChange: setColumnFilters,
         getFilteredRowModel: getFilteredRowModel(),
         onSortingChange: setSorting,
@@ -170,19 +176,22 @@ export function DataTable<TData, TValue>({
                 </Table>
             </div>
             <div className="flex items-center justify-end space-x-2 py-4">
+                <span className="text-sm text-muted-foreground mr-2">
+                    Page {page} of {lastPage}
+                </span>
                 <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => table.previousPage()}
-                    disabled={!table.getCanPreviousPage()}
+                    onClick={() => onPageChange(page - 1)}
+                    disabled={page <= 1}
                 >
                     Previous
                 </Button>
                 <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => table.nextPage()}
-                    disabled={!table.getCanNextPage()}
+                    onClick={() => onPageChange(page + 1)}
+                    disabled={page >= lastPage}
                 >
                     Next
                 </Button>
