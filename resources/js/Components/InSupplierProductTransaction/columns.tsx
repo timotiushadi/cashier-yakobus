@@ -9,7 +9,6 @@ import {
 } from "@/Components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
 import usePermission from "@/hooks/use-permission";
-import { Link } from "@inertiajs/react";
 import { ColumnDef } from "@tanstack/react-table";
 import axios from "axios";
 import { MoreHorizontal } from "lucide-react";
@@ -145,29 +144,6 @@ export const columns: ColumnDef<InSupplierProduct>[] = [
                                 Revert
                             </DropdownMenuItem>
                         </button>
-                        <DropdownMenuSeparator />
-                        <Link
-                            href={route(
-                                "backsite.transaction.in.delete",
-                                transaction.id,
-                            )}
-                            method="delete"
-                            className="w-full"
-                            as="button"
-                            onClick={(e) => {
-                                if (
-                                    !confirm(
-                                        "Are you sure you want to delete this product?",
-                                    )
-                                ) {
-                                    e.preventDefault();
-                                }
-                            }}
-                        >
-                            <DropdownMenuItem className="text-red-500">
-                                Delete
-                            </DropdownMenuItem>
-                        </Link>
                         </>
                         )}
                     </DropdownMenuContent>

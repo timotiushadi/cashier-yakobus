@@ -155,12 +155,12 @@ class InSupplierProductTransactionController extends Controller
     }
 
 
-    public function delete(InSupplierProductTransaction $id)
-    {
-        $id->forceDelete();
-        Log::alert("Transaction {$id->id} deleted successfully.");
-        return redirect()->back();
-    }
+    // delete() was removed (issue #66): forceDelete()'d the transaction
+    // record without ever touching the product's stock/initial_quantity,
+    // silently leaving stock that this stock-in transaction had added
+    // stranded on the product forever. revert() above is the only
+    // supported way to undo a stock-in - it correctly reverses the
+    // quantities before removing the record.
 
     public function print()
     {
