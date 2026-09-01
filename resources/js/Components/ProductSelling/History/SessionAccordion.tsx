@@ -54,7 +54,8 @@ export default function SessionAccordion({ session, user_id }) {
                     ? transactions.reduce(
                           (summary, transaction) => {
                               const paymentMethod =
-                                  transaction.selling_payment.payment_method;
+                                  transaction.selling_payment
+                                      ?.payment_method ?? "N/A";
                               const amount =
                                   parseFloat(
                                       transaction.selling_payment?.amount ||

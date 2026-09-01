@@ -45,15 +45,19 @@ export default function SessionHistoryCard({ data }) {
                 <div className="mt-2">
                     <div className="flex justify-between font-bold">
                         <div>Method:</div>
-                        <div>{data.selling_payment.payment_method}</div>
+                        <div>
+                            {data.selling_payment?.payment_method ?? "N/A"}
+                        </div>
                     </div>
                     <div className="flex justify-between">
                         <strong>Amount:</strong>
-                        {formatRupiah(data.selling_payment.amount)}
+                        {formatRupiah(data.selling_payment?.amount ?? 0)}
                     </div>
                     <div className="flex justify-between">
                         <strong>Amount Received:</strong>
-                        {formatRupiah(data.selling_payment.amount_received)}
+                        {formatRupiah(
+                            data.selling_payment?.amount_received ?? 0,
+                        )}
                     </div>
                 </div>
             </div>
