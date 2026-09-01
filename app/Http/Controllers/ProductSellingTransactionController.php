@@ -10,6 +10,7 @@ use App\Models\SellingPayment;
 use App\Models\SellingSession;
 use App\Models\SellingTransaction;
 use App\Models\ProductSellingTransaction;
+use App\Exceptions\InsufficientStockException;
 use App\Http\Requests\ProductSellingTransactionCreateRequest;
 use App\Jobs\ProductSellingTransactionJob;
 use Illuminate\Support\Facades\Cache;
@@ -77,11 +78,14 @@ class ProductSellingTransactionController extends Controller
                     $product = Product::where('id', $item['id'])->lockForUpdate()->first();
 
                     if (!$product) {
-                        throw new \Exception("Product ID {$item['id']} not found.");
+                        // Client-fixable failure (issue #34) - caught separately
+                        // below so the cashier gets the real reason instead of
+                        // a generic 500.
+                        throw new InsufficientStockException("Product ID {$item['id']} not found.");
                     }
 
                     if ($product->stock_quantity < $item['quantity']) {
-                        throw new \Exception("Insufficient stock for product ID {$item['id']}. Stock available: {$product->stock_quantity}");
+                        throw new InsufficientStockException("Insufficient stock for product ID {$item['id']}. Stock available: {$product->stock_quantity}");
                     }
 
                     // Create product selling transaction, snapshotting the
@@ -179,6 +183,25 @@ class ProductSellingTransactionController extends Controller
                 'selling_session:id,name',
                 'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund',
             ]);
+        } catch (InsufficientStockException $e) {
+            // Client-fixable failure (stock ran out / product no longer
+            // exists) - respond 422 with the real reason instead of letting
+            // it fall into the generic 500 below (issue #34). Same
+            // {message, errors} shape as the fix for #31, so the frontend's
+            // existing 422 handler in ConfirmButton.tsx picks it up without
+            // any frontend change.
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+
+            Log::warning("Checkout rejected: {$e->getMessage()}");
+
+            return response()->json([
+                'message' => $e->getMessage(),
+                'errors' => [
+                    'data.items' => [$e->getMessage()],
+                ],
+            ], 422);
         } catch (\Throwable $e) {
             // Guard against "no active transaction" if this throws after
             // DB::commit() already ran (e.g. while building the response).
