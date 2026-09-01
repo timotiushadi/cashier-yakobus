@@ -34,10 +34,16 @@ class InSupplierProductTransactionController extends Controller
                     $product = Product::where('id', $item['id'])->lockForUpdate()->first();
 
                     if ($product) {
+                        // Ownership source of truth is the product row itself, not the
+                        // client-supplied `item.supplier.id` (issue #52) - a hand-crafted
+                        // API payload could otherwise record stock-in against a supplier
+                        // that doesn't actually own this product.
+                        $supplierId = $product->supplier_id;
+
                         // Check if there is already a transaction for this product today (with lock)
                         $existingTransaction = InSupplierProductTransaction::where('product_id', $item['id'])
                             ->whereDate('supply_date', Carbon::today())
-                            ->where('supplier_id', $item['supplier']['id'])
+                            ->where('supplier_id', $supplierId)
                             ->lockForUpdate()
                             ->first();
 
@@ -58,7 +64,7 @@ class InSupplierProductTransactionController extends Controller
                             // If no transaction exists, create a new one
                             InSupplierProductTransaction::create([
                                 'supply_date' => Carbon::today(),
-                                'supplier_id' => $item['supplier']['id'],
+                                'supplier_id' => $supplierId,
                                 'product_id' => $item['id'],
                                 'supply_quantity' => $item['quantity'],
                                 'base_price' => $item['selling_price'],
