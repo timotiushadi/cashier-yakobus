@@ -124,7 +124,9 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::prefix('/in')->name('in.')->group(function () {
             Route::get('/', [InSupplierProductTransactionController::class, 'index'])->name('index')->middleware('can:supply_access');
             Route::get('/print', [InSupplierProductTransactionController::class, 'print'])->name('print')->middleware('can:supply_access');
-            Route::delete('/delete/{id}', [InSupplierProductTransactionController::class, 'delete'])->name('delete')->middleware('can:supply_delete');
+            // delete route removed (issue #66) - forceDelete() bypassed
+            // stock adjustment entirely; revert() is the only supported way
+            // to undo a stock-in.
             Route::post('/revert/{id}', [InSupplierProductTransactionController::class, 'revert'])->name('revert')->middleware('can:supply_delete');
         });
     });
