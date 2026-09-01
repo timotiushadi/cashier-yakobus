@@ -41,138 +41,109 @@ export default function SessionAccordion({ session, user_id }) {
             collapsible
             className="w-full max-h-[500px] overflow-y-auto"
         >
-            {session.map((sessionItem) => (
-                <AccordionItem value={sessionItem.id} key={sessionItem.id}>
-                    <AccordionTrigger
-                        onFocus={() => handleFetchData(sessionItem.id, user_id)} // Only fetch when opening
-                    >
-                        {sessionItem.name}
-                    </AccordionTrigger>
-                    <AccordionContent className="p-4 space-y-6">
-                        {fetchedSessions[sessionItem.id] ? (
-                            <div>
-                                {/* Total Sales Summary */}
-                                <div className="bg-slate-700 text-white p-4 rounded-lg mb-4">
-                                    <h4 className="text-lg font-bold mb-2">
-                                        Sales Summary
-                                    </h4>
-                                    <p>
-                                        <strong>Total Amount:</strong>{" "}
-                                        {formatRupiah(
-                                            fetchedSessions[
-                                                sessionItem.id
-                                            ].reduce(
-                                                (total, transaction) =>
-                                                    total +
-                                                    parseFloat(
-                                                        transaction
-                                                            .selling_payment
-                                                            ?.amount || "0",
-                                                    ),
-                                                0,
-                                            ),
-                                        )}
-                                    </p>
-                                </div>
+            {session.map((sessionItem) => {
+                const transactions = fetchedSessions[sessionItem.id];
 
-                                {/* Total Amount by Payment Method */}
-                                <div className="bg-slate-700 w-full text-white p-4 rounded-lg mb-4">
-                                    <h4 className="text-lg font-bold mb-2">
-                                        Total Amount by Payment Method
-                                    </h4>
-                                    {fetchedSessions[sessionItem.id].reduce(
-                                        (paymentSummary, transaction) => {
-                                            const paymentMethod =
-                                                transaction.selling_payment
-                                                    .payment_method;
-                                            const amount =
-                                                parseFloat(
-                                                    transaction.selling_payment
-                                                        ?.amount || "0",
-                                                ) || 0;
+                // Computed once per item, then reused below for both the
+                // empty-state check and the rendered rows - previously this
+                // same reduce ran twice (issue #38), and the empty-state
+                // check relied on the reduce's own truthiness, which is
+                // always a truthy object so "No payments found" could never
+                // actually render.
+                const paymentSummary = transactions
+                    ? transactions.reduce(
+                          (summary, transaction) => {
+                              const paymentMethod =
+                                  transaction.selling_payment.payment_method;
+                              const amount =
+                                  parseFloat(
+                                      transaction.selling_payment?.amount ||
+                                          "0",
+                                  ) || 0;
 
-                                            if (
-                                                !paymentSummary[paymentMethod]
-                                            ) {
-                                                paymentSummary[paymentMethod] =
-                                                    0;
-                                            }
+                              summary[paymentMethod] =
+                                  (summary[paymentMethod] || 0) + amount;
 
-                                            paymentSummary[paymentMethod] +=
-                                                amount;
+                              return summary;
+                          },
+                          {} as { [key: string]: number },
+                      )
+                    : {};
 
-                                            return paymentSummary;
-                                        },
-                                        {} as { [key: string]: number },
-                                    ) ? (
-                                        Object.entries(
-                                            fetchedSessions[
-                                                sessionItem.id
-                                            ].reduce(
-                                                (
-                                                    paymentSummary,
-                                                    transaction,
-                                                ) => {
-                                                    const paymentMethod =
-                                                        transaction
-                                                            .selling_payment
-                                                            .payment_method;
-                                                    const amount =
+                return (
+                    <AccordionItem value={sessionItem.id} key={sessionItem.id}>
+                        <AccordionTrigger
+                            onFocus={() => handleFetchData(sessionItem.id, user_id)} // Only fetch when opening
+                        >
+                            {sessionItem.name}
+                        </AccordionTrigger>
+                        <AccordionContent className="p-4 space-y-6">
+                            {transactions ? (
+                                <div>
+                                    {/* Total Sales Summary */}
+                                    <div className="bg-slate-700 text-white p-4 rounded-lg mb-4">
+                                        <h4 className="text-lg font-bold mb-2">
+                                            Sales Summary
+                                        </h4>
+                                        <p>
+                                            <strong>Total Amount:</strong>{" "}
+                                            {formatRupiah(
+                                                transactions.reduce(
+                                                    (total, transaction) =>
+                                                        total +
                                                         parseFloat(
                                                             transaction
                                                                 .selling_payment
-                                                                ?.amount || "0",
-                                                        ) || 0;
+                                                                ?.amount ||
+                                                                "0",
+                                                        ),
+                                                    0,
+                                                ),
+                                            )}
+                                        </p>
+                                    </div>
 
-                                                    if (
-                                                        !paymentSummary[
-                                                            paymentMethod
-                                                        ]
-                                                    ) {
-                                                        paymentSummary[
-                                                            paymentMethod
-                                                        ] = 0;
-                                                    }
+                                    {/* Total Amount by Payment Method */}
+                                    <div className="bg-slate-700 w-full text-white p-4 rounded-lg mb-4">
+                                        <h4 className="text-lg font-bold mb-2">
+                                            Total Amount by Payment Method
+                                        </h4>
+                                        {Object.keys(paymentSummary).length >
+                                        0 ? (
+                                            Object.entries(
+                                                paymentSummary,
+                                            ).map(([method, totalAmount]) => (
+                                                <p key={method}>
+                                                    <strong>
+                                                        {method}:
+                                                    </strong>{" "}
+                                                    {formatRupiah(
+                                                        totalAmount,
+                                                    )}
+                                                </p>
+                                            ))
+                                        ) : (
+                                            <p>No payments found</p>
+                                        )}
+                                    </div>
 
-                                                    paymentSummary[
-                                                        paymentMethod
-                                                    ] += amount;
-
-                                                    return paymentSummary;
-                                                },
-                                                {} as {
-                                                    [key: string]: number;
-                                                },
-                                            ),
-                                        ).map(([method, totalAmount]) => (
-                                            <p key={method}>
-                                                <strong>{method}:</strong>{" "}
-                                                {formatRupiah(totalAmount)}
-                                            </p>
-                                        ))
-                                    ) : (
-                                        <p>No payments found</p>
-                                    )}
-                                </div>
-
-                                {/* Transaction Details */}
-                                <div className="flex flex-row gap-2 overflow-x-auto">
-                                    {fetchedSessions[sessionItem.id].map(
-                                        (historyItem) => (
+                                    {/* Transaction Details */}
+                                    <div className="flex flex-row gap-2 overflow-x-auto">
+                                        {transactions.map((historyItem) => (
                                             <SessionHistoryCard
                                                 key={historyItem.id}
                                                 data={historyItem}
                                             />
-                                        ),
-                                    )}
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
-                        ) : (
-                            <p>Loading...</p>
-                        )}
-                    </AccordionContent>
-                </AccordionItem>
-            ))}
+                            ) : (
+                                <p>Loading...</p>
+                            )}
+                        </AccordionContent>
+                    </AccordionItem>
+                );
+            })}
         </Accordion>
     );
 }
