@@ -575,13 +575,14 @@ class ProductController extends Controller
                 return null;
             }
 
-            // Dynamic stock (short-lived)
-            $stock = Cache::get("stock_{$barcode}");
-
-            if ($stock === null) {
-                $stock = Product::where('barcode', $barcode)->value('stock_quantity');
-                Cache::put("stock_{$barcode}", $stock, 10);
-            }
+            // Stock is read straight from the DB under a row lock instead
+            // of the old 10s "stock_{barcode}" cache (issue #64) - that
+            // cache let a scan during its TTL window show a stale quantity
+            // right after a concurrent checkout/revert changed it, and the
+            // read-then-cache-put was itself racy between concurrent scans.
+            $stock = DB::transaction(function () use ($barcode) {
+                return Product::where('barcode', $barcode)->lockForUpdate()->value('stock_quantity');
+            });
 
             $product->stock_quantity = $stock;
 
