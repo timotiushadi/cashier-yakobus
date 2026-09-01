@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PaymentMethodConfig;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -40,9 +41,12 @@ class ProductSellingTransactionCreateRequest extends FormRequest
             ],
             'data.total_payment' => 'required|numeric|min:0',
             'data.amount_received' => ['required', 'numeric', 'min:1'],
-            // refund required if payment method is cash
+            // Refund required if payment method is cash. No DB-backed
+            // PaymentMethod table exists, so "cash" is resolved by name
+            // from the same static JSON the frontend dropdown reads from,
+            // instead of hardcoding the ID (issue #68).
             'data.refund' => [
-                'required_if:data.payment_method,1',
+                Rule::requiredIf(fn () => (int) $this->input('data.payment_method') === PaymentMethodConfig::cashId()),
                 'numeric',
                 'min:0', // Refund cannot be negative
             ],

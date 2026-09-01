@@ -13,6 +13,7 @@ use App\Models\ProductSellingTransaction;
 use App\Exceptions\InsufficientStockException;
 use App\Http\Requests\ProductSellingTransactionCreateRequest;
 use App\Jobs\ProductSellingTransactionJob;
+use App\Support\PaymentMethodConfig;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -105,7 +106,11 @@ class ProductSellingTransactionController extends Controller
             $paymentMethod = $validated['data']['payment_method'];
             $amountReceived = $validated['data']['amount_received'];
 
-            if ($paymentMethod == 1) {
+            // No DB-backed PaymentMethod table exists (payment methods are
+            // static JSON shared with the frontend dropdown) - resolve
+            // "Cash" by name instead of hardcoding the ID that only
+            // happens to match today's data (issue #68).
+            if ($paymentMethod == PaymentMethodConfig::cashId()) {
                 // Cash: the cashier's physical amount received is the one
                 // input we can't derive, but it must cover the real total.
                 if ($amountReceived < $computedTotal) {
