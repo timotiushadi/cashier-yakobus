@@ -9,6 +9,7 @@ use App\Models\SellingTransaction;
 use App\Exports\MonthlyReportExport;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
@@ -99,6 +100,15 @@ class SellingTransactionController extends Controller
 
                 Log::info("Successfully reverted transaction with ID $transactionId.");
             });
+
+            // Cache::flush() runs only on the file cache store (CACHE_DRIVER=file),
+            // separate from session/config/view caches - it does not touch those.
+            // The "stock_{barcode}" keys are indexed per-barcode with no registry
+            // of which barcodes belong to this transaction, and this store has no
+            // tag support, so a full flush is the only way to invalidate the
+            // reverted products' stale stock cache (issue #58). Trade-off: other
+            // unrelated products' cache gets cleared too.
+            Cache::flush();
 
             return response()->json([
                 'status' => 'success',
