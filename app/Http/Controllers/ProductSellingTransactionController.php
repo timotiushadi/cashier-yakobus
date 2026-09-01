@@ -118,9 +118,18 @@ class ProductSellingTransactionController extends Controller
                 if ($amountReceived < $computedTotal) {
                     DB::rollBack();
 
+                    // Same shape as a standard Laravel validation failure
+                    // (message + errors map) so the frontend's single 422
+                    // handler works for both this and FormRequest failures
+                    // (issue #31) - a bare {message, status} shape here
+                    // used to crash ConfirmButton's error handling.
+                    $message = "Amount received ({$amountReceived}) is less than the total payment ({$computedTotal}).";
+
                     return response()->json([
-                        'message' => "Amount received ({$amountReceived}) is less than the total payment ({$computedTotal}).",
-                        'status' => 'error',
+                        'message' => $message,
+                        'errors' => [
+                            'data.amount_received' => [$message],
+                        ],
                     ], 422);
                 }
 
