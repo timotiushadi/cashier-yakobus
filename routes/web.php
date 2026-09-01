@@ -136,7 +136,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::get('/edit/{id}', [SupplierController::class, 'edit'])->name('edit')->middleware('can:supplier_access');
         Route::get('/export/{id}', [SupplierController::class, 'exportSupplierProductBarcodes'])->name('export')->middleware('can:supplier_print_excel');
         Route::patch('/update/{supplier}', [SupplierController::class, 'update'])->name('update')->middleware('can:supplier_edit');
-        Route::patch('/update-product/{id}', [SupplierController::class, 'updateSupplierProduct'])->name('update.product')->middleware(['can:supplier_edit', 'can:product_update']);
+        Route::patch('/update-product/{supplier}', [SupplierController::class, 'updateSupplierProduct'])->name('update.product')->middleware(['can:supplier_edit', 'can:product_update']);
         Route::delete('/delete/{id}', [SupplierController::class, 'delete'])->name('delete')->middleware('can:supplier_delete');
         Route::prefix('/print')->name('print.')->group(function () {
             Route::prefix('/product')->name('product.')->group(function () {

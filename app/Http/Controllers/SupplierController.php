@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Requests\SupplierCreateRequest;
 use App\Http\Requests\SupplierUpdateRequest;
 use App\Http\Requests\SupplierProductUpdateRequest;
+use Illuminate\Validation\ValidationException;
 
 class SupplierController extends Controller
 {
@@ -126,15 +127,45 @@ class SupplierController extends Controller
         }
     }
 
-    public function updateSupplierProduct(SupplierProductUpdateRequest $request, Product $id)
+    public function updateSupplierProduct(SupplierProductUpdateRequest $request, Supplier $supplier)
     {
         try {
             $validated = $request->validated();
 
-            foreach ($validated['products'] as $productData) {
-                $product = Product::find($productData['id']);
+            DB::transaction(function () use ($validated, $supplier) {
+                foreach ($validated['products'] as $productData) {
+                    // Lock the row for the duration of the transaction to avoid
+                    // races between concurrent bulk-update requests (issue #54).
+                    $product = Product::where('id', $productData['id'])->lockForUpdate()->first();
 
-                if ($product) {
+                    if (!$product) {
+                        // Log product not found error
+                        Log::warning("Product not found", [
+                            'product_id' => $productData['id'],
+                            'user_id' => auth()->id(),
+                        ]);
+
+                        throw ValidationException::withMessages([
+                            'error' => "Product with ID {$productData['id']} not found."
+                        ]);
+                    }
+
+                    // Ownership check: a product sent in the payload must actually
+                    // belong to the supplier this batch is scoped to, otherwise a
+                    // hand-crafted payload could update another supplier's product
+                    // (issue #54).
+                    if ((int) $product->supplier_id !== (int) $supplier->id) {
+                        Log::warning("Product does not belong to supplier", [
+                            'product_id' => $productData['id'],
+                            'supplier_id' => $supplier->id,
+                            'user_id' => auth()->id(),
+                        ]);
+
+                        throw ValidationException::withMessages([
+                            'error' => "Product with ID {$productData['id']} does not belong to this supplier."
+                        ]);
+                    }
+
                     $product->update([
                         'name' => $productData['name'],
                         'category_id' => $productData['category_id'],
@@ -152,22 +183,14 @@ class SupplierController extends Controller
                         'product_id' => $product->id,
                         'user_id' => auth()->id(),
                     ]);
-                } else {
-                    // Log product not found error
-                    Log::warning("Product not found", [
-                        'product_id' => $productData['id'],
-                        'user_id' => auth()->id(),
-                    ]);
-
-                    return back()->withErrors([
-                        'error' => "Product with ID {$productData['id']} not found."
-                    ]);
                 }
-            }
+            });
 
             return back()->with([
                 'success' => 'Products updated successfully.'
             ]);
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors());
         } catch (\Exception $e) {
             // Log unexpected errors
             Log::error("Error updating product", [

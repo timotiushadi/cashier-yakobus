@@ -107,7 +107,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
             category_id: updatedProduct.category_id,
         };
 
-        patch(route("backsite.supplier.update.product", product.id), {
+        patch(route("backsite.supplier.update.product", supplier.id), {
             data: formData,
             preserveScroll: true,
             onError: (errors) => {
