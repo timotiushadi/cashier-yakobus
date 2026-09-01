@@ -53,7 +53,7 @@ export default function CloseSession({ session_id, user_id }) {
                 onClick={() => handleFetchData(session_id, user_id)}
                 className="w-72 flex justify-center rounded-md items-center bg-red-600 text-white font-semibold gap-2 text-nowrap"
             >
-                Close Session
+                Kembali ke Pilih Sesi
                 <CircleX />
             </AlertDialogTrigger>
             <AlertDialogContent className=" max-h-[80%] overflow-y-auto p-4">
@@ -62,8 +62,9 @@ export default function CloseSession({ session_id, user_id }) {
                         Are you absolutely sure?
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                        This action cannot be undone. This will permanently
-                        close the session. Below is the summary of this session.
+                        This will take you back to session selection. It does
+                        not close or end this session — you can return to it
+                        later. Below is the summary of this session.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <div className="border rounded-lg overflow-y-auto max-w-[500px] p-4">
@@ -101,7 +102,7 @@ export default function CloseSession({ session_id, user_id }) {
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <AlertDialogAction className="bg-red-600">
                         <a href={route("frontsite.start.index")}>
-                            Close Session
+                            Kembali ke Pilih Sesi
                         </a>
                     </AlertDialogAction>
                 </AlertDialogFooter>
