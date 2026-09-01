@@ -236,11 +236,18 @@ class ProductSellingTransactionController extends Controller
     // API
     public function apiGetHistoryByUserID(Request $request)
     {
-        $data = $this->measureExecutionTime(function () use ($request) {
+        // IDOR fix (issue #62): `user_id` came straight from the client, so
+        // any cashier could tamper with the request and read another
+        // cashier's sales history. Force the filter to the authenticated
+        // user unless they hold the Super Admin role.
+        $isAdmin = auth()->user()->role->contains('title', 'Super Admin');
+        $userId = $isAdmin ? $request->user_id : auth()->id();
+
+        $data = $this->measureExecutionTime(function () use ($request, $userId) {
             return
                 SellingTransaction::select('id', 'session_id', 'created_by', 'created_at')
                 ->where('session_id', $request->session_id)
-                ->where('created_by', $request->user_id)
+                ->where('created_by', $userId)
                 ->whereDate('created_at', Carbon::today())
                 ->with([
                     'product_selling_transaction' => function ($query) {
