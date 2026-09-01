@@ -1,5 +1,6 @@
 import TextInput from "@/Components/TextInput";
 import { CircleX } from "lucide-react";
+import { useEffect, useState } from "react";
 
 export default function Item({
     product,
@@ -8,6 +9,23 @@ export default function Item({
     handleQuantityChange,
     handleDelete,
 }) {
+    // Local buffer for the qty input's raw text (issue #70) - handleQuantityChange
+    // clamped every keystroke to >=1, so clearing the field to retype (e.g.
+    // "5" -> "12") snapped back to 1 mid-edit before the new digits landed.
+    // The empty/partial string now lives here and only gets clamped on blur;
+    // the effect keeps it in sync when quantity changes from elsewhere
+    // (+/- buttons, another edit).
+    const [rawQuantity, setRawQuantity] = useState(String(product.quantity));
+
+    useEffect(() => {
+        setRawQuantity(String(product.quantity));
+    }, [product.quantity]);
+
+    const commitQuantity = () => {
+        const parsed = parseInt(rawQuantity, 10);
+        handleQuantityChange(product.id, Number.isNaN(parsed) ? 1 : parsed);
+    };
+
     return (
         <div className="w-full border rounded-xl bg-white shadow-sm hover:shadow-md transition-all px-4 py-1">
             <div className="grid grid-cols-[1.8fr_1fr_1fr_1fr_auto] items-center gap-4">
@@ -86,13 +104,14 @@ export default function Item({
                             type="number"
                             min={1}
                             max={product.stock_quantity}
-                            value={product.quantity}
-                            onChange={(e) =>
-                                handleQuantityChange(
-                                    product.id,
-                                    parseInt(e.target.value),
-                                )
-                            }
+                            value={rawQuantity}
+                            onChange={(e) => setRawQuantity(e.target.value)}
+                            onBlur={commitQuantity}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                    e.currentTarget.blur();
+                                }
+                            }}
                             className="w-16 h-8 text-center border rounded font-semibold"
                         />
 
