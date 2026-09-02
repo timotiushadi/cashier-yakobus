@@ -133,6 +133,10 @@ class ProductController extends Controller
                     'initial_quantity' => $validated['initial_quantity'],
                     'return_price' => $validated['return_price'],
                     'barcode_quota' => $validated['barcode_quota'],
+                    // Falls back to the stored value rather than false, so a
+                    // caller that omits the field cannot silently un-mark a
+                    // carry-over product and expose it to the weekly reset.
+                    'is_carry_over' => $validated['is_carry_over'] ?? $lockedProduct->is_carry_over,
                 ]);
             });
 

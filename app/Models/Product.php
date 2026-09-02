@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
@@ -30,20 +30,23 @@ class Product extends Model
         'barcode',
         'return_price',
         'is_selling',
+        'is_carry_over',
         'pending_activation',
+    ];
+
+    protected $casts = [
+        // Without this the flag arrives at the frontend as 0/1 and a checkbox
+        // bound to it reads 0 as a value, not as false.
+        'is_carry_over' => 'boolean',
     ];
 
     protected $date = [
         'created_at',
-        'updated_at'
+        'updated_at',
     ];
-
-
 
     /**
      * Get the product_category that owns the Product
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function product_category(): BelongsTo
     {
@@ -52,8 +55,6 @@ class Product extends Model
 
     /**
      * Get all of the in_supplier_product_transaction for the Product
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function in_supplier_product_transaction(): HasMany
     {
@@ -62,8 +63,6 @@ class Product extends Model
 
     /**
      * Get all of the out_supplier_product_transaction for the Product
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function out_supplier_product_transaction(): HasMany
     {
@@ -72,8 +71,6 @@ class Product extends Model
 
     /**
      * Get the supplier that owns the Product
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function supplier(): BelongsTo
     {
@@ -82,8 +79,6 @@ class Product extends Model
 
     /**
      * The session_transaction that belong to the Product
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
      */
     public function selling_transaction(): BelongsToMany
     {
@@ -92,8 +87,6 @@ class Product extends Model
 
     /**
      * Get all of the product_selling_transaction for the Product
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function product_selling_transaction(): HasMany
     {

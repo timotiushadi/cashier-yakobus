@@ -2,6 +2,7 @@ import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import TextInput from "@/Components/TextInput";
 import { Button } from "@/Components/ui/button";
+import { Checkbox } from "@/Components/ui/checkbox";
 import {
     Select,
     SelectContent,
@@ -27,6 +28,7 @@ export default function ProductEdit({ auth, product, categories }) {
             barcode: product.barcode,
             barcode_quota: product.barcode_quota,
             initial_quantity: product.initial_quantity,
+            is_carry_over: product.is_carry_over ?? false,
         });
 
     const calculateReturnPrice = (sellingPrice) => {
@@ -46,6 +48,7 @@ export default function ProductEdit({ auth, product, categories }) {
             return_price: data.return_price,
             barcode_quota: data.barcode_quota,
             initial_quantity: data.initial_quantity,
+            is_carry_over: data.is_carry_over,
         };
 
         patch(route("backsite.product.update", product.id), {
@@ -329,6 +332,57 @@ export default function ProductEdit({ auth, product, categories }) {
                                                 className="mt-2"
                                                 message={errors.stock_quantity}
                                             />
+                                        </div>
+                                    </div>
+
+                                    {/*
+                                      * Carry-over (issue #85). Off for every
+                                      * normal vendor product: the vendor takes
+                                      * unsold goods home the same day. On only
+                                      * for church-owned freezer stock, which
+                                      * legitimately sits across weeks.
+                                      */}
+                                    <div className="rounded-md border border-amber-200 bg-amber-50 p-4">
+                                        <div className="flex items-start gap-3">
+                                            <Checkbox
+                                                id="is_carry_over"
+                                                checked={data.is_carry_over}
+                                                onCheckedChange={(checked) =>
+                                                    setData(
+                                                        "is_carry_over",
+                                                        checked === true,
+                                                    )
+                                                }
+                                                className="mt-1"
+                                            />
+
+                                            <div className="flex-1">
+                                                <InputLabel
+                                                    htmlFor="is_carry_over"
+                                                    value="Stok boleh mengendap (carry-over)"
+                                                    className="cursor-pointer"
+                                                />
+
+                                                <p className="mt-1 text-sm text-gray-600">
+                                                    Sisa stok tidak direset ke 0
+                                                    tiap minggu. Hanya untuk
+                                                    produk milik Gereja yang
+                                                    memang disimpan lintas
+                                                    minggu, misal es krim di
+                                                    freezer. Produk vendor biasa
+                                                    biarkan tidak dicentang —
+                                                    barang wajib dibawa pulang
+                                                    dan disetor ulang minggu
+                                                    depan.
+                                                </p>
+
+                                                <InputError
+                                                    className="mt-2"
+                                                    message={
+                                                        errors.is_carry_over
+                                                    }
+                                                />
+                                            </div>
                                         </div>
                                     </div>
 

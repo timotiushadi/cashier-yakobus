@@ -42,6 +42,7 @@ export type Product = {
         name: string;
     };
     is_selling: string | number;
+    is_carry_over?: boolean;
 };
 
 export const columns = (
@@ -206,7 +207,25 @@ export const columns = (
         header: "Name",
         filterFn: "includesString",
         cell: ({ row }) => {
-            return <p className="truncate max-w-32">{row.original.name}</p>;
+            return (
+                <div className="flex items-center gap-1.5">
+                    <p className="truncate max-w-32">{row.original.name}</p>
+
+                    {/*
+                     * Carry-over products (issue #85) are the exception to the
+                     * weekly reset, so they are flagged in the list rather than
+                     * only inside the edit form.
+                     */}
+                    {row.original.is_carry_over ? (
+                        <span
+                            title="Stok mengendap — tidak direset tiap minggu"
+                            className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800"
+                        >
+                            MENGENDAP
+                        </span>
+                    ) : null}
+                </div>
+            );
         },
     },
     {
