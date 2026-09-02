@@ -7,7 +7,10 @@ use App\Http\Requests\CsvUploadRequest;
 use Inertia\Inertia;
 use Inertia\Response;
 // Model
+use App\Models\OutSupplierProductTransaction;
 use App\Models\Product;
+use App\Models\ProductResetBatch;
+use App\Models\ProductResetLine;
 // Library
 use App\Models\Supplier;
 use Milon\Barcode\DNS1D;
@@ -446,43 +449,158 @@ class ProductController extends Controller
         }
     }
 
-    public function resetProductQuantities()
+    /**
+     * Close the weekly cycle: zero the vendor stock, keep the carry-over
+     * stock, and record what was done (issue #86).
+     *
+     * The old version set every product to 0 unconditionally, which burned
+     * the church-owned freezer stock that legitimately sits across weeks, and
+     * left no trace beyond a log line. Both are fixed here:
+     *
+     *   vendor product     -> 0. The vendor takes the goods home the same day
+     *                         and deposits again next week, so a remainder
+     *                         carried in the system would be a phantom.
+     *   carry-over product -> the hand-counted remainder (`real_quantity`)
+     *                         from this cycle's return row, not 0.
+     *
+     * Suppliers who never showed up are reset to 0 like everyone else - their
+     * goods are physically still on the shelf, but the house rule is that
+     * they deposit again next week, so the count starts from nothing.
+     *
+     * Every product touched gets a history line, so the numbers can be
+     * audited afterwards instead of silently changing once a week.
+     */
+    public function resetProductQuantities(Request $request)
     {
+        $year = now()->year;
+
         try {
-            $year = now()->year;
+            // The cycle the hand counts come from: the most recent return
+            // date, not "today". A reset run on Monday morning still has to
+            // read Sunday's counts.
+            $sourceReturnDate = OutSupplierProductTransaction::max('return_date');
 
-            // Step 1: Backup current product data for auditing
-            $products = Product::whereHas('supplier', function($q) use ($year) {
-                $q->where('year', $year);
-            })->get(['id', 'name', 'stock_quantity', 'initial_quantity']);
-            Log::info("Backup of product quantities for year {$year} before reset:", $products->toArray());
+            // A second run against the same cycle would overwrite carry-over
+            // stock that has legitimately moved since (the Wednesday freezer
+            // restock), replacing a real number with a stale one.
+            // whereDate, not where: the column is cast to a date, so it is
+            // stored with a zero time component and would never match a bare
+            // Y-m-d string on equality.
+            if ($sourceReturnDate !== null && ProductResetBatch::whereDate('source_return_date', $sourceReturnDate)->exists()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Reset untuk siklus ' . $sourceReturnDate . ' sudah pernah dijalankan.',
+                ], 409);
+            }
 
-            // Step 2: Reset stock_quantity and initial_quantity to 0 safely
-            DB::transaction(function () use ($year) {
-                Product::whereHas('supplier', function($q) use ($year) {
-                    $q->where('year', $year);
-                })->update([
-                    'stock_quantity' => 0,
-                    'initial_quantity' => 0,
+            $batch = DB::transaction(function () use ($year, $sourceReturnDate, $request) {
+                $batch = ProductResetBatch::create([
+                    'year' => $year,
+                    'source_return_date' => $sourceReturnDate,
+                    'triggered_by' => $request->user()?->id,
+                    'product_count' => 0,
                 ]);
+
+                // Hand counts for this cycle, keyed by product. Only
+                // carry-over products consult it, but it is fetched once
+                // rather than per product.
+                $realRemainders = $sourceReturnDate === null
+                    ? collect()
+                    : OutSupplierProductTransaction::where('return_date', $sourceReturnDate)
+                        ->pluck('real_quantity', 'product_id');
+
+                $touched = 0;
+
+                // chunkById, not ->update(): each product needs its own
+                // before/after pair written down, and a mass update cannot
+                // report what it overwrote.
+                Product::whereHas('supplier', function ($q) use ($year) {
+                    $q->where('year', $year);
+                })->chunkById(200, function ($products) use ($batch, $realRemainders, &$touched) {
+                    $lines = [];
+                    $now = now();
+
+                    foreach ($products as $product) {
+                        [$newQuantity, $rule] = $this->resolveResetTarget($product, $realRemainders);
+
+                        $lines[] = [
+                            'batch_id' => $batch->id,
+                            'product_id' => $product->id,
+                            'product_name' => $product->name,
+                            'rule' => $rule,
+                            'stock_before' => (int) $product->stock_quantity,
+                            'stock_after' => $newQuantity,
+                            'initial_before' => (int) $product->initial_quantity,
+                            'initial_after' => $newQuantity,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ];
+
+                        // initial_quantity follows stock_quantity: next week's
+                        // "deposited" baseline for a carry-over product is
+                        // what is actually left in the freezer.
+                        $product->forceFill([
+                            'stock_quantity' => $newQuantity,
+                            'initial_quantity' => $newQuantity,
+                        ])->save();
+                    }
+
+                    ProductResetLine::insert($lines);
+                    $touched += count($lines);
+                });
+
+                $batch->update(['product_count' => $touched]);
+
+                return $batch;
             });
 
-            // Step 3: Log success message
-            Log::info("Product quantities for year {$year} have been reset to 0.");
+            Log::info("Product quantities for year {$year} reset.", [
+                'batch_id' => $batch->id,
+                'source_return_date' => $sourceReturnDate,
+                'product_count' => $batch->product_count,
+            ]);
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Product quantities have been successfully reset.',
+                'message' => 'Reset selesai: ' . $batch->product_count . ' produk diproses.',
+                'batch_id' => $batch->id,
             ], 200);
         } catch (\Throwable $e) {
-            // Log error and return response
-            Log::error('Error resetting product quantities: ' . $e->getMessage());
+            Log::error('Error resetting product quantities: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
 
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to reset product quantities.',
             ], 500);
         }
+    }
+
+    /**
+     * The value one product resets to, and the rule that decided it.
+     *
+     * @param  \Illuminate\Support\Collection  $realRemainders  product_id => hand count
+     * @return array{0: int, 1: string}
+     */
+    private function resolveResetTarget(Product $product, $realRemainders): array
+    {
+        if (! $product->is_carry_over) {
+            return [0, ProductResetLine::RULE_RESET_ZERO];
+        }
+
+        // A carry-over product with no return row has no hand count to keep.
+        // Falling back to 0 is the safe direction - carrying the old system
+        // number forward would preserve a figure nobody verified - but it is
+        // recorded under its own rule so it can be found and corrected.
+        if (! $realRemainders->has($product->id)) {
+            return [0, ProductResetLine::RULE_CARRY_OVER_NO_COUNT];
+        }
+
+        return [
+            max((int) $realRemainders->get($product->id), 0),
+            ProductResetLine::RULE_CARRY_OVER,
+        ];
     }
 
     public function activateNewPeriod()
