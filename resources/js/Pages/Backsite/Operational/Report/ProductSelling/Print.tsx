@@ -130,7 +130,13 @@ export default function PrintReceipt({ transaction }) {
                                     )}
                                 </h1>
                             </div>
-                            {transaction.selling_payment.refund !== "0" && (
+                            {/* Optional chaining (issue #48) - every other
+                                selling_payment access on this page already
+                                guards it; this one didn't, so a transaction
+                                without a payment record (pending/corrupt
+                                data) crashed the print page with a
+                                TypeError. */}
+                            {transaction.selling_payment?.refund !== "0" && (
                                 <div className="flex justify-between items-center text-sm">
                                     <h1>Refund</h1>
                                     <div className="flex items-center">
