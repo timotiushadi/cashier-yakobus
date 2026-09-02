@@ -92,41 +92,56 @@ export default function Index({ auth }) {
     // ------------------------------
     // SUMMARY CALCULATIONS
     // ------------------------------
+    // The three money lanes (issue #84). They are kept apart on purpose:
+    //   hakVendor  = (setor - sisa_real) x harga x (1 - charity_rate)
+    //                everything gone from the display case, counted by hand.
+    //                This is what gets transferred.
+    //   tercatat   = (setor - sisa_sistem) x harga
+    //                only the rung-up sales, i.e. money that reached the till.
+    //   selisih    = (sisa_real - sisa_sistem) x harga
+    //                negative = short, positive = surplus. The cafe carries it,
+    //                not the vendor.
+    // These must mirror calculateMoneyLanes() in
+    // OutSupplierProductTransactionController; the backend is the source of
+    // truth for what is stored, this is the preview the cashier reads.
+    const calculateProductLanes = (p, charityRate) => {
+        const setor = p.initial_quantity ?? 0;
+        const sisaSistem = p.stock_quantity ?? 0;
+        const sisaReal = stokNyata[p.id] ?? sisaSistem;
+        const harga = parseFloat(p.selling_price ?? 0);
+
+        const bruttoReal = (setor - sisaReal) * harga;
+
+        return {
+            hakVendor: bruttoReal * (1 - charityRate / 100),
+            bruttoReal,
+            tercatat: (setor - sisaSistem) * harga,
+            selisih: (sisaReal - sisaSistem) * harga,
+        };
+    };
+
+    const emptyTotals = {
+        totalHakVendor: 0,
+        totalBruttoReal: 0,
+        totalTercatat: 0,
+        totalSelisih: 0,
+    };
+
     const calculateTotals = (supplier) => {
-        if (!supplier) return { totalHarga: 0, totalBayar: 0, totalNombok: 0 };
+        if (!supplier) return { ...emptyTotals };
 
-        let totalHarga = 0;
-        let totalNombok = 0;
+        return supplier.product.reduce((acc, p) => {
+            const lane = calculateProductLanes(p, supplier.charity_rate);
 
-        supplier.product.forEach((p) => {
-            const stokAwal = p.initial_quantity ?? 0;
-            const terjual = stokAwal - (p.stock_quantity ?? 0);
-            const harga = parseFloat(p.selling_price ?? 0);
-            totalHarga += terjual * harga;
-
-            const nyata = stokNyata[p.id] ?? p.stock_quantity;
-            const selisih = nyata - p.stock_quantity;
-            if (selisih < 0) totalNombok += Math.abs(selisih) * harga;
-        });
-
-        const totalBayar = totalHarga * (1 - supplier.charity_rate / 100);
-        return { totalHarga, totalBayar, totalNombok };
+            return {
+                totalHakVendor: acc.totalHakVendor + lane.hakVendor,
+                totalBruttoReal: acc.totalBruttoReal + lane.bruttoReal,
+                totalTercatat: acc.totalTercatat + lane.tercatat,
+                totalSelisih: acc.totalSelisih + lane.selisih,
+            };
+        }, { ...emptyTotals });
     };
 
-    const calculateGrandTotal = () => {
-        let totalHarga = 0,
-            totalBayar = 0,
-            totalNombok = 0;
-
-        suppliers.forEach((supplier) => {
-            const subtotal = calculateTotals(supplier);
-            totalHarga += subtotal.totalHarga;
-            totalBayar += subtotal.totalBayar;
-            totalNombok += subtotal.totalNombok;
-        });
-
-        return { totalHarga, totalBayar, totalNombok };
-    };
 
     // ------------------------------
     // SUBMIT HANDLER (LOCK SUPPLIER)
@@ -135,25 +150,13 @@ export default function Index({ auth }) {
         if (!selectedSupplier) return alert("Pilih supplier terlebih dahulu");
 
         try {
-            const productsPayload = selectedSupplier.product.map((p) => {
-                const stokAwal = p.initial_quantity ?? 0;
-                const terjual = stokAwal - p.stock_quantity;
-                const nyata = stokNyata[p.id] ?? p.stock_quantity;
-                const selisih = nyata - p.stock_quantity;
-                const harga = parseFloat(p.selling_price ?? 0);
-
-                return {
-                    product_id: p.id,
-                    sold_quantity: terjual,
-                    real_quantity: nyata,
-                    differences_quantity: selisih,
-                    sold_bruto: harga * terjual,
-                    real_bruto: harga * nyata,
-                    differences_bruto: harga * selisih,
-                    declaration:
-                        selisih < 0 ? "KURANG" : selisih > 0 ? "LEBIH" : "SAMA",
-                };
-            });
+            // Only the hand count is sent. Quantities and all four money lanes
+            // are derived server-side from the product snapshot (issue #84) so
+            // the browser cannot dictate what the vendor is paid.
+            const productsPayload = selectedSupplier.product.map((p) => ({
+                product_id: p.id,
+                real_quantity: stokNyata[p.id] ?? p.stock_quantity,
+            }));
 
             const payload = {
                 supplier_id: selectedSupplier.id,
@@ -195,7 +198,6 @@ export default function Index({ auth }) {
         }).format(num);
 
     const totals = calculateTotals(selectedSupplier);
-    const grand = calculateGrandTotal();
 
     useEffect(() => {
         fetchSuppliers();
@@ -277,25 +279,25 @@ export default function Index({ auth }) {
                                                         Stok Awal
                                                     </TableHead>
                                                     <TableHead className="text-center">
-                                                        Terjual
-                                                    </TableHead>
-                                                    <TableHead className="text-center">
                                                         Sisa Sistem
-                                                    </TableHead>
-                                                    <TableHead className="text-center">
-                                                        Harga
-                                                    </TableHead>
-                                                    <TableHead className="text-center">
-                                                        Total Harga
                                                     </TableHead>
                                                     <TableHead className="text-center">
                                                         Sisa Nyata
                                                     </TableHead>
                                                     <TableHead className="text-center">
-                                                        Selisih
+                                                        Harga
                                                     </TableHead>
                                                     <TableHead className="text-center">
-                                                        Harga Nombok
+                                                        Terjual Real
+                                                    </TableHead>
+                                                    <TableHead className="text-center">
+                                                        Hak Vendor
+                                                    </TableHead>
+                                                    <TableHead className="text-center">
+                                                        Tercatat Kasir
+                                                    </TableHead>
+                                                    <TableHead className="text-center">
+                                                        Selisih Cafe
                                                     </TableHead>
                                                 </TableRow>
                                             </TableHeader>
@@ -306,9 +308,6 @@ export default function Index({ auth }) {
                                                         const stokAwal =
                                                             p.initial_quantity ??
                                                             0;
-                                                        const terjual =
-                                                            stokAwal -
-                                                            p.stock_quantity;
                                                         const harga =
                                                             parseFloat(
                                                                 p.selling_price ??
@@ -319,14 +318,15 @@ export default function Index({ auth }) {
                                                         const nyata =
                                                             stokNyata[p.id] ??
                                                             sisaSistem;
-                                                        const selisih =
+                                                        const selisihQty =
                                                             nyata - sisaSistem;
-                                                        const hargaNombok =
-                                                            selisih < 0
-                                                                ? Math.abs(
-                                                                      selisih,
-                                                                  ) * harga
-                                                                : 0;
+                                                        const terjualReal =
+                                                            stokAwal - nyata;
+                                                        const lane =
+                                                            calculateProductLanes(
+                                                                p,
+                                                                selectedSupplier.charity_rate,
+                                                            );
 
                                                         const locked =
                                                             lockedSuppliers[
@@ -338,9 +338,10 @@ export default function Index({ auth }) {
                                                             <TableRow
                                                                 key={p.id}
                                                                 className={cn(
-                                                                    selisih < 0
+                                                                    selisihQty <
+                                                                        0
                                                                         ? "bg-red-50"
-                                                                        : selisih >
+                                                                        : selisihQty >
                                                                             0
                                                                           ? "bg-green-50"
                                                                           : "bg-white",
@@ -354,25 +355,8 @@ export default function Index({ auth }) {
                                                                     {stokAwal}
                                                                 </TableCell>
 
-                                                                <TableCell className="text-center">
-                                                                    {terjual}
-                                                                </TableCell>
-
                                                                 <TableCell className="text-center text-blue-600 font-bold">
                                                                     {sisaSistem}
-                                                                </TableCell>
-
-                                                                <TableCell className="text-center">
-                                                                    {formatRupiah(
-                                                                        harga,
-                                                                    )}
-                                                                </TableCell>
-
-                                                                <TableCell className="text-center text-emerald-700 font-bold">
-                                                                    {formatRupiah(
-                                                                        terjual *
-                                                                            harga,
-                                                                    )}
                                                                 </TableCell>
 
                                                                 {/* SISA NYATA INPUT */}
@@ -435,36 +419,46 @@ export default function Index({ auth }) {
                                                                     </Button>
                                                                 </TableCell>
 
-                                                                <TableCell
-                                                                    className={cn(
-                                                                        "text-center font-semibold",
-                                                                        selisih <
-                                                                            0
-                                                                            ? "text-red-600"
-                                                                            : selisih >
-                                                                                0
-                                                                              ? "text-green-600"
-                                                                              : "text-gray-500",
+                                                                <TableCell className="text-center">
+                                                                    {formatRupiah(
+                                                                        harga,
                                                                     )}
-                                                                >
-                                                                    {selisih}
+                                                                </TableCell>
+
+                                                                <TableCell className="text-center font-semibold">
+                                                                    {terjualReal}
+                                                                </TableCell>
+
+                                                                <TableCell className="text-center text-emerald-700 font-bold">
+                                                                    {formatRupiah(
+                                                                        lane.hakVendor,
+                                                                    )}
+                                                                </TableCell>
+
+                                                                <TableCell className="text-center text-blue-700">
+                                                                    {formatRupiah(
+                                                                        lane.tercatat,
+                                                                    )}
                                                                 </TableCell>
 
                                                                 <TableCell
                                                                     className={cn(
                                                                         "text-center font-bold",
-                                                                        hargaNombok >
+                                                                        lane.selisih <
                                                                             0
                                                                             ? "text-red-700"
-                                                                            : "text-gray-400",
+                                                                            : lane.selisih >
+                                                                                0
+                                                                              ? "text-green-700"
+                                                                              : "text-gray-400",
                                                                     )}
                                                                 >
-                                                                    {hargaNombok >
+                                                                    {lane.selisih ===
                                                                     0
-                                                                        ? formatRupiah(
-                                                                              hargaNombok,
-                                                                          )
-                                                                        : "-"}
+                                                                        ? "-"
+                                                                        : formatRupiah(
+                                                                              lane.selisih,
+                                                                          )}
                                                                 </TableCell>
                                                             </TableRow>
                                                         );
@@ -480,10 +474,13 @@ export default function Index({ auth }) {
                                             </h3>
 
                                             <div className="flex justify-between">
-                                                <span>Total Harga</span>
+                                                <span>
+                                                    Bruto Terjual Real (hitung
+                                                    manual)
+                                                </span>
                                                 <span>
                                                     {formatRupiah(
-                                                        totals.totalHarga,
+                                                        totals.totalBruttoReal,
                                                     )}
                                                 </span>
                                             </div>
@@ -499,26 +496,61 @@ export default function Index({ auth }) {
                                                 <span>
                                                     -
                                                     {formatRupiah(
-                                                        totals.totalHarga -
-                                                            totals.totalBayar,
+                                                        totals.totalBruttoReal -
+                                                            totals.totalHakVendor,
                                                     )}
                                                 </span>
                                             </div>
 
                                             <div className="flex justify-between text-primary font-bold">
-                                                <span>Total Bayar</span>
+                                                <span>
+                                                    Hak Vendor (ditransfer)
+                                                </span>
                                                 <span>
                                                     {formatRupiah(
-                                                        totals.totalBayar,
+                                                        totals.totalHakVendor,
                                                     )}
                                                 </span>
                                             </div>
 
-                                            <div className="flex justify-between text-red-700 font-bold">
-                                                <span>Total Nombok</span>
+                                            <Separator className="my-2" />
+
+                                            <div className="flex justify-between text-blue-700">
+                                                <span>
+                                                    Tercatat Kasir (masuk laci /
+                                                    QRIS)
+                                                </span>
                                                 <span>
                                                     {formatRupiah(
-                                                        totals.totalNombok,
+                                                        totals.totalTercatat,
+                                                    )}
+                                                </span>
+                                            </div>
+
+                                            <div
+                                                className={cn(
+                                                    "flex justify-between font-bold",
+                                                    totals.totalSelisih < 0
+                                                        ? "text-red-700"
+                                                        : totals.totalSelisih >
+                                                            0
+                                                          ? "text-green-700"
+                                                          : "text-gray-500",
+                                                )}
+                                            >
+                                                <span>
+                                                    Selisih Cafe (
+                                                    {totals.totalSelisih < 0
+                                                        ? "minus"
+                                                        : totals.totalSelisih >
+                                                            0
+                                                          ? "lebih"
+                                                          : "sama"}
+                                                    )
+                                                </span>
+                                                <span>
+                                                    {formatRupiah(
+                                                        totals.totalSelisih,
                                                     )}
                                                 </span>
                                             </div>

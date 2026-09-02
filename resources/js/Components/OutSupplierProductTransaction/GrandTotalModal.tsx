@@ -45,6 +45,9 @@ export default function GrandTotalModal({ formatRupiah }) {
             <TableCell className="text-right">
                 <div className="h-4 bg-gray-300 rounded w-16 ml-auto"></div>
             </TableCell>
+            <TableCell className="text-right">
+                <div className="h-4 bg-gray-300 rounded w-16 ml-auto"></div>
+            </TableCell>
         </TableRow>
     );
 
@@ -73,43 +76,49 @@ export default function GrandTotalModal({ formatRupiah }) {
         if (open) fetchTodayData();
     }, [open]);
 
-    // Calculate per-row product totals
+    // Read the three money lanes off the stored row (issue #84).
+    //
+    // This used to recompute them from `item.product`, which reads the CURRENT
+    // product: stock is reset to 0 every week and prices change between
+    // periods, so a recap opened after a reset showed numbers that never
+    // matched the transaction. The row carries its own snapshot now, so it is
+    // the only correct source.
     const calculateRow = (item) => {
-        if (!item || !item.product) {
-            return { terjual: 0, total: 0, nombok: 0 };
+        if (!item) {
+            return {
+                harga: 0,
+                terjualReal: 0,
+                hakVendor: 0,
+                tercatat: 0,
+                selisih: 0,
+            };
         }
 
-        try {
-            const harga = Number(item.product.selling_price ?? 0);
-            const initial = Number(item.product.initial_quantity ?? 0);
-            const stock = Number(item.product.stock_quantity ?? 0);
-            const realQty = Number(item.real_quantity ?? 0);
+        const setor = Number(item.deposited_quantity ?? 0);
+        const realQty = Number(item.real_quantity ?? 0);
 
-            const terjual = initial - stock;
-            const total = terjual * harga;
-
-            const selisih = realQty - stock;
-            const nombok = selisih < 0 ? Math.abs(selisih) * harga : 0;
-
-            return { terjual, total, nombok };
-        } catch {
-            return { terjual: 0, total: 0, nombok: 0 };
-        }
+        return {
+            harga: Number(item.selling_price ?? 0),
+            terjualReal: setor - realQty,
+            hakVendor: Number(item.vendor_payable ?? 0),
+            tercatat: Number(item.recorded_gross ?? 0),
+            selisih: Number(item.variance_amount ?? 0),
+        };
     };
 
-    // GRand total
-    const calculateGrandTotal = () => {
-        let total = 0;
-        let nombok = 0;
+    const calculateGrandTotal = () =>
+        (data ?? []).reduce(
+            (acc, item) => {
+                const r = calculateRow(item);
 
-        (data ?? []).forEach((item) => {
-            const r = calculateRow(item);
-            total += r.total;
-            nombok += r.nombok;
-        });
-
-        return { total, nombok };
-    };
+                return {
+                    hakVendor: acc.hakVendor + r.hakVendor,
+                    tercatat: acc.tercatat + r.tercatat,
+                    selisih: acc.selisih + r.selisih,
+                };
+            },
+            { hakVendor: 0, tercatat: 0, selisih: 0 },
+        );
 
     const grand = calculateGrandTotal();
 
@@ -143,16 +152,19 @@ export default function GrandTotalModal({ formatRupiah }) {
                                         <TableHead>Supplier</TableHead>
                                         <TableHead>Produk</TableHead>
                                         <TableHead className="text-right">
-                                            Terjual
+                                            Terjual Real
                                         </TableHead>
                                         <TableHead className="text-right">
                                             Harga
                                         </TableHead>
                                         <TableHead className="text-right">
-                                            Total
+                                            Hak Vendor
                                         </TableHead>
                                         <TableHead className="text-right">
-                                            Nombok
+                                            Tercatat Kasir
+                                        </TableHead>
+                                        <TableHead className="text-right">
+                                            Selisih Cafe
                                         </TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -203,28 +215,41 @@ export default function GrandTotalModal({ formatRupiah }) {
 
                                                                 <TableCell className="text-right">
                                                                     {
-                                                                        row.terjual
+                                                                        row.terjualReal
                                                                     }
                                                                 </TableCell>
 
                                                                 <TableCell className="text-right">
                                                                     {formatRupiah(
-                                                                        item
-                                                                            .product
-                                                                            ?.selling_price ??
-                                                                            0,
+                                                                        row.harga,
                                                                     )}
                                                                 </TableCell>
 
                                                                 <TableCell className="text-right font-semibold text-emerald-800">
                                                                     {formatRupiah(
-                                                                        row.total,
+                                                                        row.hakVendor,
                                                                     )}
                                                                 </TableCell>
 
-                                                                <TableCell className="text-right text-red-600 font-semibold">
+                                                                <TableCell className="text-right text-blue-700">
                                                                     {formatRupiah(
-                                                                        row.nombok,
+                                                                        row.tercatat,
+                                                                    )}
+                                                                </TableCell>
+
+                                                                <TableCell
+                                                                    className={
+                                                                        row.selisih <
+                                                                        0
+                                                                            ? "text-right text-red-600 font-semibold"
+                                                                            : row.selisih >
+                                                                                0
+                                                                              ? "text-right text-green-700 font-semibold"
+                                                                              : "text-right text-gray-400"
+                                                                    }
+                                                                >
+                                                                    {formatRupiah(
+                                                                        row.selisih,
                                                                     )}
                                                                 </TableCell>
                                                             </TableRow>
@@ -245,14 +270,26 @@ export default function GrandTotalModal({ formatRupiah }) {
                                                     </TableCell>
                                                     <TableCell></TableCell>
                                                     <TableCell></TableCell>
-                                                    <TableCell className="text-right">
+                                                    <TableCell></TableCell>
+                                                    <TableCell className="text-right text-emerald-800">
                                                         {formatRupiah(
-                                                            grand.total,
+                                                            grand.hakVendor,
                                                         )}
                                                     </TableCell>
-                                                    <TableCell className="text-right text-red-700">
+                                                    <TableCell className="text-right text-blue-700">
                                                         {formatRupiah(
-                                                            grand.nombok,
+                                                            grand.tercatat,
+                                                        )}
+                                                    </TableCell>
+                                                    <TableCell
+                                                        className={
+                                                            grand.selisih < 0
+                                                                ? "text-right text-red-700"
+                                                                : "text-right text-green-700"
+                                                        }
+                                                    >
+                                                        {formatRupiah(
+                                                            grand.selisih,
                                                         )}
                                                     </TableCell>
                                                 </TableRow>
