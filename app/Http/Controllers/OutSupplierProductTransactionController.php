@@ -6,6 +6,7 @@ use App\Http\Requests\OutSupplierProductTransactionCreateRequest;
 use App\Models\OutSupplierProductTransaction;
 use App\Models\Product;
 use App\Models\Supplier;
+use App\Models\SupplierLock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -105,6 +106,24 @@ class OutSupplierProductTransactionController extends Controller
             }
 
             DB::commit();
+
+            // Promote the vendor's counting lock to submitted (issue #87).
+            // The goods have physically left the display case; from this
+            // point on any sale of this vendor's products would be selling
+            // something that no longer exists in the store.
+            // Best-effort: a missing or already-submitted lock does not fail
+            // the request — the return row is already saved.
+            try {
+                $lock = SupplierLock::findActive((int) $validated['supplier_id']);
+                if ($lock && $lock->status === SupplierLock::STATUS_COUNTING) {
+                    $lock->update(['status' => SupplierLock::STATUS_SUBMITTED]);
+                }
+            } catch (\Throwable $lockErr) {
+                Log::warning('Could not promote supplier lock to submitted', [
+                    'supplier_id' => $validated['supplier_id'],
+                    'error' => $lockErr->getMessage(),
+                ]);
+            }
 
             return response()->json([
                 'status' => 'success',
