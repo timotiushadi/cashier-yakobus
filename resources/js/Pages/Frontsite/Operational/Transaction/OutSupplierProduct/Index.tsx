@@ -205,7 +205,7 @@ export default function Index({ auth }) {
 
     return (
         <Authenticated user={auth.user}>
-            <Head title="Return Product" />
+            <Head title="Pengembalian & Bagi Hasil" />
             <section className="p-2">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="flex h-screen gap-4 p-4 bg-background">

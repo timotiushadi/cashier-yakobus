@@ -204,7 +204,7 @@ export default function Index({ auth }) {
 
     return (
         <Authenticated user={auth.user}>
-            <Head title="Today Procurement" />
+            <Head title="Setor Barang" />
 
             {history.length > 0 && (
                 <Accordion
