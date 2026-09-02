@@ -26,7 +26,6 @@ class SupplierCreateRequest extends FormRequest
             'name' => 'required|string',
             'contact' => 'required|numeric',
             'address' => 'required',
-            'is_special' => 'required|boolean',
             'bca_account_name' => 'required|string|max:255',
             'bca_account_number' => 'required|numeric|max_digits:10',
             'charity_rate' => 'required|integer|min:0|max:10',
@@ -49,9 +48,6 @@ class SupplierCreateRequest extends FormRequest
             'contact.numeric' => 'Kontak pemasok harus berupa angka.',
 
             'address.required' => 'Alamat pemasok wajib diisi.',
-
-            'is_special.required' => 'Status spesial wajib diisi.',
-            'is_special.boolean' => 'Status spesial harus berupa nilai true atau false.',
 
             'bca_account_name.required' => 'Nama akun BCA wajib diisi.',
             'bca_account_name.string' => 'Nama akun BCA harus berupa teks.',

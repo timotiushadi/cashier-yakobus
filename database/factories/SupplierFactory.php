@@ -20,7 +20,6 @@ class SupplierFactory extends Factory
             'name' => fake()->name(),
             'contact' => fake()->unique()->phoneNumber(),
             'address' => fake()->unique()->address(),
-            'is_special' => fake()->boolean(10),
         ];
     }
 }

@@ -39,7 +39,6 @@ class SupplierController extends Controller
                 'name' => $validated['name'],
                 'contact' => $validated['contact'],
                 'address' => $validated['address'],
-                'is_special' => $validated['is_special'],
                 'bca_account_name' => $validated['bca_account_name'],
                 'bca_account_number' => $validated['bca_account_number'],
                 'charity_rate' => $validated['charity_rate'],
