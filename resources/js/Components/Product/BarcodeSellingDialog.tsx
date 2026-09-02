@@ -16,10 +16,20 @@ import InputLabel from "../InputLabel";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "../ui/select";
 
 export default function BarcodeSellingDialog({}) {
     const [month, setMonth] = useState("");
     const [forNextPeriod, setForNextPeriod] = useState(false);
+    // Defaults to QRCODE (issue #45) - 'C128' is offered as a linear 1D
+    // fallback for older scanners/printers that can't read 2D codes.
+    const [format, setFormat] = useState("QRCODE");
 
     const handlePrint = async () => {
         try {
@@ -29,6 +39,7 @@ export default function BarcodeSellingDialog({}) {
                     params: {
                         month,
                         for_next_period: forNextPeriod,
+                        format,
                     },
                 },
             );
@@ -115,6 +126,25 @@ export default function BarcodeSellingDialog({}) {
                         >
                             Cetak harga periode depan
                         </InputLabel>
+                    </div>
+                    <div className="mt-4">
+                        <InputLabel
+                            htmlFor="format"
+                            className="text-sm font-medium text-gray-700"
+                        >
+                            Format Barcode
+                        </InputLabel>
+                        <Select value={format} onValueChange={setFormat}>
+                            <SelectTrigger id="format" className="mt-1 w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="QRCODE">
+                                    QR Code
+                                </SelectItem>
+                                <SelectItem value="C128">Code128</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
                 </div>
                 <AlertDialogFooter>

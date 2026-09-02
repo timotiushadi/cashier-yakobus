@@ -16,6 +16,13 @@ import React from "react";
 import InputError from "../InputError";
 import TextInput from "../TextInput";
 import { Checkbox } from "../ui/checkbox";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "../ui/select";
 
 // Define the shape of your product data
 export type Product = {
@@ -369,6 +376,10 @@ export const columns = (
             const product = row.original;
             const { data, setData, get, errors } = useForm({
                 count: "1",
+                // Defaults to QRCODE (issue #45) - 'C128' is offered as a
+                // linear 1D fallback for older scanners/printers that can't
+                // read 2D codes.
+                format: "QRCODE",
             });
 
             if (!can("product_print_barcode")) {
@@ -381,6 +392,7 @@ export const columns = (
                 // Prepare cleaned data
                 const formData = {
                     count: data.count,
+                    format: data.format,
                 };
 
                 get(route("backsite.product.print.barcode.multi", product.id), {
@@ -397,14 +409,26 @@ export const columns = (
             };
 
             return (
-                <form onSubmit={submit}>
+                <form onSubmit={submit} className="flex items-center gap-1">
                     <TextInput
                         id="count"
-                        className="ml-2 block w-12"
+                        className="block w-12"
                         onChange={(e) => setData("count", e.target.value)}
                         required
                         autoComplete="count"
                     />
+                    <Select
+                        value={data.format}
+                        onValueChange={(value) => setData("format", value)}
+                    >
+                        <SelectTrigger className="w-24 h-9">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="QRCODE">QR Code</SelectItem>
+                            <SelectItem value="C128">Code128</SelectItem>
+                        </SelectContent>
+                    </Select>
                     <InputError className="mt-2" message={errors.count} />
                 </form>
             );

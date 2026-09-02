@@ -288,12 +288,36 @@ class ProductController extends Controller
         }
     }
 
+    /**
+     * Resolve the barcode PNG for a user-selected format (issue #45 in
+     * docs/BUG_REPORT.md). 'C128' renders a linear 1D code via DNS1D for
+     * scanners/printers that can't read 2D codes; anything else (default
+     * 'QRCODE') renders a QR code via DNS2D. $qrErrorCorrection optionally
+     * appends an error-correction level (e.g. 'H') to the QRCODE format
+     * string, matching what printSellingProductBarcode already passed.
+     */
+    private function generateBarcodeImage(string $barcode, string $format, string $qrErrorCorrection = ''): string
+    {
+        if ($format === 'C128') {
+            return (new DNS1D)->getBarcodePNG($barcode, 'C128');
+        }
+
+        return (new DNS2D)->getBarcodePNG(
+            $barcode,
+            $qrErrorCorrection ? "QRCODE,{$qrErrorCorrection}" : 'QRCODE'
+        );
+    }
+
     public function printMultiBarcode(Request $request, Product $id)
     {
         try {
-            // Validate the request input
+            // Validate the request input. `format` is optional and defaults
+            // to 'QRCODE' - old scanners/printers at some stores can only
+            // read linear 1D codes, so 'C128' is offered as the alternative
+            // (issue #45 in docs/BUG_REPORT.md).
             $validated = $request->validate([
                 'count' => 'required|integer|min:1',
+                'format' => 'nullable|string|in:QRCODE,C128',
             ]);
 
             // Load supplier and category relationships
@@ -307,7 +331,7 @@ class ProductController extends Controller
 
             try {
                 // Generate PNG once, since it's identical for every copy
-                $barcodeImage = (new DNS2D)->getBarcodePNG($id->barcode, 'QRCODE');
+                $barcodeImage = $this->generateBarcodeImage($id->barcode, $validated['format'] ?? 'QRCODE');
 
                 // Populate array with the same image
                 for ($i = 1; $i <= $validated['count']; $i++) {
@@ -509,6 +533,12 @@ class ProductController extends Controller
         $month = $request->month;
         $forNextPeriod = $request->boolean('for_next_period');
 
+        // 'format' is optional and defaults to 'QRCODE' - see printMultiBarcode
+        // above for why 'C128' is the only other option (issue #45).
+        $format = in_array($request->input('format'), ['QRCODE', 'C128'], true)
+            ? $request->input('format')
+            : 'QRCODE';
+
         // Fetch suppliers with their products
         $suppliers = Supplier::with(['product' => function ($query) {
             $query->where('is_selling', true);
@@ -522,7 +552,7 @@ class ProductController extends Controller
                     ? $product->next_selling_price
                     : $product->selling_price;
 
-                $barcodeImage = (new DNS2D)->getBarcodePNG($product->barcode, 'QRCODE,H');
+                $barcodeImage = $this->generateBarcodeImage($product->barcode, $format, 'H');
 
                 // Iterate for the total count of `barcode_quota`
                 for ($i = 0; $i < $product->barcode_quota; $i++) {
