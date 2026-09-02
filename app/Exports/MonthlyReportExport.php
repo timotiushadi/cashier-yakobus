@@ -146,6 +146,20 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                 3 => 0  // Session 3
             ];
 
+            // Bruto is accumulated per line item, not computed once at the
+            // end (issue #102). It used to be `current price * total sold`,
+            // which valued past sales at whatever the product costs today.
+            // Prices move between periods here (`next_selling_price` is
+            // promoted on activation) and this report is split by week, so
+            // it is the report most likely to be showing older sales - and
+            // its Bruto/Net columns are what the vendor gets paid from.
+            //
+            // A product can also sell at two different prices inside one
+            // file, so the price has to travel with each row rather than be
+            // applied once to the summed quantity.
+            $bruto = 0;
+            $pricesCharged = [];
+
             // Process each transaction and group by session
             foreach ($product['product_selling_transaction'] as $transaction) {
                 if (!is_null($transaction['selling_transaction'])) {
@@ -155,8 +169,31 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                     // Only consider Session 1, 2, and 3
                     if (array_key_exists($sessionId, $sessionQuantities)) {
                         $sessionQuantities[$sessionId] += $quantity;
+
+                        // The snapshot from #83. Falling back to the current
+                        // price keeps a stray NULL as an approximation rather
+                        // than a zero, which would quietly underpay a vendor.
+                        $priceAtSale = $transaction['price'] ?? $product['selling_price'];
+                        $bruto += $priceAtSale * $quantity;
+                        $pricesCharged[] = (int) $priceAtSale;
                     }
                 }
+            }
+
+            $pricesCharged = array_unique($pricesCharged);
+
+            // The "Selling" price column. Showing one price while Bruto was
+            // built from several would make Bruto look like an arithmetic
+            // error, so say so instead: Bruto is the authoritative figure and
+            // the reader needs to know not to divide it back out.
+            if (count($pricesCharged) === 1) {
+                $displayPrice = reset($pricesCharged);
+            } elseif (count($pricesCharged) > 1) {
+                $displayPrice = 'Bervariasi';
+            } else {
+                // Nothing sold, so no price was charged - the catalogue price
+                // is the only meaningful thing to show.
+                $displayPrice = $product['selling_price'];
             }
 
             foreach ($product['in_supplier_product_transaction'] as $supplyTransaction) {
@@ -167,7 +204,6 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
 
             // Calculate totals for financial columns
             $soldQuantity = array_sum($sessionQuantities); // Total sold quantity across all sessions
-            $bruto = $product['selling_price'] * $soldQuantity; // Bruto: Selling price * Sold quantity
             $net = $bruto * ((100 - $row['charity_rate']) / 100); // Net after 10% charity deduction
             $totalBruto += $bruto; // Add to total bruto for the supplier
             $totalNet += $net; // Add to total net for the supplier
@@ -183,7 +219,7 @@ class WeeklyReportSheet implements FromCollection, WithTitle, WithMapping, WithH
                 $sessionQuantities[3] ? $sessionQuantities[3] : '0', // Quantity sold in Session 3
                 $soldQuantity ?: '0', // Sold Quantity
                 $initialQuantities - $soldQuantity, // Return Quantity
-                $product['selling_price'], // Selling Price
+                $displayPrice, // Selling price actually charged (issue #102)
                 $product['return_price'], // Return Price
                 $bruto ?: '0', // Bruto
                 $net ?: '0', // Net
