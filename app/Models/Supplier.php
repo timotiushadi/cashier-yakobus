@@ -24,6 +24,11 @@ class Supplier extends Model
         'bca_account_number',
         'bca_account_name',
         'is_special',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     protected $date = [
