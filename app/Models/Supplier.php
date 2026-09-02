@@ -23,7 +23,6 @@ class Supplier extends Model
         'charity_rate',
         'bca_account_number',
         'bca_account_name',
-        'is_special',
         'is_active',
     ];
 
@@ -36,11 +35,6 @@ class Supplier extends Model
         'updated_at'
     ];
 
-
-    public function isSpecial($id)
-    {
-        return Supplier::where('id', $id)->pluck('is_special');
-    }
 
     // Relationship
     /**
