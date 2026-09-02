@@ -20,26 +20,48 @@ export default function ResetWithAlert({ handleReset }) {
                     size="sm"
                     className="bg-red-500 hover:bg-red-300"
                 >
-                    Reset Qty to 0
+                    Tutup Siklus
                 </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
-                    <AlertDialogTitle>
-                        Are you absolutely sure?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                        This action will reset all product quantities to 0. This
-                        action cannot be undone.
+                    <AlertDialogTitle>Tutup siklus minggu ini?</AlertDialogTitle>
+                    {/*
+                     * The old copy promised "all quantities to 0", which is no
+                     * longer what happens (issue #86). Spelling out both rules
+                     * matters here: the person pressing this needs to know the
+                     * freezer stock survives, or they will not press it.
+                     */}
+                    <AlertDialogDescription asChild>
+                        <div className="space-y-2 text-sm">
+                            <p>Stok akan diatur ulang dengan aturan:</p>
+                            <ul className="list-disc space-y-1 pl-5">
+                                <li>
+                                    Produk vendor biasa &rarr; <b>0</b>, karena
+                                    barangnya dibawa pulang dan disetor ulang
+                                    minggu depan.
+                                </li>
+                                <li>
+                                    Produk bertanda{" "}
+                                    <b className="text-amber-700">MENGENDAP</b>{" "}
+                                    &rarr; <b>sisa hasil hitung</b> pengembalian,
+                                    bukan 0.
+                                </li>
+                            </ul>
+                            <p>
+                                Semua perubahan dicatat di history reset. Tidak
+                                bisa dibatalkan.
+                            </p>
+                        </div>
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>Batal</AlertDialogCancel>
                     <AlertDialogAction
                         className="bg-red-600 text-white hover:bg-red-700"
                         onClick={handleReset}
                     >
-                        Continue
+                        Tutup Siklus
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
