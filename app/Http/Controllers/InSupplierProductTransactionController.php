@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
-use Inertia\Inertia;
+use App\Http\Requests\InSupplierProductTransactionCreateRequest;
+use App\Models\InSupplierProductTransaction;
 use App\Models\Product;
-use Illuminate\Http\Request;
+use App\Models\Supplier;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use App\Models\InSupplierProductTransaction;
-use App\Http\Requests\InSupplierProductTransactionCreateRequest;
+use Inertia\Inertia;
 
 class InSupplierProductTransactionController extends Controller
 {
@@ -58,7 +58,7 @@ class InSupplierProductTransactionController extends Controller
                             $product->update([
                                 'initial_quantity' => $product->initial_quantity + $item['quantity'],
                                 'stock_quantity' => $product->stock_quantity + $item['quantity'],
-                                'is_selling' => true
+                                'is_selling' => true,
                             ]);
                         } else {
                             // If no transaction exists, create a new one
@@ -75,7 +75,7 @@ class InSupplierProductTransactionController extends Controller
                             $product->update([
                                 'initial_quantity' => $product->initial_quantity + $item['quantity'],
                                 'stock_quantity' => $product->stock_quantity + $item['quantity'],
-                                'is_selling' => true
+                                'is_selling' => true,
                             ]);
                         }
                     }
@@ -89,6 +89,7 @@ class InSupplierProductTransactionController extends Controller
             ], 200);
         } catch (\Throwable $e) {
             Log::error("Transaction Update Error: {$e->getMessage()}");
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to create transaction.',
@@ -103,14 +104,14 @@ class InSupplierProductTransactionController extends Controller
                 // Fetch the transaction to be reverted
                 $transaction = InSupplierProductTransaction::lockForUpdate()->find($id);
 
-                if (!$transaction) {
+                if (! $transaction) {
                     throw new \Exception('Transaction not found.', 404);
                 }
 
                 // Fetch the associated product
                 $product = Product::lockForUpdate()->find($transaction->product_id);
 
-                if (!$product) {
+                if (! $product) {
                     throw new \Exception('Associated product not found.', 404);
                 }
 
@@ -121,7 +122,7 @@ class InSupplierProductTransactionController extends Controller
                 $product->update([
                     'initial_quantity' => $newInitialQty,
                     'stock_quantity' => $newStockQty,
-                    'is_selling' => $newStockQty > 0
+                    'is_selling' => $newStockQty > 0,
                 ]);
 
                 $transaction->delete();
@@ -141,19 +142,20 @@ class InSupplierProductTransactionController extends Controller
                 ], 404);
             }
             Log::error("Revert Transaction Error: {$e->getMessage()}");
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to revert transaction.',
             ], 500);
         } catch (\Throwable $e) {
             Log::error("Revert Transaction Error: {$e->getMessage()}");
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to revert transaction.',
             ], 500);
         }
     }
-
 
     // delete() was removed (issue #66): forceDelete()'d the transaction
     // record without ever touching the product's stock/initial_quantity,
@@ -168,7 +170,43 @@ class InSupplierProductTransactionController extends Controller
         // dd($transactions);
 
         return Inertia::render('Backsite/Operational/Report/InSupplierProduct/Print', [
-            'transactions' => $transactions
+            'transactions' => $transactions,
+        ]);
+    }
+
+    /**
+     * The deposit note one vendor carries to the count (issue #88).
+     *
+     * Replaces the hand-written paper from step 4 of the field flow. The
+     * petugas still holds paper during the count - counting happens walking
+     * the display case, not in front of a screen - so the note deliberately
+     * keeps the empty "Sisa" and "Terjual" columns to be filled in by hand.
+     * What this guarantees is that the deposited figure on the paper is the
+     * same number the system holds, which a manually written note could not.
+     *
+     * The deposited count is read from `product.initial_quantity`, NOT summed
+     * from this week's stock-in rows. A vendor can deposit twice in one cycle
+     * (two rows), and `initial_quantity` is the exact field
+     * OutSupplierProductTransactionController uses as `deposited` when the
+     * money is calculated. Summing supply rows instead would let the paper
+     * disagree with the return screen - the very drift this issue exists to
+     * eliminate.
+     */
+    public function printDepositNote($supplier_id)
+    {
+        $supplier = Supplier::findOrFail($supplier_id);
+
+        // Only what the vendor physically brought: a product sitting at zero
+        // is not on the shelf, so it has no line to count.
+        $products = Product::where('supplier_id', $supplier->id)
+            ->where('initial_quantity', '>', 0)
+            ->orderBy('name', 'asc')
+            ->get(['id', 'name', 'initial_quantity', 'selling_price']);
+
+        return Inertia::render('Backsite/Operational/Report/InSupplierProduct/DepositNote', [
+            'supplier' => $supplier,
+            'products' => $products,
+            'printed_at' => Carbon::now()->toIso8601String(),
         ]);
     }
 

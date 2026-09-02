@@ -91,7 +91,22 @@ export default function HistoryCard({ item, refresh }) {
                 <Separator className="h-1 rounded-lg" />
                 {/* Footer */}
                 <div className="flex flex-row justify-between gap-2">
-                    <Button className="w-full">Print</Button>
+                    {/* Was a dead button. Now prints this vendor's deposit
+                        note (issue #88) — the paper carried to the count. */}
+                    <Button
+                        className="w-full"
+                        onClick={() =>
+                            window.open(
+                                route(
+                                    "backsite.transaction.in.note",
+                                    item.supplier?.id,
+                                ),
+                                "_blank",
+                            )
+                        }
+                    >
+                        Nota
+                    </Button>
                     <Button
                         variant="destructive"
                         className="w-full"
