@@ -360,14 +360,21 @@ class StatisticController extends Controller
         try {
             $cacheKey = 'top_suppliers_by_sales_this_month';
 
-            // Estimated using the CURRENT selling_price - product_selling_transaction
-            // does not store the price at the time of sale, so this is not an exact
-            // historical revenue figure, only an approximation for ranking purposes.
+            // Priced from the snapshot taken at the moment of sale (#83), not
+            // the product's current selling_price (issue #99). Prices move
+            // between periods here - `next_selling_price` is promoted when a
+            // period is activated - and stock resets weekly, so the same
+            // product recurs at different prices. Valuing last week's sales at
+            // today's price shifted vendors up or down unevenly, which for a
+            // RANKING meant the order itself could come out wrong.
+            //
+            // COALESCE only covers rows written before the column existed and
+            // somehow missed #83's backfill; in practice there should be none.
             $topSuppliers = Cache::remember($cacheKey, 60, function () {
                 return ProductSellingTransaction::where('product_selling_transaction.created_at', '>=', Carbon::now()->startOfMonth())
                     ->join('product', 'product.id', '=', 'product_selling_transaction.product_id')
                     ->join('supplier', 'supplier.id', '=', 'product.supplier_id')
-                    ->selectRaw('supplier.id as supplier_id, supplier.name as supplier_name, SUM(product_selling_transaction.quantity * product.selling_price) as estimated_value')
+                    ->selectRaw('supplier.id as supplier_id, supplier.name as supplier_name, SUM(product_selling_transaction.quantity * COALESCE(product_selling_transaction.price, product.selling_price)) as estimated_value')
                     ->groupBy('supplier.id', 'supplier.name')
                     ->orderByDesc('estimated_value')
                     ->take(10)

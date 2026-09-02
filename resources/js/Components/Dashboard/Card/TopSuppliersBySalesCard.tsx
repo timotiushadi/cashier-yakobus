@@ -53,9 +53,12 @@ export default function TopSuppliersBySalesCard({}) {
                 <CardTitle className="text-sm font-medium">
                     Top 10 Vendor (Bulan Ini)
                 </CardTitle>
+                {/* Was "estimasi berdasarkan harga jual saat ini" — a warning
+                    that stopped being true once issue #99 moved the query onto
+                    the price recorded at checkout. Leaving it would have told
+                    the reader to distrust a figure that is now exact. */}
                 <p className="text-xs text-muted-foreground">
-                    Estimasi berdasarkan harga jual saat ini, bukan harga saat
-                    transaksi terjadi.
+                    Dihitung dari harga yang berlaku saat transaksi terjadi.
                 </p>
             </CardHeader>
             <CardContent>
