@@ -31,13 +31,14 @@ class ProductSellingTransactionCreateRequest extends FormRequest
             'data.items.*.quantity' => ['required', 'integer', 'min:1'],
             'data.items.*.selling_price' => ['required', 'numeric', 'min:1'],
             'data.items.*.total_price' => ['required', 'numeric', 'min:1'],
+            // The accepted IDs come from the same static JSON the dropdown
+            // renders from, not a hardcoded list (issue #98). The old
+            // literal [1, 2, 3] still allowed 2, an ID the JSON dropped
+            // some time ago - it would have passed validation and then been
+            // stored as 'Transfer via BCA'.
             'data.payment_method' => [
                 'required',
-                Rule::in([
-                    1,
-                    2,
-                    3
-                ])
+                Rule::in(PaymentMethodConfig::ids()),
             ],
             'data.total_payment' => 'required|numeric|min:0',
             'data.amount_received' => ['required', 'numeric', 'min:1'],
