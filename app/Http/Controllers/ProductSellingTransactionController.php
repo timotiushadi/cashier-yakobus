@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use Inertia\Inertia;
 use App\Models\Product;
+use App\Models\SupplierLock;
 use Illuminate\Http\Request;
 use App\Models\SellingPayment;
 use App\Models\SellingSession;
@@ -74,6 +75,25 @@ class ProductSellingTransactionController extends Controller
                         // below so the cashier gets the real reason instead of
                         // a generic 500.
                         throw new InsufficientStockException("Product ID {$item['id']} not found.");
+                    }
+
+                    // Vendor lock check (issue #87). If the vendor is being
+                    // counted or has already submitted this cycle, the product
+                    // is off-limits: selling it mid-count corrupts the hand
+                    // count, and selling it post-submit means selling goods
+                    // that have physically left the display case.
+                    $lock = SupplierLock::findActive((int) $product->supplier_id);
+                    if ($lock) {
+                        $supplier = $product->supplier;
+                        $verb = $lock->status === SupplierLock::STATUS_SUBMITTED
+                            ? 'sudah selesai dihitung dan disubmit'
+                            : 'sedang dihitung';
+                        $no   = $supplier?->no ?? $product->supplier_id;
+                        $name = $supplier?->name ?? '-';
+
+                        throw new InsufficientStockException(
+                            "Produk tidak bisa dijual: Vendor {$no} ({$name}) {$verb}. Hubungi petugas pengembalian."
+                        );
                     }
 
                     if ($product->stock_quantity < $item['quantity']) {

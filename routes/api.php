@@ -1,18 +1,18 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\RoleController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\SupplierController;
-use App\Models\InSupplierProductTransaction;
-use App\Http\Controllers\StatisticController;
-use App\Http\Controllers\PermissionController;
-use App\Http\Controllers\SellingSessionController;
-use App\Http\Controllers\SellingTransactionController;
-use App\Http\Controllers\ProductSellingTransactionController;
 use App\Http\Controllers\InSupplierProductTransactionController;
 use App\Http\Controllers\OutSupplierProductTransactionController;
+use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductSellingTransactionController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SellingSessionController;
+use App\Http\Controllers\SellingTransactionController;
+use App\Http\Controllers\StatisticController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\SupplierLockController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -87,4 +87,21 @@ Route::prefix('/out')->name('api.out.')->group(function () {
 
 Route::prefix('/front')->name('api.front.')->group(function () {
     Route::get('/history-by-userID', [ProductSellingTransactionController::class, 'apiGetHistoryByUserID'])->name('history.user');
+});
+
+Route::middleware('auth')->prefix('/out/lock')->name('api.out.lock.')->group(function () {
+    // Read-only: no permission required beyond being logged in.
+    Route::get('/today', [SupplierLockController::class, 'today'])->name('today');
+    Route::get('/status/{supplier_id}', [SupplierLockController::class, 'status'])->name('status');
+
+    // Acquire a counting lock. Any authenticated user may do this.
+    Route::post('/{supplier_id}', [SupplierLockController::class, 'lock'])->name('lock');
+
+    // Promote counting -> submitted. Called after a return row is saved.
+    Route::post('/submit/{supplier_id}', [SupplierLockController::class, 'submit'])->name('submit');
+
+    // Force-unlock a stuck counting lock. Admin-only.
+    Route::delete('/{supplier_id}', [SupplierLockController::class, 'unlock'])
+        ->name('unlock')
+        ->middleware('can:out_supply_access'); // reuse existing admin permission
 });

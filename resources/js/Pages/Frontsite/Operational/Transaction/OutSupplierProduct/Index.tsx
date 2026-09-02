@@ -24,7 +24,18 @@ export default function Index({ auth }) {
     const [loading, setLoading] = useState(false);
     const [selectedSupplier, setSelectedSupplier] = useState(null);
     const [stokNyata, setStokNyata] = useState({});
-    const [lockedSuppliers, setLockedSuppliers] = useState({}); // 🔒 NEW
+
+    /**
+     * Lock map loaded from DB on mount (issue #87).
+     *
+     * Shape: { [supplier_id]: { status: 'counting' | 'submitted', locked_by } }
+     *
+     * The old useState({}) was browser-only: Cashier 2 had their own empty
+     * map and could keep selling a vendor's products while a different
+     * petugas was counting stock. Now the map is the DB's truth, shared
+     * across sessions. Only a DB row can block another session.
+     */
+    const [lockedSuppliers, setLockedSuppliers] = useState<Record<number, { status: string } | null>>({});
 
     const fetchSuppliers = async () => {
         setLoading(true);
@@ -39,27 +50,56 @@ export default function Index({ auth }) {
         }
     };
 
-    // ------------------------------
-    // STOCK CHANGE HANDLERS
-    // 🔓 Auto-unlock when edited
-    // ------------------------------
-    const handleChange = (id, value) => {
-        if (selectedSupplier) {
+    /**
+     * Load today's lock map from the DB on mount.
+     *
+     * Without this the page would always open with an empty map and the
+     * petugas would see unlocked vendors even when another session already
+     * acquired a counting lock.
+     */
+    const fetchLocks = async () => {
+        try {
+            const res = await axios.get(route("api.out.lock.today"));
+            setLockedSuppliers(res.data.data ?? {});
+        } catch (err) {
+            console.error("Error fetching locks:", err);
+        }
+    };
+
+    /**
+     * Acquire a counting lock for the selected supplier.
+     *
+     * The lock is written to the DB here so it immediately blocks Cashier 2
+     * from selling this vendor's products on the same session or any other.
+     */
+    const handleLockSupplier = async () => {
+        if (!selectedSupplier) return;
+        try {
+            const res = await axios.post(
+                route("api.out.lock.lock", selectedSupplier.id),
+            );
             setLockedSuppliers((prev) => ({
                 ...prev,
-                [selectedSupplier.id]: false,
+                [selectedSupplier.id]: res.data.data,
             }));
+        } catch (err) {
+            const msg =
+                err.response?.data?.message ??
+                "Gagal mengunci vendor. Coba lagi.";
+            alert(msg);
+            // Refresh the lock map in case another session beat us to it.
+            fetchLocks();
         }
+    };
+
+    // ------------------------------
+    // STOCK CHANGE HANDLERS
+    // ------------------------------
+    const handleChange = (id, value) => {
         setStokNyata((prev) => ({ ...prev, [id]: Number(value) }));
     };
 
     const decrementStock = (id) => {
-        if (selectedSupplier) {
-            setLockedSuppliers((prev) => ({
-                ...prev,
-                [selectedSupplier.id]: false,
-            }));
-        }
         setStokNyata((prev) => {
             const current =
                 prev[id] ??
@@ -72,12 +112,6 @@ export default function Index({ auth }) {
     };
 
     const incrementStock = (id) => {
-        if (selectedSupplier) {
-            setLockedSuppliers((prev) => ({
-                ...prev,
-                [selectedSupplier.id]: false,
-            }));
-        }
         setStokNyata((prev) => {
             const current =
                 prev[id] ??
@@ -144,7 +178,7 @@ export default function Index({ auth }) {
 
 
     // ------------------------------
-    // SUBMIT HANDLER (LOCK SUPPLIER)
+    // SUBMIT HANDLER
     // ------------------------------
     const handleSaveAndPrint = async () => {
         if (!selectedSupplier) return alert("Pilih supplier terlebih dahulu");
@@ -165,29 +199,15 @@ export default function Index({ auth }) {
 
             await axios.post(route("frontsite.out.product.store"), payload);
 
-            // 🔒 LOCK SUPPLIER
-            setLockedSuppliers((prev) => ({
-                ...prev,
-                [selectedSupplier.id]: true,
-            }));
+            // The backend promotes the lock to 'submitted' automatically.
+            // Refresh the local map so the UI reflects the new status.
+            fetchLocks();
 
             alert("Data berhasil disimpan!");
         } catch (err) {
             console.error(err);
             alert("Gagal menyimpan data!");
         }
-    };
-
-    // ------------------------------
-    // MANUAL UNLOCK BUTTON
-    // ------------------------------
-    const handleManualUnlock = () => {
-        if (!selectedSupplier) return;
-        setLockedSuppliers((prev) => ({
-            ...prev,
-            [selectedSupplier.id]: false,
-        }));
-        alert("Supplier berhasil dibuka kembali.");
     };
 
     const formatRupiah = (num) =>
@@ -201,6 +221,7 @@ export default function Index({ auth }) {
 
     useEffect(() => {
         fetchSuppliers();
+        fetchLocks();
     }, []);
 
     return (
@@ -226,8 +247,30 @@ export default function Index({ auth }) {
                                                     "bg-primary/10 text-primary font-semibold",
                                             )}
                                         >
-                                            {supplier.no} - {supplier.name}
-                                            <ChevronRight />
+                                            <span className="truncate">
+                                                {supplier.no} - {supplier.name}
+                                            </span>
+                                            {lockedSuppliers[supplier.id] ? (
+                                                <span
+                                                    title={
+                                                        lockedSuppliers[supplier.id]?.status === "submitted"
+                                                            ? "Sudah disubmit"
+                                                            : "Sedang dihitung"
+                                                    }
+                                                    className="shrink-0"
+                                                >
+                                                    <Lock
+                                                        size={14}
+                                                        className={
+                                                            lockedSuppliers[supplier.id]?.status === "submitted"
+                                                                ? "text-red-500"
+                                                                : "text-amber-500"
+                                                        }
+                                                    />
+                                                </span>
+                                            ) : (
+                                                <ChevronRight className="shrink-0" />
+                                            )}
                                         </button>
                                     ))}
                                 </ScrollArea>
@@ -251,19 +294,55 @@ export default function Index({ auth }) {
                                                 </p>
                                             </div>
 
-                                            {/* 🔓 Manual Unlock */}
-                                            {lockedSuppliers[
-                                                selectedSupplier.id
-                                            ] && (
-                                                <Button
-                                                    variant="outline"
-                                                    onClick={handleManualUnlock}
-                                                    className="flex items-center gap-2 text-orange-600 border-orange-500"
-                                                >
-                                                    <Unlock size={16} />
-                                                    Buka Kunci
-                                                </Button>
-                                            )}
+                                            {/* Lock controls (issue #87) */}
+                                            <div className="flex items-center gap-2">
+                                                {lockedSuppliers[selectedSupplier.id] ? (
+                                                    <>
+                                                        <span className={cn(
+                                                            "text-xs font-semibold px-2 py-1 rounded flex items-center gap-1",
+                                                            lockedSuppliers[selectedSupplier.id]?.status === "submitted"
+                                                                ? "bg-red-100 text-red-700"
+                                                                : "bg-amber-100 text-amber-700"
+                                                        )}>
+                                                            <Lock size={12} />
+                                                            {lockedSuppliers[selectedSupplier.id]?.status === "submitted"
+                                                                ? "Sudah Disubmit"
+                                                                : "Sedang Dihitung"}
+                                                        </span>
+                                                        {/* Admin force-unlock for stuck counting locks only */}
+                                                        {lockedSuppliers[selectedSupplier.id]?.status !== "submitted" && (
+                                                            <Button
+                                                                variant="outline"
+                                                                size="sm"
+                                                                onClick={async () => {
+                                                                    try {
+                                                                        await axios.delete(
+                                                                            route("api.out.lock.unlock", selectedSupplier.id)
+                                                                        );
+                                                                        fetchLocks();
+                                                                    } catch (err) {
+                                                                        alert(err.response?.data?.message ?? "Gagal membuka kunci.");
+                                                                    }
+                                                                }}
+                                                                className="flex items-center gap-1 text-orange-600 border-orange-400"
+                                                            >
+                                                                <Unlock size={14} />
+                                                                Buka Paksa
+                                                            </Button>
+                                                        )}
+                                                    </>
+                                                ) : (
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={handleLockSupplier}
+                                                        className="flex items-center gap-1 text-amber-700 border-amber-400"
+                                                    >
+                                                        <Lock size={14} />
+                                                        Kunci Vendor
+                                                    </Button>
+                                                )}
+                                            </div>
                                         </div>
 
                                         <Separator className="my-3" />
@@ -328,11 +407,18 @@ export default function Index({ auth }) {
                                                                 selectedSupplier.charity_rate,
                                                             );
 
+                                                        // Only a submitted lock
+                                                        // freezes the inputs.
+                                                        // While counting, the
+                                                        // petugas still needs to
+                                                        // type the real
+                                                        // quantities.
                                                         const locked =
                                                             lockedSuppliers[
                                                                 selectedSupplier
                                                                     .id
-                                                            ];
+                                                            ]?.status ===
+                                                            "submitted";
 
                                                         return (
                                                             <TableRow
@@ -567,7 +653,7 @@ export default function Index({ auth }) {
                                                 disabled={
                                                     lockedSuppliers[
                                                         selectedSupplier.id
-                                                    ]
+                                                    ]?.status === "submitted"
                                                 }
                                                 onClick={handleSaveAndPrint}
                                             >
@@ -580,8 +666,10 @@ export default function Index({ auth }) {
                                             selectedSupplier.id
                                         ] && (
                                             <div className="mt-2 text-red-600 font-bold flex items-center gap-2">
-                                                <Lock size={18} /> Data terkunci
-                                                — tekan Buka Kunci untuk edit
+                                                <Lock size={18} />
+                                                {lockedSuppliers[selectedSupplier.id]?.status === "submitted"
+                                                    ? "Data sudah disubmit — vendor telah dibawa pulang, tidak bisa diubah."
+                                                    : "Vendor sedang dihitung — edit masih bisa, lalu klik Simpan & Cetak."}
                                             </div>
                                         )}
                                     </CardContent>
