@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Inertia\Inertia;
+use App\Http\Requests\OutSupplierProductTransactionCreateRequest;
+use App\Models\OutSupplierProductTransaction;
 use App\Models\Product;
 use App\Models\Supplier;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use App\Models\OutSupplierProductTransaction;
-use App\Http\Requests\OutSupplierProductTransactionCreateRequest;
+use Inertia\Inertia;
 
 class OutSupplierProductTransactionController extends Controller
 {
@@ -28,13 +27,13 @@ class OutSupplierProductTransactionController extends Controller
         $validated = $request->validated();
 
         Log::info('OutSupplierProductTransaction store payload', [
-            'payload' => $validated
+            'payload' => $validated,
         ]);
 
         if (empty($validated['products'])) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'No products provided'
+                'message' => 'No products provided',
             ], 422);
         }
 
@@ -55,25 +54,52 @@ class OutSupplierProductTransactionController extends Controller
                 ->get()
                 ->keyBy('id');
 
+            // The charity cut is read off the supplier here rather than trusted
+            // from the payload: it decides how much money leaves the account.
+            $charityRate = (int) (Supplier::withTrashed()
+                ->find($validated['supplier_id'])?->charity_rate ?? 0);
+
             foreach ($validated['products'] as $productData) {
                 $product = $products->get($productData['product_id']);
+
+                $deposited = (int) ($product?->initial_quantity ?? 0);
+                $systemRemainder = (int) ($product?->stock_quantity ?? 0);
+                $realRemainder = (int) $productData['real_quantity'];
+
+                $lanes = $this->calculateMoneyLanes(
+                    deposited: $deposited,
+                    systemRemainder: $systemRemainder,
+                    realRemainder: $realRemainder,
+                    price: (float) ($product?->selling_price ?? 0),
+                    charityRate: $charityRate,
+                );
+
+                // Derived here, not read from the payload, so the stored
+                // quantities can never disagree with the stored money.
+                $soldQuantity = $deposited - $systemRemainder;
+                $differencesQuantity = $realRemainder - $systemRemainder;
 
                 OutSupplierProductTransaction::updateOrCreate(
                     [
                         'supplier_id' => $validated['supplier_id'],
-                        'product_id'  => $productData['product_id'],
+                        'product_id' => $productData['product_id'],
                         'return_date' => $today, // 🔒 UNIQUE constrain anchor
                     ],
                     [
-                        'deposited_quantity'   => $product?->initial_quantity,
-                        'selling_price'        => $product?->selling_price,
-                        'sold_quantity'        => $productData['sold_quantity'],
-                        'real_quantity'        => $productData['real_quantity'],
-                        'differences_quantity' => $productData['differences_quantity'],
-                        'sold_bruto'           => $productData['sold_bruto'],
-                        'real_bruto'           => $productData['real_bruto'],
-                        'differences_bruto'    => $productData['differences_bruto'],
-                        'declaration'          => $productData['declaration'] ?? '-',
+                        'deposited_quantity' => $product?->initial_quantity,
+                        'selling_price' => $product?->selling_price,
+                        'sold_quantity' => max($soldQuantity, 0),
+                        'real_quantity' => $realRemainder,
+                        'differences_quantity' => $differencesQuantity,
+                        'recorded_gross' => $lanes['recorded_gross'],
+                        'real_gross' => $lanes['real_gross'],
+                        'vendor_payable' => $lanes['vendor_payable'],
+                        'variance_amount' => $lanes['variance_amount'],
+                        'declaration' => match (true) {
+                            $differencesQuantity < 0 => 'KURANG',
+                            $differencesQuantity > 0 => 'LEBIH',
+                            default => 'SAMA',
+                        },
                     ]
                 );
             }
@@ -81,23 +107,61 @@ class OutSupplierProductTransactionController extends Controller
             DB::commit();
 
             return response()->json([
-                'status'  => 'success',
-                'message' => 'Data berhasil disimpan.'
+                'status' => 'success',
+                'message' => 'Data berhasil disimpan.',
             ], 201);
         } catch (\Throwable $e) {
             DB::rollBack();
 
             Log::error('OutSupplierProductTransaction store failed', [
                 'exception' => $e->getMessage(),
-                'trace'     => $e->getTraceAsString(),
-                'payload'   => $validated,
+                'trace' => $e->getTraceAsString(),
+                'payload' => $validated,
             ]);
 
             return response()->json([
-                'status'  => 'error',
-                'message' => 'Gagal menyimpan transaksi. Coba lagi nanti.'
+                'status' => 'error',
+                'message' => 'Gagal menyimpan transaksi. Coba lagi nanti.',
             ], 500);
         }
+    }
+
+    /**
+     * The three money lanes of one returned product (issue #84).
+     *
+     * These are deliberately three separate numbers rather than one total.
+     * The old code paid the vendor on the SYSTEM basis, so every item that
+     * vanished without being rung up came out of the vendor's transfer. The
+     * rule is the opposite: the cafe absorbs the variance, and the vendor is
+     * paid in full for everything that left the display case.
+     *
+     *   real_gross      what the vendor's goods are worth: everything gone
+     *                   from the shelf, counted by hand with the vendor.
+     *   vendor_payable  real_gross minus the charity cut - the transfer.
+     *   recorded_gross  what the till actually took: only the rung-up sales.
+     *   variance_amount real remainder minus system remainder, in money.
+     *                   Negative = stock missing with no sale behind it (the
+     *                   cafe is short); positive = surplus. BOTH carry value;
+     *                   the old code priced only the negative side.
+     *
+     * Computed from server-read numbers, never from the payload, because
+     * these are the figures the payout and the audit rest on.
+     */
+    private function calculateMoneyLanes(
+        int $deposited,
+        int $systemRemainder,
+        int $realRemainder,
+        float $price,
+        int $charityRate
+    ): array {
+        $realGross = ($deposited - $realRemainder) * $price;
+
+        return [
+            'real_gross' => $realGross,
+            'vendor_payable' => $realGross * (1 - $charityRate / 100),
+            'recorded_gross' => ($deposited - $systemRemainder) * $price,
+            'variance_amount' => ($realRemainder - $systemRemainder) * $price,
+        ];
     }
 
     // API
@@ -106,7 +170,7 @@ class OutSupplierProductTransactionController extends Controller
         try {
             return response()->json([
                 'status' => 'success',
-                'data' => Supplier::where('year', now()->year)->with('product')->orderBy('no', 'asc')->get()
+                'data' => Supplier::where('year', now()->year)->with('product')->orderBy('no', 'asc')->get(),
             ], 200);
         } catch (\Throwable $e) {
             \Log::error('apiGetList failed', [
@@ -116,19 +180,19 @@ class OutSupplierProductTransactionController extends Controller
 
             return response()->json([
                 'status' => 'error',
-                'message' => 'Failed to retrieve suppliers. Please try again later.'
+                'message' => 'Failed to retrieve suppliers. Please try again later.',
             ], 500);
         }
     }
 
     public function apiGetRelatedProduct($id)
     {
-        if (!is_numeric($id) || (int) $id <= 0) {
+        if (! is_numeric($id) || (int) $id <= 0) {
             return response()->json(['status' => 'error', 'message' => 'Invalid supplier id'], 400);
         }
 
         try {
-            if (!Supplier::where('id', $id)->exists()) {
+            if (! Supplier::where('id', $id)->exists()) {
                 return response()->json(['status' => 'error', 'message' => 'Supplier not found'], 404);
             }
 
@@ -162,7 +226,7 @@ class OutSupplierProductTransactionController extends Controller
 
             return response()->json([
                 'status' => 'error',
-                'message' => 'Failed to retrieve today recap. Please try again later.'
+                'message' => 'Failed to retrieve today recap. Please try again later.',
             ], 500);
         }
     }

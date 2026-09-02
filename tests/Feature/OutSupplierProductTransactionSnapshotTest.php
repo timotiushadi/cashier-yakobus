@@ -32,7 +32,7 @@ class OutSupplierProductTransactionSnapshotTest extends TestCase
 
         // `description` is NOT NULL in the schema but absent from the model's
         // $fillable, so it has to be set past mass assignment.
-        $permission = new Permission();
+        $permission = new Permission;
         $permission->forceFill([
             'title' => 'out_supply_create',
             'description' => 'Test permission',
@@ -77,19 +77,17 @@ class OutSupplierProductTransactionSnapshotTest extends TestCase
         ], $overrides));
     }
 
-    /** Minimal valid payload; the values here are deliberately not the snapshot. */
+    /**
+     * Minimal valid payload. Since #84 the hand count is the only input; every
+     * quantity and money figure is derived server-side.
+     */
     private function payloadFor(Product $product, array $overrides = []): array
     {
         return [
             'supplier_id' => $product->supplier_id,
             'products' => [array_merge([
                 'product_id' => $product->id,
-                'sold_quantity' => 6,
                 'real_quantity' => 3,
-                'differences_quantity' => -1,
-                'sold_bruto' => 60000,
-                'real_bruto' => 30000,
-                'differences_bruto' => -10000,
             ], $overrides)],
         ];
     }

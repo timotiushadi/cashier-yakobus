@@ -26,12 +26,12 @@ class OutSupplierProductTransactionCreateRequest extends FormRequest
 
             'products' => 'required|array|min:1',
             'products.*.product_id' => 'required|integer|exists:product,id',
-            'products.*.sold_quantity' => 'required|integer|min:0',
+            // `real_quantity` is the only genuine input here - the hand count
+            // done with the vendor. Everything else (sold/differences
+            // quantities and all four money lanes) is derived from it plus
+            // server-read product data in the controller (issue #84), so the
+            // payload no longer gets a say in the numbers the payout rests on.
             'products.*.real_quantity' => 'required|integer|min:0',
-            'products.*.differences_quantity' => 'required|integer',
-            'products.*.sold_bruto' => 'required|numeric|min:0',
-            'products.*.real_bruto' => 'required|numeric|min:0',
-            'products.*.differences_bruto' => 'required|numeric',
             'products.*.declaration' => 'nullable|string|max:32',
         ];
     }
@@ -48,25 +48,9 @@ class OutSupplierProductTransactionCreateRequest extends FormRequest
             'products.*.product_id.required' => 'Produk wajib dipilih.',
             'products.*.product_id.exists' => 'Produk tidak valid.',
 
-            'products.*.sold_quantity.required' => 'Jumlah terjual harus diisi.',
-            'products.*.sold_quantity.integer' => 'Jumlah terjual harus berupa angka.',
-            'products.*.sold_quantity.min' => 'Jumlah terjual tidak boleh negatif.',
-
             'products.*.real_quantity.required' => 'Jumlah stok nyata harus diisi.',
             'products.*.real_quantity.integer' => 'Jumlah stok nyata harus berupa angka.',
             'products.*.real_quantity.min' => 'Jumlah stok nyata tidak boleh negatif.',
-
-            'products.*.differences_quantity.required' => 'Selisih stok harus diisi.',
-            'products.*.differences_quantity.integer' => 'Selisih stok harus berupa angka.',
-
-            'products.*.sold_bruto.required' => 'Nilai bruto penjualan harus diisi.',
-            'products.*.sold_bruto.numeric' => 'Nilai bruto penjualan harus berupa angka.',
-
-            'products.*.real_bruto.required' => 'Nilai bruto nyata harus diisi.',
-            'products.*.real_bruto.numeric' => 'Nilai bruto nyata harus berupa angka.',
-
-            'products.*.differences_bruto.required' => 'Nilai bruto selisih harus diisi.',
-            'products.*.differences_bruto.numeric' => 'Nilai bruto selisih harus berupa angka.',
 
             'products.*.declaration.max' => 'Deklarasi maksimal 32 karakter.',
         ];

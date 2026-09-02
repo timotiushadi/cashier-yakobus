@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class OutSupplierProductTransaction extends Model
 {
@@ -21,23 +21,20 @@ class OutSupplierProductTransaction extends Model
         'sold_quantity',
         'real_quantity',
         'differences_quantity',
-        'sold_bruto',
-        'real_bruto',
-        'differences_bruto',
-        'declaration'
+        'recorded_gross',
+        'real_gross',
+        'vendor_payable',
+        'variance_amount',
+        'declaration',
     ];
 
     protected $date = [
         'created_at',
-        'updated_at'
+        'updated_at',
     ];
-
-
 
     /**
      * Get the product that owns the InSupplierProductTransaction
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function product(): BelongsTo
     {
@@ -46,8 +43,6 @@ class OutSupplierProductTransaction extends Model
 
     /**
      * Get the supplier that owns the InSupplierProductTransaction
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function supplier(): BelongsTo
     {
