@@ -1,24 +1,21 @@
 <?php
 
-use App\Models\Role;
-use Inertia\Inertia;
-
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\RoleController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\GoogleController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\SupplierController;
-use App\Http\Controllers\PermissionController;
-use App\Http\Controllers\SellingSessionController;
-use App\Http\Controllers\SellingTransactionController;
-use App\Http\Controllers\ProductSellingTransactionController;
 use App\Http\Controllers\InSupplierProductTransactionController;
 use App\Http\Controllers\OutSupplierProductTransactionController;
+use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductSellingTransactionController;
 use App\Http\Controllers\ProductSellingTransactionPageController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SellingSessionController;
+use App\Http\Controllers\SellingTransactionController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierMenuImportController;
-use App\Models\ProductSellingTransaction;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 /*
 |--------------------------------------------------------------------------
@@ -62,14 +59,14 @@ Route::name('frontsite.')->middleware(['auth', 'verified'])->group(function () {
         });
     });
 
-    Route::prefix('/in')->name("in.")->group(function () {
+    Route::prefix('/in')->name('in.')->group(function () {
         Route::prefix('/product')->name('product.')->group(function () {
             Route::get('/input', [InSupplierProductTransactionController::class, 'input'])->name('input')->middleware('can:supply_access');
             Route::post('/update', [InSupplierProductTransactionController::class, 'update'])->name('update')->middleware('can:supply_create');
         });
     });
 
-    Route::prefix('/out')->name("out.")->group(function () {
+    Route::prefix('/out')->name('out.')->group(function () {
         Route::prefix('/product')->name('product.')->group(function () {
             Route::get('/input', [OutSupplierProductTransactionController::class, 'input'])->name('input')->middleware('can:out_supply_access');
             Route::post('/store', [OutSupplierProductTransactionController::class, 'store'])->name('store')->middleware('can:out_supply_create');
@@ -124,6 +121,8 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::prefix('/in')->name('in.')->group(function () {
             Route::get('/', [InSupplierProductTransactionController::class, 'index'])->name('index')->middleware('can:supply_access');
             Route::get('/print', [InSupplierProductTransactionController::class, 'print'])->name('print')->middleware('can:supply_access');
+            // Per-vendor deposit note carried to the count (issue #88).
+            Route::get('/note/{supplier_id}', [InSupplierProductTransactionController::class, 'printDepositNote'])->name('note')->middleware('can:supply_access');
             // delete route removed (issue #66) - forceDelete() bypassed
             // stock adjustment entirely; revert() is the only supported way
             // to undo a stock-in.
@@ -188,4 +187,4 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
     });
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
