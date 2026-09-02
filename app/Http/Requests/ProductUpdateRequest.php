@@ -29,6 +29,7 @@ class ProductUpdateRequest extends FormRequest
             'return_price' => ['numeric'],
             'barcode_quota' => ['numeric'],
             'initial_quantity' => ['numeric'],
+            'is_carry_over' => ['boolean'],
         ];
     }
 
@@ -43,6 +44,7 @@ class ProductUpdateRequest extends FormRequest
             'return_price.numeric' => 'The return price must be a valid number.',
             'barcode_quota.numeric' => 'The barcode quota must be a valid number.',
             'initial_quantity.numeric' => 'The initial quantity must be a valid number.',
+            'is_carry_over.boolean' => 'The carry-over flag must be true or false.',
         ];
     }
 }
