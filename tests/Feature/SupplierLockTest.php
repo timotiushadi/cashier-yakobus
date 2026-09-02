@@ -157,20 +157,19 @@ class SupplierLockTest extends TestCase
     }
 
     /**
-     * The checkout reached the stock stage instead of being turned away by
-     * the vendor lock.
+     * The checkout ran to completion instead of being turned away by the
+     * vendor lock.
      *
-     * Deliberately not assertOk(): on sqlite the checkout dies further down
-     * on an unrelated pre-existing schema mismatch — `selling_payment.
-     * payment_method` is an enum of strings while the controller writes the
-     * numeric ID, which MySQL silently coerces by index and sqlite rejects
-     * with a CHECK violation. That failure happens after the lock check, so
-     * it says nothing about issue #87; what matters here is that the request
-     * was not rejected with the 422 lock message.
+     * This used to assert only "not rejected by the lock": on sqlite the
+     * checkout died further down because `selling_payment.payment_method` is
+     * an enum of strings while the controller wrote the numeric dropdown ID.
+     * MySQL coerced it by position, sqlite refused it outright. Issue #98
+     * made the controller store the name, so the sale now finishes and these
+     * tests can assert what they always meant to.
      */
     private function assertNotBlockedByLock($response): void
     {
-        $this->assertNotSame(422, $response->getStatusCode(), 'Checkout was rejected: '.$response->getContent());
+        $response->assertOk();
         $this->assertStringNotContainsString('tidak bisa dijual', (string) $response->getContent());
     }
 

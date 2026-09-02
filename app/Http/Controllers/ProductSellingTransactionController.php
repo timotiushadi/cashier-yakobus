@@ -2,21 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
-use Inertia\Inertia;
+use App\Exceptions\InsufficientStockException;
+use App\Http\Requests\ProductSellingTransactionCreateRequest;
 use App\Models\Product;
-use App\Models\SupplierLock;
-use Illuminate\Http\Request;
+use App\Models\ProductSellingTransaction;
 use App\Models\SellingPayment;
 use App\Models\SellingSession;
 use App\Models\SellingTransaction;
-use App\Models\ProductSellingTransaction;
-use App\Exceptions\InsufficientStockException;
-use App\Http\Requests\ProductSellingTransactionCreateRequest;
-use App\Jobs\ProductSellingTransactionJob;
+use App\Models\SupplierLock;
 use App\Support\PaymentMethodConfig;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
 
 class ProductSellingTransactionController extends Controller
 {
@@ -27,7 +26,7 @@ class ProductSellingTransactionController extends Controller
 
         return Inertia::render('Frontsite/Operational/Transaction/ProductSelling/Session/Index', [
             'session' => $session,
-            'session_id' => $session_id
+            'session_id' => $session_id,
         ]);
     }
 
@@ -70,7 +69,7 @@ class ProductSellingTransactionController extends Controller
                     // Lock product for update to prevent race conditions
                     $product = Product::where('id', $item['id'])->lockForUpdate()->first();
 
-                    if (!$product) {
+                    if (! $product) {
                         // Client-fixable failure (issue #34) - caught separately
                         // below so the cashier gets the real reason instead of
                         // a generic 500.
@@ -88,7 +87,7 @@ class ProductSellingTransactionController extends Controller
                         $verb = $lock->status === SupplierLock::STATUS_SUBMITTED
                             ? 'sudah selesai dihitung dan disubmit'
                             : 'sedang dihitung';
-                        $no   = $supplier?->no ?? $product->supplier_id;
+                        $no = $supplier?->no ?? $product->supplier_id;
                         $name = $supplier?->name ?? '-';
 
                         throw new InsufficientStockException(
@@ -125,6 +124,29 @@ class ProductSellingTransactionController extends Controller
             // server-computed total instead of trusting the client's values.
             $paymentMethod = $validated['data']['payment_method'];
             $amountReceived = $validated['data']['amount_received'];
+
+            // The column is an enum of NAMES, so store the name (issue #98).
+            // Writing the numeric dropdown ID worked only because MySQL
+            // reads an integer in an enum column as a positional index and
+            // the two lists happened to line up. Resolve here, and refuse
+            // anything the JSON doesn't define rather than letting the
+            // database guess.
+            $paymentMethodName = PaymentMethodConfig::enumValueForId((int) $paymentMethod);
+
+            if ($paymentMethodName === null) {
+                DB::rollBack();
+
+                $message = 'Metode pembayaran tidak dikenal.';
+
+                // Same {message, errors} shape as the other 422s here so
+                // the frontend's single handler picks it up (issue #31).
+                return response()->json([
+                    'message' => $message,
+                    'errors' => [
+                        'data.payment_method' => [$message],
+                    ],
+                ], 422);
+            }
 
             // No DB-backed PaymentMethod table exists (payment methods are
             // static JSON shared with the frontend dropdown) - resolve
@@ -163,7 +185,7 @@ class ProductSellingTransactionController extends Controller
                 SellingPayment::create([
                     'selling_transaction_id' => $sellingTransaction->id,
                     'amount' => $computedTotal,
-                    'payment_method' => $paymentMethod,
+                    'payment_method' => $paymentMethodName,
                     'amount_received' => $amountReceived,
                     'refund' => $refund,
                 ]);
@@ -231,11 +253,11 @@ class ProductSellingTransactionController extends Controller
             'product_selling_transaction:product_id,selling_transaction_id,quantity',
             'product:id,name,selling_price',
             'selling_session:id,name',
-            'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund'
+            'selling_payment:selling_transaction_id,amount,payment_method,amount_received,refund',
         ]);
 
         return Inertia::render('Backsite/Operational/Report/ProductSelling/Print', [
-            'transaction' => $id
+            'transaction' => $id,
         ]);
     }
 
@@ -252,25 +274,25 @@ class ProductSellingTransactionController extends Controller
         $data = $this->measureExecutionTime(function () use ($request, $userId) {
             return
                 SellingTransaction::select('id', 'session_id', 'created_by', 'created_at')
-                ->where('session_id', $request->session_id)
-                ->where('created_by', $userId)
-                ->whereDate('created_at', Carbon::today())
-                ->with([
-                    'product_selling_transaction' => function ($query) {
-                        $query->select('product_selling_transaction.id', 'product_id', 'selling_transaction_id', 'quantity');
-                    },
-                    'product' => function ($query) {
-                        $query->select('product.id', 'name');
-                    },
-                    'selling_session' => function ($query) {
-                        $query->select('selling_session.id', 'name');
-                    },
-                    'selling_payment' => function ($query) {
-                        $query->select('selling_payment.id', 'selling_transaction_id', 'amount', 'payment_method', 'amount_received', 'refund');
-                    },
-                ])
-                ->orderBy('created_at', 'desc')
-                ->get();
+                    ->where('session_id', $request->session_id)
+                    ->where('created_by', $userId)
+                    ->whereDate('created_at', Carbon::today())
+                    ->with([
+                        'product_selling_transaction' => function ($query) {
+                            $query->select('product_selling_transaction.id', 'product_id', 'selling_transaction_id', 'quantity');
+                        },
+                        'product' => function ($query) {
+                            $query->select('product.id', 'name');
+                        },
+                        'selling_session' => function ($query) {
+                            $query->select('selling_session.id', 'name');
+                        },
+                        'selling_payment' => function ($query) {
+                            $query->select('selling_payment.id', 'selling_transaction_id', 'amount', 'payment_method', 'amount_received', 'refund');
+                        },
+                    ])
+                    ->orderBy('created_at', 'desc')
+                    ->get();
         });
 
         return response()->json([
@@ -279,7 +301,7 @@ class ProductSellingTransactionController extends Controller
         ]); // Return as JSON
     }
 
-    function measureExecutionTime(callable $callback)
+    public function measureExecutionTime(callable $callback)
     {
         $start = microtime(true);
         $result = $callback(); // Execute the passed function
