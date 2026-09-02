@@ -43,7 +43,20 @@ class OutSupplierProductTransactionController extends Controller
 
             $today = now()->toDateString();
 
+            // Snapshot source, read server-side rather than taken from the
+            // payload (issue #83). Stock resets to 0 every week and prices
+            // change between periods, so these numbers are unrecoverable once
+            // the cycle closes - they have to be frozen onto the row now.
+            // `withTrashed` because the validator's `exists:product,id` accepts
+            // soft-deleted products; without it a return for a just-deleted
+            // product would silently snapshot nulls.
+            $products = Product::withTrashed()
+                ->whereIn('id', array_column($validated['products'], 'product_id'))
+                ->get()
+                ->keyBy('id');
+
             foreach ($validated['products'] as $productData) {
+                $product = $products->get($productData['product_id']);
 
                 OutSupplierProductTransaction::updateOrCreate(
                     [
@@ -52,6 +65,8 @@ class OutSupplierProductTransactionController extends Controller
                         'return_date' => $today, // 🔒 UNIQUE constrain anchor
                     ],
                     [
+                        'deposited_quantity'   => $product?->initial_quantity,
+                        'selling_price'        => $product?->selling_price,
                         'sold_quantity'        => $productData['sold_quantity'],
                         'real_quantity'        => $productData['real_quantity'],
                         'differences_quantity' => $productData['differences_quantity'],

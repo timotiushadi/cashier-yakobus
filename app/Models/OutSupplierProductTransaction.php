@@ -16,6 +16,8 @@ class OutSupplierProductTransaction extends Model
         'return_date',
         'supplier_id',
         'product_id',
+        'deposited_quantity',
+        'selling_price',
         'sold_quantity',
         'real_quantity',
         'differences_quantity',
