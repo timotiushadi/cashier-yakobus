@@ -28,6 +28,7 @@ graphify-out/.graphify_labels.json
 # internal bug/security audit notes - not meant for the repo history
 docs/BUG_REPORT.md
 docs/PERMISSION_UNIFICATION_PLAN.md
+docs/KONSEP_PENGEMBALIAN.md
 audit_results.md
 
 # one-off db data-repair/import scripts and dumps - not part of the codebase
