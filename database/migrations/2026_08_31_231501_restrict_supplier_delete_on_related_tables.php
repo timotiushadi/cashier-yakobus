@@ -45,6 +45,15 @@ return new class extends Migration
 
     private function foreignKeyExists(string $table, string $constraint): bool
     {
+        // Guard for SQLite in-memory test environments (issue #90). SQLite does
+        // not have `information_schema`, so querying it fails the migration
+        // run during RefreshDatabase. On non-MySQL drivers return false:
+        // skip the dropForeign (a freshly created test DB has nothing to
+        // drop) and let addForeign create the constraint.
+        if (DB::getDriverName() !== 'mysql') {
+            return false;
+        }
+
         $result = DB::selectOne(
             'SELECT COUNT(*) AS total FROM information_schema.TABLE_CONSTRAINTS
              WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = "FOREIGN KEY"',
