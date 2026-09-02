@@ -101,6 +101,10 @@ class SupplierController extends Controller
                 'year' => $validated['year'],
                 'bca_account_number' => $validated['bca_account_number'],
                 'bca_account_name' => $validated['bca_account_name'],
+                // Keep the current value when the field isn't sent, so
+                // existing callers of this endpoint that don't know about
+                // the flag yet don't accidentally deactivate a supplier.
+                'is_active' => $validated['is_active'] ?? $supplier->is_active,
             ]);
 
             // Log successful update
@@ -220,23 +224,17 @@ class SupplierController extends Controller
         $week = $request->week;
         $forNextPeriod = $request->boolean('for_next_period');
 
-        // Fetch suppliers with their products
-        $suppliers = Supplier::with(['product'])->whereNotIn('id', [72, 73])->get();
-        // $suppliers = Supplier::where('id', 73)->with(['product'])->get();
-        // $suppliers = Supplier::where('id', 60)
-        //     ->with(['product' => function ($query) {
-        //         $query->whereIn('id', [185, 186]);
-        //     }])
-        //     ->get();
-        // $suppliers = Supplier::with(['product' => function ($query) {
-        //     $query->where('is_selling', true);
-        // }])->get();
+        // Fetch suppliers with their products. Was `whereNotIn('id', [72, 73])`
+        // - a hardcoded leftover from development that permanently hid two
+        // real suppliers (with real products) from this report/print
+        // (issue #46). Now driven by the `is_active` flag instead, which
+        // defaults to true, so both are included unless explicitly
+        // deactivated.
+        $suppliers = Supplier::with(['product'])->where('is_active', true)->get();
 
-        // dd($suppliers->tojson());
-
-        $totalProducts = Product::whereNotIn('supplier_id', [72, 73])->count();
-        // $totalProducts = Product::where('is_selling', 1)->count();
-        // $totalProducts = Product::where('supplier_id', 73)->count();
+        $totalProducts = Product::whereHas('supplier', function ($query) {
+            $query->where('is_active', true);
+        })->count();
 
         $barcodes = [];
 

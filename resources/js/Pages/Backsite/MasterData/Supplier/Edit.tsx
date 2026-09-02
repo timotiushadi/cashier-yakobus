@@ -34,6 +34,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
             bca_account_name: supplier.bca_account_name,
             year: supplier.year,
             no: supplier.no,
+            is_active: supplier.is_active,
             products: supplier.product.map((product) => ({
                 id: product.id,
                 name: product.name,
@@ -65,6 +66,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
             no: data.no,
             bca_account_number: data.bca_account_number,
             bca_account_name: data.bca_account_name,
+            is_active: data.is_active,
         };
 
         patch(route("backsite.supplier.update", supplier.id), {
@@ -272,6 +274,27 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                                 message={errors.no}
                                             />
                                         </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-2">
+                                        <Checkbox
+                                            id="is_active"
+                                            checked={Boolean(data.is_active)}
+                                            onCheckedChange={(checked) =>
+                                                setData(
+                                                    "is_active",
+                                                    checked === true,
+                                                )
+                                            }
+                                        />
+                                        <InputLabel
+                                            htmlFor="is_active"
+                                            value="Active (muncul di laporan & cetak barcode massal)"
+                                        />
+                                        <InputError
+                                            className="mt-2"
+                                            message={errors.is_active}
+                                        />
                                     </div>
 
                                     <div>

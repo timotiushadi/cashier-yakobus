@@ -37,6 +37,7 @@ class SupplierUpdateRequest extends FormRequest
             ],
             'bca_account_name' => 'required_if:id,!73,!74|nullable|string|max:255',
             'bca_account_number' => 'required_if:id,!73,!74|nullable|numeric',
+            'is_active' => 'nullable|boolean',
         ];
     }
 
