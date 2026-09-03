@@ -457,9 +457,17 @@ export default function Index({ auth }) {
                         {/* ---------------- Body ---------------- */}
                         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[280px_1fr] lg:gap-6">
                             {/* Sidebar (desktop only) */}
-                            <Card className="hidden lg:sticky lg:top-4 lg:block">
+                            <Card className="hidden lg:sticky lg:top-4 lg:block lg:self-start">
                                 <CardContent className="p-0">
-                                    <ScrollArea className="max-h-[calc(100dvh-140px)]">
+                                    {/* Radix ScrollArea's Viewport is h-full, which only
+                                        resolves against a DEFINITE height on Root — max-h
+                                        alone leaves height auto, so the list just grows and
+                                        gets silently clipped by overflow-hidden instead of
+                                        scrolling. Needs an explicit h-*, same as the mobile
+                                        Sheet's ScrollArea above. This also decouples the
+                                        sidebar's height from the detail panel's (it's sized
+                                        off the viewport, not off its grid sibling). */}
+                                    <ScrollArea className="h-[calc(100dvh-140px)]">
                                         {supplierListContent}
                                     </ScrollArea>
                                 </CardContent>

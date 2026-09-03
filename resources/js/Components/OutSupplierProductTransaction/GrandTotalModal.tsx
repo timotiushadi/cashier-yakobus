@@ -182,7 +182,10 @@ export default function GrandTotalModal({ formatRupiah }) {
                                 Tidak ada transaksi hari ini.
                             </div>
                         ) : (
-                            <ScrollArea className="max-h-[40dvh]">
+                            // Same fix as Index.tsx's sidebar: ScrollArea needs an
+                            // explicit height, not max-h — Radix's Viewport is h-full
+                            // and won't scroll against an indefinite Root height.
+                            <ScrollArea className="h-[40dvh]">
                                 <Table>
                                     <TableBody>
                                         {data.map((item) => {
