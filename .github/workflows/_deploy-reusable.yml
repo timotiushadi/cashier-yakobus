@@ -35,6 +35,14 @@ jobs:
       - name: Install PHP deps (with dev, for the test step)
         run: composer install --prefer-dist --no-interaction
 
+      - name: Prepare ephemeral .env for testing
+        # .env is gitignored (never in the checkout) and phpunit.xml doesn't
+        # set APP_KEY itself, so artisan needs a real key to boot at all.
+        # This file only exists for the test step on the runner - it's never
+        # part of the deploy artifact (stage-artifact.sh doesn't copy it) and
+        # the server's own .env is never touched.
+        run: cp .env.example .env && php artisan key:generate
+
       - name: Run test suite
         run: php artisan test
 
