@@ -1,3 +1,4 @@
+import BarcodeReturnCard from "@/Components/OutSupplierProductTransaction/BarcodeReturnCard";
 import GrandTotalModal from "@/Components/OutSupplierProductTransaction/GrandTotalModal";
 import LaneSummaryCard from "@/Components/OutSupplierProductTransaction/LaneSummaryCard";
 import StockCounterInput from "@/Components/OutSupplierProductTransaction/StockCounterInput";
@@ -15,6 +16,7 @@ import {
 } from "@/Components/ui/alert-dialog";
 import { Button } from "@/Components/ui/button";
 import { Card, CardContent } from "@/Components/ui/card";
+import { Input } from "@/Components/ui/input";
 import { ScrollArea } from "@/Components/ui/scroll-area";
 import { Separator } from "@/Components/ui/separator";
 import {
@@ -39,20 +41,23 @@ import {
     TooltipTrigger,
 } from "@/Components/ui/tooltip";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
+import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Head } from "@inertiajs/react";
 import axios from "axios";
 import {
     ChevronDown,
     ChevronRight,
+    Filter,
     Info,
     Lock,
     Minus,
+    Search,
     TrendingDown,
     TrendingUp,
     Unlock,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Plain-language explanations for the three money lanes (issue #84),
 // surfaced via tooltip everywhere the lane appears instead of only living in
@@ -170,11 +175,45 @@ export default function Index({ auth }) {
      */
     const [lockedSuppliers, setLockedSuppliers] = useState<Record<number, { status: "counting" | "submitted" } | null>>({});
 
+    /**
+     * Vendor picker search + "jualan hari ini" filter.
+     *
+     * `soldTodaySupplierIds` comes from apiGetList's `sold_today_supplier_ids`
+     * field, which is derived server-side from today's actual
+     * ProductSellingTransaction rows — deliberately not from
+     * Product.stock_quantity, which only resets on that vendor's own Setor
+     * Barang day and would be stale for a vendor who sold today off
+     * yesterday's deposit.
+     */
+    const [supplierSearch, setSupplierSearch] = useState("");
+    const [soldTodayOnly, setSoldTodayOnly] = useState(false);
+    const [soldTodaySupplierIds, setSoldTodaySupplierIds] = useState<Set<number>>(new Set());
+
+    /**
+     * Barcode scanning for "barang kembali" counting (issue: add scanner
+     * support to Pengembalian & Bagi Hasil, same concept as Setor Barang).
+     *
+     * Unlike Setor Barang this page has no cart to build — a scan writes
+     * straight into the existing per-product `stokNyata` hand-count. A
+     * product's FIRST scan resets its "Sisa Real" to 0 and starts counting
+     * up from there (even if it already had a manual value) - product
+     * decision: scanning is a from-scratch physical count, not an
+     * adjustment on top of the default (Sisa Sistem). `scannedIds` is what
+     * remembers "has this product been scanned at least once yet".
+     */
+    const [scannedIds, setScannedIds] = useState<Set<number>>(new Set());
+    const [scanLoading, setScanLoading] = useState(false);
+    const barcodeInputRef = useRef<{ focus: () => void }>(null);
+    const refocusBarcode = () => barcodeInputRef.current?.focus();
+
     const fetchSuppliers = async () => {
         setLoading(true);
         try {
             const response = await axios.get(route("api.out.list"));
             setSuppliers(response.data.data);
+            setSoldTodaySupplierIds(
+                new Set(response.data.sold_today_supplier_ids ?? []),
+            );
         } catch (error) {
             console.error("Error fetching list:", error);
         } finally {
@@ -271,6 +310,100 @@ export default function Index({ auth }) {
 
             return { ...prev, [id]: current + 1 };
         });
+    };
+
+    /**
+     * Handles one barcode scan/manual-entry submit from BarcodeReturnCard.
+     *
+     * Reuses the same generic `api.product.item` lookup Setor Barang uses.
+     * Resolves the scanned product's OWN supplier and switches to it
+     * automatically (product decision — the petugas doesn't have to
+     * pre-select a vendor before scanning), then bumps that product's
+     * "Sisa Real" count by 1. Throws on every rejection path so
+     * BarcodeReturnCard's inline error state and refocus-on-finally both
+     * still fire, exactly like Setor Barang's fetchProductByBarcode.
+     */
+    const handleBarcodeScan = async (barcode: string) => {
+        setScanLoading(true);
+        try {
+            const res = await axios.get(route("api.product.item", barcode));
+            const p = res.data.transactions;
+
+            if (!p.is_selling) {
+                toast({
+                    variant: "destructive",
+                    title: "Produk tidak aktif",
+                    description: `${p.name} sedang tidak aktif dijual, tidak bisa dihitung pengembalian.`,
+                    duration: 2500,
+                });
+                throw Object.assign(new Error("product not selling"), { handled: true });
+            }
+
+            const supplier = suppliers.find((s: any) => s.id === p.supplier.id);
+            if (!supplier) {
+                toast({
+                    variant: "destructive",
+                    title: "Vendor tidak ditemukan",
+                    description: `Vendor untuk ${p.name} tidak ada di daftar hari ini.`,
+                    duration: 2500,
+                });
+                throw Object.assign(new Error("supplier not found"), { handled: true });
+            }
+
+            const productInList = supplier.product.find((sp: any) => sp.id === p.id);
+            if (!productInList) {
+                toast({
+                    variant: "destructive",
+                    title: "Produk tidak tersedia",
+                    description: `${p.name} tidak ada di daftar pengembalian vendor ini hari ini.`,
+                    duration: 2500,
+                });
+                throw Object.assign(new Error("product not in supplier list"), { handled: true });
+            }
+
+            if (lockedSuppliers[supplier.id]?.status === "submitted") {
+                toast({
+                    variant: "destructive",
+                    title: "Vendor terkunci",
+                    description: `${supplier.name} sudah disetorkan, tidak bisa diubah lagi.`,
+                    duration: 2500,
+                });
+                throw Object.assign(new Error("supplier submitted"), { handled: true });
+            }
+
+            setSelectedSupplier(supplier);
+            setSupplierSheetOpen(false);
+
+            const isFirstScan = !scannedIds.has(p.id);
+            const newVal = isFirstScan ? 1 : (stokNyata[p.id] ?? 0) + 1;
+
+            if (isFirstScan) {
+                setScannedIds((prev) => new Set(prev).add(p.id));
+            }
+            setStokNyata((prev) => ({ ...prev, [p.id]: newVal }));
+
+            toast({
+                title: "Ditambahkan",
+                description: `${p.name} — Sisa Real: ${newVal}`,
+                duration: 1000,
+            });
+        } catch (error: any) {
+            // Rejections already toasted above (product inactive, wrong
+            // vendor, not in today's list, vendor submitted) are tagged
+            // `handled` so they don't also get the generic "not found"
+            // toast meant for lookup failures (404 / network error).
+            if (!error?.handled) {
+                toast({
+                    variant: "destructive",
+                    title: "Barang tidak ditemukan",
+                    description: error?.response?.data?.error ?? "Barcode tidak dikenali. Coba lagi.",
+                    duration: 2000,
+                });
+            }
+            throw error;
+        } finally {
+            setScanLoading(false);
+        }
     };
 
     // ------------------------------
@@ -376,12 +509,61 @@ export default function Index({ auth }) {
     useEffect(() => {
         fetchSuppliers();
         fetchLocks();
+        refocusBarcode();
     }, []);
+
+    // Search/filter only decide which rows show in the picker — the barcode
+    // scanner (handleBarcodeScan) always resolves against the full
+    // `suppliers` array, never this derived list, so an active search/filter
+    // can never block a scan.
+    const filteredSuppliers = suppliers.filter((s: any) => {
+        const query = supplierSearch.trim().toLowerCase();
+        const matchesSearch =
+            !query ||
+            s.name.toLowerCase().includes(query) ||
+            String(s.no).includes(query);
+        const matchesSoldToday =
+            !soldTodayOnly || soldTodaySupplierIds.has(s.id);
+        return matchesSearch && matchesSoldToday;
+    });
+
+    const supplierToolbar = (
+        <div className="flex items-center gap-2 border-b p-3">
+            <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                    type="text"
+                    placeholder="Cari nama vendor…"
+                    value={supplierSearch}
+                    onChange={(e) => setSupplierSearch(e.target.value)}
+                    className="h-9 pl-8"
+                />
+            </div>
+            <Button
+                type="button"
+                variant={soldTodayOnly ? "default" : "outline"}
+                size="sm"
+                className={cn(
+                    "h-9 shrink-0 gap-1.5",
+                    soldTodayOnly && "bg-primary text-primary-foreground",
+                )}
+                onClick={() => setSoldTodayOnly((prev) => !prev)}
+                title="Filter vendor yang hari ini jualan"
+            >
+                <Filter size={14} />
+                Jualan Hari Ini
+            </Button>
+        </div>
+    );
 
     const supplierListContent = loading ? (
         <SupplierListSkeleton />
+    ) : filteredSuppliers.length === 0 ? (
+        <div className="p-6 text-center text-sm text-muted-foreground">
+            Vendor tidak ditemukan.
+        </div>
     ) : (
-        suppliers.map((supplier: any) => (
+        filteredSuppliers.map((supplier: any) => (
             <SupplierListItem
                 key={supplier.id}
                 supplier={supplier}
@@ -416,6 +598,14 @@ export default function Index({ auth }) {
                             <GrandTotalModal formatRupiah={formatRupiah} />
                         </div>
 
+                        {/* ---------------- Barcode scan (barang kembali) ---------------- */}
+                        <BarcodeReturnCard
+                            barcodeInputRef={barcodeInputRef}
+                            onBarcodeSubmit={handleBarcodeScan}
+                            loading={scanLoading}
+                            refocus={refocusBarcode}
+                        />
+
                         {/* ---------------- Mobile vendor picker ---------------- */}
                         <div className="lg:hidden">
                             <Sheet
@@ -447,7 +637,8 @@ export default function Index({ auth }) {
                                     <SheetHeader className="p-4 pb-2">
                                         <SheetTitle>Pilih Vendor</SheetTitle>
                                     </SheetHeader>
-                                    <ScrollArea className="h-[calc(100dvh-72px)]">
+                                    {supplierToolbar}
+                                    <ScrollArea className="h-[calc(100dvh-72px-57px)]">
                                         {supplierListContent}
                                     </ScrollArea>
                                 </SheetContent>
@@ -467,7 +658,8 @@ export default function Index({ auth }) {
                                         Sheet's ScrollArea above. This also decouples the
                                         sidebar's height from the detail panel's (it's sized
                                         off the viewport, not off its grid sibling). */}
-                                    <ScrollArea className="h-[calc(100dvh-140px)]">
+                                    {supplierToolbar}
+                                    <ScrollArea className="h-[calc(100dvh-140px-57px)]">
                                         {supplierListContent}
                                     </ScrollArea>
                                 </CardContent>
@@ -778,6 +970,7 @@ export default function Index({ auth }) {
                                                                 )}
                                                             >
                                                                 <CardContent className="flex flex-col gap-3 p-3">
+                                                                    {/* Header spans both columns */}
                                                                     <div className="flex items-start justify-between gap-2">
                                                                         <div className="flex items-center gap-2">
                                                                             <span className="font-semibold">
@@ -799,95 +992,119 @@ export default function Index({ auth }) {
                                                                         </span>
                                                                     </div>
 
-                                                                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                                                                        <span>
-                                                                            Stok Awal:{" "}
-                                                                            {stokAwal}
-                                                                        </span>
-                                                                        <span>
-                                                                            Sisa Sistem:{" "}
-                                                                            {sisaSistem}
-                                                                        </span>
-                                                                        <span>
-                                                                            Terjual Real:{" "}
-                                                                            {terjualReal}
-                                                                        </span>
-                                                                    </div>
+                                                                    {/* Split 2 columns: left = data & input, right = money lanes.
+                                                                        Both sides size to their own content (flex, not a 50/50
+                                                                        grid) and justify-between spreads them across the card -
+                                                                        no dead gutter, no artificial width cap. */}
+                                                                    <div className="flex items-start justify-between gap-4">
+                                                                        {/* Left: Stok Awal + Terjual Real | Sisa Sistem + Sisa Real (input) */}
+                                                                        <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                                                                            <div className="flex flex-col gap-0.5">
+                                                                                <span className="text-sm text-muted-foreground">
+                                                                                    Stok Awal
+                                                                                </span>
+                                                                                <span className="text-lg font-semibold text-foreground">
+                                                                                    {stokAwal}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div className="flex flex-col gap-0.5">
+                                                                                <span className="text-sm text-muted-foreground">
+                                                                                    Sisa Sistem
+                                                                                </span>
+                                                                                <span className="text-lg font-semibold text-foreground">
+                                                                                    {sisaSistem}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div className="flex flex-col gap-0.5">
+                                                                                <span className="text-sm text-muted-foreground">
+                                                                                    Terjual Real
+                                                                                </span>
+                                                                                <span className="text-lg font-semibold text-foreground">
+                                                                                    {terjualReal}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div className="flex flex-col gap-1">
+                                                                                <span className="text-sm text-muted-foreground">
+                                                                                    Sisa Real
+                                                                                </span>
+                                                                                <StockCounterInput
+                                                                                    size="sm"
+                                                                                    value={
+                                                                                        stokNyata[
+                                                                                            p.id
+                                                                                        ] ??
+                                                                                        sisaSistem
+                                                                                    }
+                                                                                    disabled={
+                                                                                        locked
+                                                                                    }
+                                                                                    onChange={(v) =>
+                                                                                        handleChange(
+                                                                                            p.id,
+                                                                                            v,
+                                                                                        )
+                                                                                    }
+                                                                                    onIncrement={() =>
+                                                                                        incrementStock(
+                                                                                            p.id,
+                                                                                        )
+                                                                                    }
+                                                                                    onDecrement={() =>
+                                                                                        decrementStock(
+                                                                                            p.id,
+                                                                                        )
+                                                                                    }
+                                                                                />
+                                                                            </div>
+                                                                        </div>
 
-                                                                    <StockCounterInput
-                                                                        value={
-                                                                            stokNyata[
-                                                                                p.id
-                                                                            ] ??
-                                                                            sisaSistem
-                                                                        }
-                                                                        disabled={
-                                                                            locked
-                                                                        }
-                                                                        onChange={(v) =>
-                                                                            handleChange(
-                                                                                p.id,
-                                                                                v,
-                                                                            )
-                                                                        }
-                                                                        onIncrement={() =>
-                                                                            incrementStock(
-                                                                                p.id,
-                                                                            )
-                                                                        }
-                                                                        onDecrement={() =>
-                                                                            decrementStock(
-                                                                                p.id,
-                                                                            )
-                                                                        }
-                                                                    />
-
-                                                                    <div className="grid grid-cols-1 gap-1.5">
-                                                                        <LaneSummaryCard
-                                                                            layout="inline"
-                                                                            tone="vendor"
-                                                                            label="Hak Vendor"
-                                                                            amount={
-                                                                                lane.hakVendor
-                                                                            }
-                                                                            description={
-                                                                                LANE_INFO.hakVendor
-                                                                            }
-                                                                            formatRupiah={
-                                                                                formatRupiah
-                                                                            }
-                                                                        />
-                                                                        <LaneSummaryCard
-                                                                            layout="inline"
-                                                                            tone="recorded"
-                                                                            label="Tercatat Kasir"
-                                                                            amount={
-                                                                                lane.tercatat
-                                                                            }
-                                                                            description={
-                                                                                LANE_INFO.tercatat
-                                                                            }
-                                                                            formatRupiah={
-                                                                                formatRupiah
-                                                                            }
-                                                                        />
-                                                                        <LaneSummaryCard
-                                                                            layout="inline"
-                                                                            tone="variance"
-                                                                            variance={varianceDirection(
-                                                                                lane.selisih,
-                                                                            )}
-                                                                            label="Selisih Cafe"
-                                                                            amount={
-                                                                                lane.selisih
-                                                                            }
-                                                                            description={
-                                                                                LANE_INFO.selisih
-                                                                            }
-                                                                            formatRupiah={
-                                                                                formatRupiah
-                                                                            }
-                                                                        />
+                                                                        <div className="flex flex-col gap-1.5 shrink-0">
+                                                                            <LaneSummaryCard
+                                                                                layout="inline"
+                                                                                tone="vendor"
+                                                                                label="Hak Vendor"
+                                                                                amount={
+                                                                                    lane.hakVendor
+                                                                                }
+                                                                                description={
+                                                                                    LANE_INFO.hakVendor
+                                                                                }
+                                                                                formatRupiah={
+                                                                                    formatRupiah
+                                                                                }
+                                                                            />
+                                                                            <LaneSummaryCard
+                                                                                layout="inline"
+                                                                                tone="recorded"
+                                                                                label="Tercatat Kasir"
+                                                                                amount={
+                                                                                    lane.tercatat
+                                                                                }
+                                                                                description={
+                                                                                    LANE_INFO.tercatat
+                                                                                }
+                                                                                formatRupiah={
+                                                                                    formatRupiah
+                                                                                }
+                                                                            />
+                                                                            <LaneSummaryCard
+                                                                                layout="inline"
+                                                                                tone="variance"
+                                                                                variance={varianceDirection(
+                                                                                    lane.selisih,
+                                                                                )}
+                                                                                label="Selisih Cafe"
+                                                                                amount={
+                                                                                    lane.selisih
+                                                                                }
+                                                                                description={
+                                                                                    LANE_INFO.selisih
+                                                                                }
+                                                                                formatRupiah={
+                                                                                    formatRupiah
+                                                                                }
+                                                                            />
+                                                                        </div>
                                                                     </div>
                                                                 </CardContent>
                                                             </Card>

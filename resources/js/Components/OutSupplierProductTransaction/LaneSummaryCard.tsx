@@ -88,19 +88,19 @@ export default function LaneSummaryCard({
         return (
             <div
                 className={cn(
-                    "flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5",
+                    "flex items-center justify-between gap-3 rounded-md border px-3 py-2",
                     classes.bg,
                     classes.border,
                 )}
             >
-                <span className={cn("flex items-center gap-1.5 text-xs font-medium", classes.text)}>
-                    <Icon size={14} className="shrink-0" />
+                <span className={cn("flex items-center gap-1.5 text-sm font-medium", classes.text)}>
+                    <Icon size={16} className="shrink-0" />
                     {label}
                     {description && (
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Info size={12} className="shrink-0 opacity-60" />
+                                    <Info size={13} className="shrink-0 opacity-60" />
                                 </TooltipTrigger>
                                 <TooltipContent className="max-w-[260px]">
                                     {description}
@@ -109,7 +109,7 @@ export default function LaneSummaryCard({
                         </TooltipProvider>
                     )}
                 </span>
-                <span className={cn("text-sm font-bold tabular-nums", classes.text)}>
+                <span className={cn("text-base font-bold tabular-nums", classes.text)}>
                     {formatRupiah(amount)}
                 </span>
             </div>
