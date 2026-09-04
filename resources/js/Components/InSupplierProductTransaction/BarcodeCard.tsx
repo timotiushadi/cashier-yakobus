@@ -1,101 +1,126 @@
 import InputError from "@/Components/InputError";
-import TextInput from "@/Components/TextInput";
+import { Button } from "@/Components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { Keyboard, ScanBarcode, ScanSearch } from "lucide-react";
 import { useState } from "react";
-import { Button } from "../ui/button";
 
 export default function BarcodeCard({
     barcodeInputRef,
     onBarcodeSubmit,
     loading,
     refocus,
+}: {
+    barcodeInputRef: React.RefObject<{ focus: () => void }>;
+    onBarcodeSubmit: (barcode: string) => Promise<void>;
+    loading: boolean;
+    refocus: () => void;
 }) {
     const [tempBarcode, setTempBarcode] = useState("");
-    const [errors, setErrors] = useState("");
-    const [isKeyboardEnabled, setKeyboardEnabled] = useState(false);
+    const [error, setError] = useState("");
+    const [isManual, setIsManual] = useState(false);
 
-    const toggleKeyboard = async () => {
-        setKeyboardEnabled((prev) => !prev);
+    const toggleMode = () => {
+        setIsManual((prev) => !prev);
         refocus();
         toast({
-            title: "Keyboard",
-            description: isKeyboardEnabled
-                ? "Keyboard disabled"
-                : "Keyboard enabled",
-            duration: 1500,
+            title: isManual ? "Mode Scanner" : "Mode Manual",
+            description: isManual
+                ? "Gunakan barcode scanner"
+                : "Input barcode secara manual",
+            duration: 1200,
         });
     };
 
-    const handleBarcodeChange = (e) => {
-        setTempBarcode(e.target.value);
-    };
-
-    const handleBarcodeSubmit = async () => {
-        if (tempBarcode.trim()) {
-            try {
-                await onBarcodeSubmit(tempBarcode); // Pass tempBarcode here
-                setTempBarcode(""); // Clear input after successful submission
-                setErrors(""); // Clear any previous errors
-            } catch (error) {
-                setErrors("Failed to process the barcode. Try again.");
-            } finally {
-                refocus();
-            }
-        } else {
-            setErrors("Barcode cannot be empty.");
+    const submit = async () => {
+        const val = tempBarcode.trim();
+        if (!val) {
+            setError("Barcode tidak boleh kosong.");
+            return;
+        }
+        setError("");
+        try {
+            await onBarcodeSubmit(val);
+            setTempBarcode("");
+        } catch {
+            setError("Gagal memproses barcode. Coba lagi.");
+        } finally {
+            refocus();
         }
     };
 
-    const handleBarcodeKeyPress = async (e) => {
-        if (e.key === "Enter") {
-            handleBarcodeSubmit(); // Reuse the same logic
-        }
+    const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Enter") submit();
     };
 
     return (
-        <div className="rounded-lg bg-white border p-4 w-full">
-            <div className="flex flex-row justify-between gap-4">
-                <Button
-                    className="bg-green-400 text-primary gap-1"
-                    onClick={refocus}
-                >
-                    Refocus <ScanSearch />
-                </Button>
+        <div className="bg-white border border-border rounded-xl p-4 shadow-sm">
+            <div className="flex items-center gap-2 mb-1">
+                <ScanBarcode className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-semibold text-foreground">
+                    Scan / Input Barcode
+                </span>
+                <span className="ml-auto text-xs text-muted-foreground">
+                    {isManual ? "Mode Manual" : "Mode Scanner"}
+                </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+                {/* Refocus */}
                 <Button
                     type="button"
-                    onClick={toggleKeyboard}
-                    className="flex items-center px-3 text-gray-500 hover:text-gray-700"
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0 gap-1.5 text-emerald-700 border-emerald-300 hover:bg-emerald-50"
+                    onClick={refocus}
+                    title="Refocus ke input barcode"
                 >
-                    {isKeyboardEnabled ? (
-                        <Keyboard size={20} />
-                    ) : (
-                        <ScanBarcode size={20} />
-                    )}
+                    <ScanSearch className="w-4 h-4" />
+                    Fokus
                 </Button>
-                <div className="w-full">
-                    <TextInput
+
+                {/* Toggle manual/scanner */}
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0"
+                    onClick={toggleMode}
+                    title={isManual ? "Pakai Scanner" : "Input Manual"}
+                >
+                    <Keyboard className="w-4 h-4" />
+                </Button>
+
+                {/* Barcode Input */}
+                <div className="flex-1">
+                    <input
                         id="barcode"
                         type="text"
-                        inputMode="numeric"
-                        className="block w-full"
+                        inputMode={isManual ? "numeric" : "none"}
+                        className="w-full h-10 px-3 text-sm border border-border rounded-lg bg-muted/40 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary placeholder:text-muted-foreground transition"
                         value={tempBarcode}
-                        onChange={handleBarcodeChange}
-                        onKeyDown={handleBarcodeKeyPress} // Trigger on Enter key press
-                        placeholder="Input the barcode or use scanner..."
+                        onChange={(e) => setTempBarcode(e.target.value)}
+                        onKeyDown={onKeyDown}
+                        placeholder="Scan barcode atau ketik manual…"
+                        // @ts-expect-error ref shape mismatch with custom TextInput
                         ref={barcodeInputRef}
                         disabled={loading}
                         autoComplete="off"
                     />
-                    <InputError className="mt-2" message={errors} />
+                    {error && (
+                        <InputError className="mt-1 text-xs" message={error} />
+                    )}
                 </div>
+
+                {/* Search */}
                 <Button
-                    type="submit"
-                    onClick={handleBarcodeSubmit}
+                    type="button"
+                    size="sm"
+                    className="shrink-0 gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
+                    onClick={submit}
                     disabled={loading}
                 >
-                    <ScanBarcode />
-                    Search
+                    <ScanBarcode className="w-4 h-4" />
+                    Cari
                 </Button>
             </div>
         </div>

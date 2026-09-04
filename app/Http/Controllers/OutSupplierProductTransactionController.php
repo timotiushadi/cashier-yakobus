@@ -187,9 +187,33 @@ class OutSupplierProductTransactionController extends Controller
     public function apiGetList()
     {
         try {
+            // Which suppliers actually sold something today (for the "Jualan
+            // Hari Ini" filter). Deliberately NOT derived from
+            // Product.initial_quantity/stock_quantity - those only reset when
+            // that vendor's Setor Barang runs today, so a vendor who deposited
+            // yesterday and hasn't re-deposited yet would show stale leftover
+            // numbers. The till's own ProductSellingTransaction rows are the
+            // only source that's actually scoped to today.
+            $soldTodaySupplierIds = Product::whereHas(
+                'product_selling_transaction.selling_transaction',
+                fn ($q) => $q->whereDate('created_at', today()),
+            )->pluck('supplier_id')->unique()->values();
+
             return response()->json([
                 'status' => 'success',
-                'data' => Supplier::where('year', now()->year)->with('product')->orderBy('no', 'asc')->get(),
+                // Only products currently flagged is_selling (issue #106): a
+                // vendor's counting list should reflect what's actually being
+                // sold today, not every product ever supplied - one that's
+                // already reverted to zero stock or manually deactivated has
+                // nothing left to reconcile. This is a one-shot snapshot at
+                // page load (no live refetch mid-session), so a product a
+                // petugas is already counting stays visible for that session
+                // even if another session flips its is_selling afterward.
+                'data' => Supplier::where('year', now()->year)
+                    ->with(['product' => fn ($q) => $q->where('is_selling', true)])
+                    ->orderBy('no', 'asc')
+                    ->get(),
+                'sold_today_supplier_ids' => $soldTodaySupplierIds,
             ], 200);
         } catch (\Throwable $e) {
             \Log::error('apiGetList failed', [
