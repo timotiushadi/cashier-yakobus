@@ -40,7 +40,7 @@ export default function SupplierStatusBadge({
     const description = isSubmitted
         ? "Data sudah disubmit — vendor telah dibawa pulang, tidak bisa diubah."
         : isCounting
-          ? "Vendor sedang dihitung — edit masih bisa, lalu klik Simpan & Cetak."
+          ? "Vendor sedang dihitung — edit masih bisa, lalu klik Simpan."
           : "Vendor belum mulai dihitung hari ini.";
     const Icon = isSubmitted || isCounting ? Lock : Circle;
 
