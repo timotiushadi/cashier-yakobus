@@ -463,7 +463,7 @@ export default function Index({ auth }) {
     // ------------------------------
     // SUBMIT HANDLER
     // ------------------------------
-    const handleSaveAndPrint = async () => {
+    const handleSave = async () => {
         if (!selectedSupplier) return alert("Pilih supplier terlebih dahulu");
 
         try {
@@ -1164,9 +1164,9 @@ export default function Index({ auth }) {
                                                 <Button
                                                     className="h-11 bg-primary px-6 text-white"
                                                     disabled={isSubmitted}
-                                                    onClick={handleSaveAndPrint}
+                                                    onClick={handleSave}
                                                 >
-                                                    Simpan &amp; Cetak
+                                                    Simpan
                                                 </Button>
                                             </div>
                                         </CardContent>
