@@ -422,8 +422,11 @@ class SupplierController extends Controller
     // API
     public function apiGetList()
     {
-        // dd(Supplier::all());
-        return Supplier::all();
+        // Current year first, ascending by supplier no within each year -
+        // ordering only (not filtering), so older years stay reachable via
+        // the table's own YearFilterButtons. Mirrors the ordering already
+        // used for the frontsite vendor list (OutSupplierProductTransactionController::apiGetList).
+        return Supplier::orderBy('year', 'desc')->orderBy('no', 'asc')->get();
     }
 
     public function apiAvailableNumbers(Request $request)
