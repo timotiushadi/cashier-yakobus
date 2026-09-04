@@ -1,0 +1,18 @@
+name: Deploy to production
+
+# Manual-only: deploys to the real, live server (pos.iusinkubator.my.id).
+# Never triggers on push - only a human running this from the Actions tab.
+# The `production` GitHub Environment should additionally have a
+# required-reviewer protection rule added in Settings -> Environments (one-
+# time setup, not expressible here) so the run also needs sign-off before it
+# starts.
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_deploy-reusable.yml
+    with:
+      environment: production
+    secrets: inherit
