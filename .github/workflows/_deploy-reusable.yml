@@ -26,7 +26,10 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.1"
+          # composer.lock resolves symfony ^7.1 packages that require PHP
+          # >=8.2, and the server itself runs PHP 8.2.33 - match that here
+          # even though composer.json's constraint is still the looser ^8.1.
+          php-version: "8.2"
           coverage: none
 
       - name: Install PHP deps (with dev, for the test step)
