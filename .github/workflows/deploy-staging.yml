@@ -1,0 +1,16 @@
+name: Deploy to staging
+
+# Auto-deploys every push to main to the staging domain
+# (prepos.iusinkubator.my.id). Low risk - this domain isn't the one users
+# actually depend on - so no manual approval gate, unlike deploy-prod.yml.
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_deploy-reusable.yml
+    with:
+      environment: staging
+    secrets: inherit

@@ -1,0 +1,73 @@
+name: Deploy (reusable)
+
+# Shared build+deploy job for both staging and production. Never runs on its
+# own trigger - always called by deploy-staging.yml or deploy-prod.yml with
+# `secrets: inherit`, so it picks up whichever GitHub Environment's secrets
+# match the `environment` input (staging vs production have separate
+# SSH_HOST/SSH_USER/SSH_PORT/SSH_PRIVATE_KEY/DEPLOY_PATH values).
+#
+# Build happens entirely on the runner (composer install --no-dev, npm run
+# build) - nothing is ever run on the server itself, per the small server
+# specs. Only finished artifacts go over SSH.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          coverage: none
+
+      - name: Install PHP deps (with dev, for the test step)
+        run: composer install --prefer-dist --no-interaction
+
+      - name: Run test suite
+        run: php artisan test
+
+      - name: Re-install PHP deps for production (no-dev)
+        run: composer install --prefer-dist --no-interaction --no-dev --optimize-autoloader
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install JS deps
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Stage deploy artifact
+        run: bash deploy/stage-artifact.sh "$RUNNER_TEMP/deploy-artifact"
+
+      - name: Add deploy SSH key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Backup current server files before overwriting
+        run: |
+          bash deploy/backup-remote.sh \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "${{ secrets.SSH_PORT }}" \
+            "${{ secrets.DEPLOY_PATH }}"
+
+      - name: Deploy artifact via rsync
+        run: |
+          bash deploy/rsync-deploy.sh \
+            "$RUNNER_TEMP/deploy-artifact" \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "${{ secrets.SSH_PORT }}" \
+            "${{ secrets.DEPLOY_PATH }}"
