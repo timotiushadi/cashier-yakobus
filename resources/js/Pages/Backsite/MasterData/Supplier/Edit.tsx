@@ -7,6 +7,7 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from "@/Components/ui/accordion";
+import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import { Checkbox } from "@/Components/ui/checkbox";
 import {
@@ -52,6 +53,17 @@ export default function ProductEdit({ auth, supplier, categories }) {
 
     const nextSupplierId = supplier.id + 1;
     const prevSupplierId = supplier.id - 1;
+
+    // Rupiah formatting for the "next period price" marker — same convention
+    // as the (currently unused) column in Components/Product/columns.tsx.
+    const formatRupiah = (value) =>
+        new Intl.NumberFormat("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            minimumFractionDigits: 0,
+        })
+            .format(Number(value))
+            .replace(/,00$/, ",-");
 
     const submitEditSupplier = (e) => {
         e.preventDefault();
@@ -593,7 +605,7 @@ export default function ProductEdit({ auth, supplier, categories }) {
 
                                                     {/* 🔽 Accordion Trigger */}
                                                     <AccordionTrigger className="flex-1">
-                                                        <div className="flex flex-row justify-stretch gap-4 w-full text-left">
+                                                        <div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-1 w-full text-left">
                                                             <div>
                                                                 {"[" +
                                                                     product.barcode +
@@ -611,6 +623,20 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                                                 {"Quota: " +
                                                                     product.barcode_quota}
                                                             </div>
+                                                            {product.next_selling_price !==
+                                                                null &&
+                                                                product.next_selling_price !==
+                                                                    undefined && (
+                                                                    <Badge
+                                                                        variant="outline"
+                                                                        className="border-transparent bg-amber-100 text-amber-700 font-semibold whitespace-nowrap"
+                                                                    >
+                                                                        {"Periode Depan: " +
+                                                                            formatRupiah(
+                                                                                product.next_selling_price,
+                                                                            )}
+                                                                    </Badge>
+                                                                )}
                                                         </div>
                                                     </AccordionTrigger>
                                                 </div>
