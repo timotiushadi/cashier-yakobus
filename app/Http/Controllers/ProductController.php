@@ -378,7 +378,16 @@ class ProductController extends Controller
                     DB::transaction(function () {
                         // Because this updates all, locking everything could be heavy,
                         // but wrapping in a transaction ensures atomic update.
+                        $barcodes = Product::where('is_selling', true)->pluck('barcode');
+
                         Product::where('is_selling', true)->update(['is_selling' => false]);
+
+                        // Bulk query-builder update doesn't fire the model's
+                        // `saved` event (Product::booted()), so bust each
+                        // affected barcode's scan-lookup cache explicitly.
+                        foreach ($barcodes as $barcode) {
+                            Cache::forget("product_{$barcode}");
+                        }
                     });
 
                     Log::info('All products updated to not for sale.');
@@ -407,9 +416,17 @@ class ProductController extends Controller
                 try {
                     // Update all products with stock to for sale safely
                     DB::transaction(function () {
+                        $barcodes = Product::where('is_selling', false)
+                            // ->where('stock_quantity', '>', 0)
+                            ->pluck('barcode');
+
                         Product::where('is_selling', false)
                             // ->where('stock_quantity', '>', 0)
                             ->update(['is_selling' => true]);
+
+                        foreach ($barcodes as $barcode) {
+                            Cache::forget("product_{$barcode}");
+                        }
                     });
 
                     Log::info('All products with stock updated to for sale.');
