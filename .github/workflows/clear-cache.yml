@@ -1,0 +1,38 @@
+name: Clear cache
+
+# Manual-only maintenance action: SSHes into the chosen environment's server
+# and runs `php artisan cache:clear`.
+#
+# Deploys never touch storage/ (see deploy/rsync-deploy.sh - it's excluded
+# on purpose so .env, logs, and other server-only state survive a deploy
+# untouched). That means a stale file-cache entry written before a code fix
+# lands (e.g. issue: barcode scan cache not invalidated on stock-in) is
+# *not* cleared by deploying the fix - the fix only stops new stale entries
+# from being written. Use this to flush what's already stuck.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Which environment's cache to clear"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+
+jobs:
+  clear-cache:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Add deploy SSH key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Run artisan cache:clear on server
+        run: |
+          ssh -p "${{ secrets.SSH_PORT }}" -o StrictHostKeyChecking=accept-new \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "cd ${{ secrets.DEPLOY_PATH }} && php artisan cache:clear"
