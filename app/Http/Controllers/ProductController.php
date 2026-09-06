@@ -20,7 +20,6 @@ use Illuminate\Support\FacadesLog;
 use Milon\Barcode\Facades\DNS1DFacade;
 use App\Http\Requests\ProductCreateRequest;
 use App\Http\Requests\ProductUpdateRequest;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Milon\Barcode\DNS2D;
@@ -378,16 +377,7 @@ class ProductController extends Controller
                     DB::transaction(function () {
                         // Because this updates all, locking everything could be heavy,
                         // but wrapping in a transaction ensures atomic update.
-                        $barcodes = Product::where('is_selling', true)->pluck('barcode');
-
                         Product::where('is_selling', true)->update(['is_selling' => false]);
-
-                        // Bulk query-builder update doesn't fire the model's
-                        // `saved` event (Product::booted()), so bust each
-                        // affected barcode's scan-lookup cache explicitly.
-                        foreach ($barcodes as $barcode) {
-                            Cache::forget("product_{$barcode}");
-                        }
                     });
 
                     Log::info('All products updated to not for sale.');
@@ -416,17 +406,9 @@ class ProductController extends Controller
                 try {
                     // Update all products with stock to for sale safely
                     DB::transaction(function () {
-                        $barcodes = Product::where('is_selling', false)
-                            // ->where('stock_quantity', '>', 0)
-                            ->pluck('barcode');
-
                         Product::where('is_selling', false)
                             // ->where('stock_quantity', '>', 0)
                             ->update(['is_selling' => true]);
-
-                        foreach ($barcodes as $barcode) {
-                            Cache::forget("product_{$barcode}");
-                        }
                     });
 
                     Log::info('All products with stock updated to for sale.');
@@ -636,15 +618,9 @@ class ProductController extends Controller
                 // in like any other product. It stays false until they
                 // actually are.
                 Product::where('pending_activation', true)->chunkById(100, function ($products) {
-                    $barcodes = $products->pluck('barcode');
-                    
                     Product::whereIn('id', $products->pluck('id'))->update([
                         'pending_activation' => false,
                     ]);
-
-                    foreach ($barcodes as $barcode) {
-                        Cache::forget("product_{$barcode}");
-                    }
                 });
             });
 
@@ -726,18 +702,23 @@ class ProductController extends Controller
     {
         $result = $this->measureExecutionTime(function () use ($barcode) {
 
-            // Try to get product from cache
-            $product = Cache::remember("product_{$barcode}", 600, function () use ($barcode) {
-                return Product::select(['id', 'name', 'selling_price', 'supplier_id', 'category_id', 'barcode', 'is_selling'])
-                    ->where('barcode', $barcode)
-                    // Products pending period activation aren't live yet -
-                    // block them here too, not just in the UI, so an
-                    // early-printed sticker can't be scanned into today's
-                    // procurement before "Aktifkan Periode Baru" runs.
-                    ->where('pending_activation', false)
-                    ->with(['supplier:id,no,name', 'product_category:id,name'])
-                    ->first();
-            });
+            // Read straight from the DB, no cache. This lookup used to be
+            // cached for 10 minutes, but is_selling/stock/price can change
+            // via several write paths (stock-in, revert, per-product edit,
+            // bulk sell_all, period activation) and a missed invalidation
+            // meant a barcode could keep failing to scan for up to 10
+            // minutes after the DB was already correct (issue: setor pagi
+            // bug). The query itself is a cheap indexed lookup, so the
+            // cache wasn't buying enough to be worth that correctness risk.
+            $product = Product::select(['id', 'name', 'selling_price', 'supplier_id', 'category_id', 'barcode', 'is_selling'])
+                ->where('barcode', $barcode)
+                // Products pending period activation aren't live yet -
+                // block them here too, not just in the UI, so an
+                // early-printed sticker can't be scanned into today's
+                // procurement before "Aktifkan Periode Baru" runs.
+                ->where('pending_activation', false)
+                ->with(['supplier:id,no,name', 'product_category:id,name'])
+                ->first();
 
             // Jika produk tidak ditemukan → return NULL (bukan response)
             if (!$product) {
