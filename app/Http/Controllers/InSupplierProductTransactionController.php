@@ -7,6 +7,7 @@ use App\Models\InSupplierProductTransaction;
 use App\Models\Product;
 use App\Models\Supplier;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -78,6 +79,13 @@ class InSupplierProductTransactionController extends Controller
                                 'is_selling' => true,
                             ]);
                         }
+
+                        // Bust the scan-lookup cache (ProductController::apiGetItem
+                        // caches this row for 10 min keyed by barcode) so a barcode
+                        // scanned - and cached as not-selling/out-of-stock - just
+                        // before this morning's stock-in doesn't keep blocking a
+                        // sale for up to 10 minutes after is_selling flips true.
+                        Cache::forget("product_{$product->barcode}");
                     }
                     Log::info("Item ID {$item['id']} processed successfully.");
                 }
@@ -124,6 +132,10 @@ class InSupplierProductTransactionController extends Controller
                     'stock_quantity' => $newStockQty,
                     'is_selling' => $newStockQty > 0,
                 ]);
+
+                // Same cache-bust as update() above - a revert can also flip
+                // is_selling (back to false when stock drops to 0).
+                Cache::forget("product_{$product->barcode}");
 
                 $transaction->delete();
             });

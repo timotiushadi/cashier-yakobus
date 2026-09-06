@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 
 class Product extends Model
 {
@@ -97,5 +98,28 @@ class Product extends Model
     public function setIsSelling($value)
     {
         $this->is_selling = $value;
+    }
+
+    /**
+     * ProductController::apiGetItem caches this row (id, is_selling,
+     * stock_quantity, etc.) for 10 minutes keyed by barcode, for the
+     * barcode-scan lookup on the selling screen. Any single-record save
+     * here - is_selling/stock/price changes from stock-in, revert, the
+     * per-product edit forms - must invalidate that entry immediately,
+     * otherwise a barcode cached just before the change (e.g. scanned right
+     * before this morning's stock-in) can keep failing to scan for up to
+     * 10 minutes after the DB is already correct.
+     *
+     * Bulk query-builder updates (Product::where(...)->update(...)) don't
+     * fire this - those callers must forget the affected barcodes
+     * themselves (see ProductController::sell_all, activateNewPeriod).
+     */
+    protected static function booted()
+    {
+        static::saved(function (Product $product) {
+            if ($product->barcode) {
+                Cache::forget("product_{$product->barcode}");
+            }
+        });
     }
 }
