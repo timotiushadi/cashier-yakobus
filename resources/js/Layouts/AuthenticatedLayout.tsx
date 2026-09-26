@@ -1,6 +1,7 @@
 import AppSidebar from "@/Components/Sidebar/Main";
 import { SidebarProvider, SidebarTrigger } from "@/Components/ui/sidebar";
 import { Toaster } from "@/Components/ui/toaster";
+import { useFontSize } from "@/hooks/useFontSize";
 import { User } from "@/types";
 import { usePage } from "@inertiajs/react";
 import { PropsWithChildren, ReactNode, useState } from "react";
@@ -10,6 +11,7 @@ export default function Authenticated({
     header,
     children,
 }: PropsWithChildren<{ user: User; header?: ReactNode }>) {
+    useFontSize();
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
 

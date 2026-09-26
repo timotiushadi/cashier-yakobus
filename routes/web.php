@@ -36,6 +36,30 @@ Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified', 'can:dashboard_access'])->name('dashboard');
 
+Route::prefix('/prototype')->name('prototype.')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', function () {
+        return Inertia::render('Prototype/Dashboard');
+    })->middleware('can:dashboard_access')->name('dashboard');
+
+    Route::get('/setor-awal', function () {
+        return Inertia::render('Prototype/InSupplierProduct/Index');
+    })->middleware('can:supply_access')->name('in.product.input');
+
+    Route::get('/kasir/{session_id?}', function ($session_id = null) {
+        $sessions = \App\Models\SellingSession::all();
+        $selectedSession = $session_id ? \App\Models\SellingSession::find($session_id) : $sessions->first();
+        return Inertia::render('Prototype/ProductSelling/Index', [
+            'sessions' => $sessions,
+            'session' => $sessions,
+            'session_id' => $selectedSession,
+        ]);
+    })->middleware('can:sell_access')->name('selling.index');
+
+    Route::get('/barang-kembali', function () {
+        return Inertia::render('Prototype/OutSupplierProduct/Index');
+    })->middleware('can:out_supply_access')->name('out.product.input');
+});
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
