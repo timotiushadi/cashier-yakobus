@@ -1,29 +1,27 @@
 <?php
 
 namespace App\Http\Controllers;
+
 // Request
 
-use App\Http\Requests\CsvUploadRequest;
-use Inertia\Inertia;
-use Inertia\Response;
+use App\Http\Requests\ProductCreateRequest;
+use App\Http\Requests\ProductUpdateRequest;
 // Model
 use App\Models\OutSupplierProductTransaction;
 use App\Models\Product;
-use App\Models\ProductResetBatch;
-use App\Models\ProductResetLine;
-// Library
-use App\Models\Supplier;
-use Milon\Barcode\DNS1D;
-use Illuminate\Http\Request;
 use App\Models\ProductCategory;
-use Illuminate\Support\FacadesLog;
-use Milon\Barcode\Facades\DNS1DFacade;
-use App\Http\Requests\ProductCreateRequest;
-use App\Http\Requests\ProductUpdateRequest;
+use App\Models\ProductResetBatch;
+// Library
+use App\Models\ProductResetLine;
+use App\Models\Supplier;
+use App\Services\BarcodeGenerator;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response;
+use Milon\Barcode\DNS1D;
 use Milon\Barcode\DNS2D;
-use App\Services\BarcodeGenerator;
 
 class ProductController extends Controller
 {
@@ -39,7 +37,7 @@ class ProductController extends Controller
 
         return Inertia::render('Backsite/MasterData/Product/Create', [
             'categories' => $category,
-            'suppliers' => $supplier
+            'suppliers' => $supplier,
         ]);
     }
 
@@ -49,7 +47,7 @@ class ProductController extends Controller
             $validated = $request->validated();
 
             // Log the creation attempt
-            Log::info("Creating new product", [
+            Log::info('Creating new product', [
                 'user_id' => auth()->id(),
                 'supplier_id' => $validated['supplier_id'],
                 'data' => $validated,
@@ -76,7 +74,7 @@ class ProductController extends Controller
             });
 
             // Log success
-            Log::info("Product created successfully", [
+            Log::info('Product created successfully', [
                 'product_id' => $product->id,
                 'user_id' => auth()->id(),
                 'supplier_id' => $validated['supplier_id'],
@@ -84,11 +82,11 @@ class ProductController extends Controller
             ]);
 
             return back()->with([
-                'success' => 'Product created successfully.'
+                'success' => 'Product created successfully.',
             ]);
         } catch (\Throwable $e) {
             // Log error details
-            Log::error("Failed to create product", [
+            Log::error('Failed to create product', [
                 'user_id' => auth()->id(),
                 'supplier_no' => $validated['supplier_no'],
                 'error' => $e->getMessage(),
@@ -96,7 +94,7 @@ class ProductController extends Controller
             ]);
 
             return back()->withErrors([
-                'error' => 'An error occurred while creating the product. Please try again.'
+                'error' => 'An error occurred while creating the product. Please try again.',
             ]);
         }
     }
@@ -105,9 +103,10 @@ class ProductController extends Controller
     {
         $product = Product::with(['product_category', 'supplier'])->find($id->id);
         $category = ProductCategory::all();
+
         return Inertia::render('Backsite/MasterData/Product/Edit', [
             'product' => $product,
-            'categories' => $category
+            'categories' => $category,
         ]);
     }
 
@@ -117,7 +116,7 @@ class ProductController extends Controller
             $validated = $request->validated();
 
             // Log update attempt
-            Log::info("Updating product", [
+            Log::info('Updating product', [
                 'product_id' => $id->id,
                 'user_id' => auth()->id(),
                 'data' => $validated,
@@ -143,17 +142,17 @@ class ProductController extends Controller
             });
 
             // Log successful update
-            Log::info("Product updated successfully", [
+            Log::info('Product updated successfully', [
                 'product_id' => $id->id,
                 'user_id' => auth()->id(),
             ]);
 
             return back()->with([
-                'success' => 'Product updated successfully.'
+                'success' => 'Product updated successfully.',
             ]);
         } catch (\Throwable $e) {
             // Log error details
-            Log::error("Failed to update product", [
+            Log::error('Failed to update product', [
                 'product_id' => $id->id,
                 'user_id' => auth()->id(),
                 'error' => $e->getMessage(),
@@ -161,7 +160,7 @@ class ProductController extends Controller
             ]);
 
             return back()->withErrors([
-                'error' => 'An error occurred while updating the product. Please try again.'
+                'error' => 'An error occurred while updating the product. Please try again.',
             ]);
         }
     }
@@ -253,7 +252,6 @@ class ProductController extends Controller
             return redirect()->back()->with('error', 'Failed to delete product. Please try again later.');
         }
     }
-
 
     public function printBarcodeFixedQuantity(Request $request, Product $id)
     {
@@ -387,8 +385,8 @@ class ProductController extends Controller
                         'status' => 'selling_false',
                     ], 200);
                 } catch (\Throwable $e) {
-                    Log::error('Error while setting products to not for sale: ' . $e->getMessage(), [
-                        'trace' => $e->getTraceAsString()
+                    Log::error('Error while setting products to not for sale: '.$e->getMessage(), [
+                        'trace' => $e->getTraceAsString(),
                     ]);
 
                     return response()->json([
@@ -418,8 +416,8 @@ class ProductController extends Controller
                         'status' => 'selling_true',
                     ], 200);
                 } catch (\Throwable $e) {
-                    Log::error('Error while setting products to for sale: ' . $e->getMessage(), [
-                        'trace' => $e->getTraceAsString()
+                    Log::error('Error while setting products to for sale: '.$e->getMessage(), [
+                        'trace' => $e->getTraceAsString(),
                     ]);
 
                     return response()->json([
@@ -437,8 +435,8 @@ class ProductController extends Controller
                 'status' => 'no_action',
             ], 200);
         } catch (\Throwable $e) {
-            Log::error('Critical error in sell_all method: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
+            Log::error('Critical error in sell_all method: '.$e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json([
@@ -469,9 +467,47 @@ class ProductController extends Controller
      * Every product touched gets a history line, so the numbers can be
      * audited afterwards instead of silently changing once a week.
      */
+    /**
+     * Check cycle reset status and carry-over product details (issue #116).
+     *
+     * Used by the frontend modal to determine whether to present the standard
+     * return-cycle reset or the fallback guarded manual reset when return
+     * transactions have not been recorded in the system.
+     */
+    public function getResetStatus()
+    {
+        $year = now()->year;
+        $sourceReturnDate = OutSupplierProductTransaction::max('return_date');
+        $isAlreadyReset = $sourceReturnDate !== null && ProductResetBatch::whereDate('source_return_date', $sourceReturnDate)->exists();
+        $lastBatch = ProductResetBatch::latest('id')->first();
+
+        $carryOverProducts = Product::where('is_carry_over', true)
+            ->whereHas('supplier', function ($q) use ($year) {
+                $q->where('year', $year);
+            })
+            ->select('id', 'name', 'stock_quantity', 'initial_quantity')
+            ->orderBy('name')
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'has_pending_out' => ($sourceReturnDate !== null && ! $isAlreadyReset),
+            'source_return_date' => $sourceReturnDate,
+            'is_already_reset' => $isAlreadyReset,
+            'last_reset' => $lastBatch ? [
+                'id' => $lastBatch->id,
+                'source_return_date' => $lastBatch->source_return_date?->format('Y-m-d'),
+                'created_at' => $lastBatch->created_at?->format('Y-m-d H:i:s'),
+                'product_count' => $lastBatch->product_count,
+            ] : null,
+            'carry_over_products' => $carryOverProducts,
+        ]);
+    }
+
     public function resetProductQuantities(Request $request)
     {
         $year = now()->year;
+        $isForceManual = (bool) $request->input('force_manual', false);
 
         try {
             // The cycle the hand counts come from: the most recent return
@@ -479,31 +515,34 @@ class ProductController extends Controller
             // read Sunday's counts.
             $sourceReturnDate = OutSupplierProductTransaction::max('return_date');
 
-            // A second run against the same cycle would overwrite carry-over
-            // stock that has legitimately moved since (the Wednesday freezer
-            // restock), replacing a real number with a stale one.
-            // whereDate, not where: the column is cast to a date, so it is
-            // stored with a zero time component and would never match a bare
-            // Y-m-d string on equality.
-            if ($sourceReturnDate !== null && ProductResetBatch::whereDate('source_return_date', $sourceReturnDate)->exists()) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Reset untuk siklus ' . $sourceReturnDate . ' sudah pernah dijalankan.',
-                ], 409);
+            if (! $isForceManual) {
+                // A second run against the same cycle would overwrite carry-over
+                // stock that has legitimately moved since (the Wednesday freezer
+                // restock), replacing a real number with a stale one.
+                // whereDate, not where: the column is cast to a date, so it is
+                // stored with a zero time component and would never match a bare
+                // Y-m-d string on equality.
+                if ($sourceReturnDate !== null && ProductResetBatch::whereDate('source_return_date', $sourceReturnDate)->exists()) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Reset untuk siklus '.$sourceReturnDate.' sudah pernah dijalankan.',
+                    ], 409);
+                }
             }
 
-            $batch = DB::transaction(function () use ($year, $sourceReturnDate, $request) {
+            $carryOverAdjustments = $request->input('carry_over_adjustments', []);
+
+            $batch = DB::transaction(function () use ($year, $sourceReturnDate, $isForceManual, $carryOverAdjustments, $request) {
                 $batch = ProductResetBatch::create([
                     'year' => $year,
-                    'source_return_date' => $sourceReturnDate,
+                    'source_return_date' => $isForceManual ? null : $sourceReturnDate,
                     'triggered_by' => $request->user()?->id,
                     'product_count' => 0,
                 ]);
 
                 // Hand counts for this cycle, keyed by product. Only
-                // carry-over products consult it, but it is fetched once
-                // rather than per product.
-                $realRemainders = $sourceReturnDate === null
+                // carry-over products consult it in normal mode.
+                $realRemainders = ($isForceManual || $sourceReturnDate === null)
                     ? collect()
                     : OutSupplierProductTransaction::where('return_date', $sourceReturnDate)
                         ->pluck('real_quantity', 'product_id');
@@ -515,12 +554,26 @@ class ProductController extends Controller
                 // report what it overwrote.
                 Product::whereHas('supplier', function ($q) use ($year) {
                     $q->where('year', $year);
-                })->chunkById(200, function ($products) use ($batch, $realRemainders, &$touched) {
+                })->chunkById(200, function ($products) use ($batch, $realRemainders, $isForceManual, $carryOverAdjustments, &$touched) {
                     $lines = [];
                     $now = now();
 
                     foreach ($products as $product) {
-                        [$newQuantity, $rule] = $this->resolveResetTarget($product, $realRemainders);
+                        if ($isForceManual) {
+                            if (! $product->is_carry_over) {
+                                $newQuantity = 0;
+                                $rule = ProductResetLine::RULE_MANUAL_RESET_ZERO;
+                            } else {
+                                if (is_array($carryOverAdjustments) && array_key_exists($product->id, $carryOverAdjustments) && is_numeric($carryOverAdjustments[$product->id])) {
+                                    $newQuantity = max(0, (int) $carryOverAdjustments[$product->id]);
+                                } else {
+                                    $newQuantity = max(0, (int) $product->stock_quantity);
+                                }
+                                $rule = ProductResetLine::RULE_MANUAL_CARRY_OVER;
+                            }
+                        } else {
+                            [$newQuantity, $rule] = $this->resolveResetTarget($product, $realRemainders);
+                        }
 
                         $lines[] = [
                             'batch_id' => $batch->id,
@@ -555,17 +608,22 @@ class ProductController extends Controller
 
             Log::info("Product quantities for year {$year} reset.", [
                 'batch_id' => $batch->id,
-                'source_return_date' => $sourceReturnDate,
+                'is_force_manual' => $isForceManual,
+                'source_return_date' => $batch->source_return_date,
                 'product_count' => $batch->product_count,
             ]);
 
+            $message = $isForceManual
+                ? 'Tutup siklus darurat (manual) selesai: '.$batch->product_count.' produk diproses.'
+                : 'Reset selesai: '.$batch->product_count.' produk diproses.';
+
             return response()->json([
                 'status' => 'success',
-                'message' => 'Reset selesai: ' . $batch->product_count . ' produk diproses.',
+                'message' => $message,
                 'batch_id' => $batch->id,
             ], 200);
         } catch (\Throwable $e) {
-            Log::error('Error resetting product quantities: ' . $e->getMessage(), [
+            Log::error('Error resetting product quantities: '.$e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
 
@@ -631,7 +689,7 @@ class ProductController extends Controller
                 'message' => 'Periode baru berhasil diaktifkan.',
             ], 200);
         } catch (\Throwable $e) {
-            Log::error('Error activating new period: ' . $e->getMessage(), [
+            Log::error('Error activating new period: '.$e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
 
@@ -721,7 +779,7 @@ class ProductController extends Controller
                 ->first();
 
             // Jika produk tidak ditemukan → return NULL (bukan response)
-            if (!$product) {
+            if (! $product) {
                 return null;
             }
 
@@ -740,7 +798,7 @@ class ProductController extends Controller
         });
 
         // Keluar dari closure → baru kita tentukan responsenya
-        if (!$result['result']) {
+        if (! $result['result']) {
             return response()->json([
                 'error' => 'Product not found',
             ], 404);
@@ -752,19 +810,18 @@ class ProductController extends Controller
         ], 200);
     }
 
-
     public function apiFetchProduct()
     {
         return Product::select(['id', 'name', 'selling_price', 'stock_quantity', 'supplier_id', 'category_id'])->where('is_selling', true)->where('stock_quantity', '>', 0)->with(['supplier:id,name', 'product_category:id,name'])->get()->groupBy('product_category.name');
     }
 
     // Function here
-    function generateBarcode($supplierNo, $supplierYear)
+    public function generateBarcode($supplierNo, $supplierYear)
     {
-        return (new BarcodeGenerator())->generate($supplierNo, $supplierYear);
+        return (new BarcodeGenerator)->generate($supplierNo, $supplierYear);
     }
 
-    function measureExecutionTime(callable $callback)
+    public function measureExecutionTime(callable $callback)
     {
         try {
             $start = microtime(true);

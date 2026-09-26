@@ -155,10 +155,13 @@ export function DataTable<TData, TValue>({
         }
     };
 
-    const handleReset = async () => {
+    const handleReset = async (payload: any = {}) => {
         setIsUpdating(true);
         try {
-            const response = await axios.post(route("backsite.product.reset"));
+            const response = await axios.post(
+                route("backsite.product.reset"),
+                payload
+            );
 
             console.log(response);
 
@@ -168,13 +171,13 @@ export function DataTable<TData, TValue>({
                     description:
                         response.data.message ||
                         "All product quantities have been reset.",
-                    duration: 2000,
+                    duration: 2500,
                 });
             }
 
             // Refresh or update the UI state after reset
-            onRefresh(); // Assuming this function reloads the product list
-        } catch (error) {
+            await onRefresh(); // Assuming this function reloads the product list
+        } catch (error: any) {
             console.error("Error resetting quantities:", error);
 
             toast({

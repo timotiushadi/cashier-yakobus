@@ -322,4 +322,102 @@ class ProductResetRulesTest extends TestCase
         $this->assertSame(25, (int) $product->fresh()->stock_quantity);
         $this->assertSame(0, ProductResetBatch::count());
     }
+
+    public function test_manual_reset_zeros_vendor_and_preserves_carry_over_stock(): void
+    {
+        $user = $this->actingAsAdmin();
+        $supplier = $this->makeSupplier();
+        $vendorProduct = $this->makeProduct($supplier, ['name' => 'Kue', 'stock_quantity' => 15]);
+        $carryProduct = $this->makeProduct($supplier, ['name' => 'Es Krim', 'is_carry_over' => true, 'stock_quantity' => 150]);
+
+        $this->makeReturnRow($carryProduct, 150);
+        $this->reset($user)->assertOk();
+
+        // Wednesday freezer restock to 200, vendor has new stock of 20
+        $carryProduct->forceFill(['stock_quantity' => 200])->save();
+        $vendorProduct->forceFill(['stock_quantity' => 20])->save();
+
+        // Standard reset fails with 409 because cycle was already reset
+        $this->reset($user)->assertStatus(409);
+
+        // Emergency manual reset succeeds (issue #116)
+        $response = $this->actingAs($user)->post(route('backsite.product.reset'), [
+            'force_manual' => true,
+        ]);
+        $response->assertOk();
+
+        // Vendor product is zeroed out
+        $this->assertSame(0, (int) $vendorProduct->fresh()->stock_quantity);
+        $this->assertSame(0, (int) $vendorProduct->fresh()->initial_quantity);
+
+        // Carry-over preserves its current 200
+        $this->assertSame(200, (int) $carryProduct->fresh()->stock_quantity);
+        $this->assertSame(200, (int) $carryProduct->fresh()->initial_quantity);
+
+        $this->assertDatabaseHas('product_reset_line', [
+            'product_id' => $vendorProduct->id,
+            'rule' => ProductResetLine::RULE_MANUAL_RESET_ZERO,
+            'stock_before' => 20,
+            'stock_after' => 0,
+        ]);
+
+        $this->assertDatabaseHas('product_reset_line', [
+            'product_id' => $carryProduct->id,
+            'rule' => ProductResetLine::RULE_MANUAL_CARRY_OVER,
+            'stock_before' => 200,
+            'stock_after' => 200,
+        ]);
+    }
+
+    public function test_manual_reset_applies_carry_over_adjustments_if_provided(): void
+    {
+        $user = $this->actingAsAdmin();
+        $supplier = $this->makeSupplier();
+        $carryProduct = $this->makeProduct($supplier, ['is_carry_over' => true, 'stock_quantity' => 200]);
+
+        $response = $this->actingAs($user)->post(route('backsite.product.reset'), [
+            'force_manual' => true,
+            'carry_over_adjustments' => [
+                $carryProduct->id => 185,
+            ],
+        ]);
+        $response->assertOk();
+
+        $this->assertSame(185, (int) $carryProduct->fresh()->stock_quantity);
+        $this->assertSame(185, (int) $carryProduct->fresh()->initial_quantity);
+
+        $this->assertDatabaseHas('product_reset_line', [
+            'product_id' => $carryProduct->id,
+            'rule' => ProductResetLine::RULE_MANUAL_CARRY_OVER,
+            'stock_before' => 200,
+            'stock_after' => 185,
+        ]);
+    }
+
+    public function test_get_reset_status_endpoint(): void
+    {
+        $user = $this->actingAsAdmin();
+        $supplier = $this->makeSupplier();
+        $carryProduct = $this->makeProduct($supplier, ['name' => 'Es Lilin', 'is_carry_over' => true, 'stock_quantity' => 50]);
+
+        // Before any return row
+        $res = $this->actingAs($user)->get(route('backsite.product.reset-status'));
+        $res->assertOk();
+        $this->assertFalse($res->json('has_pending_out'));
+        $this->assertCount(1, $res->json('carry_over_products'));
+
+        // After return row is created
+        $this->makeReturnRow($carryProduct, 45, '2026-09-20');
+        $res = $this->actingAs($user)->get(route('backsite.product.reset-status'));
+        $res->assertOk();
+        $this->assertTrue($res->json('has_pending_out'));
+        $this->assertSame('2026-09-20', $res->json('source_return_date'));
+
+        // After cycle reset
+        $this->reset($user)->assertOk();
+        $res = $this->actingAs($user)->get(route('backsite.product.reset-status'));
+        $res->assertOk();
+        $this->assertFalse($res->json('has_pending_out'));
+        $this->assertTrue($res->json('is_already_reset'));
+    }
 }
