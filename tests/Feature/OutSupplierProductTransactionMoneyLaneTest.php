@@ -240,4 +240,24 @@ class OutSupplierProductTransactionMoneyLaneTest extends TestCase
         $this->assertSame(0, (int) $row->variance_amount);
         $this->assertSame('SAMA', $row->declaration);
     }
+
+    public function test_high_volume_inventory_greater_than_255_can_be_stored(): void
+    {
+        $user = $this->actingAsCashier();
+        $product = $this->makeProduct([
+            'initial_quantity' => 500,
+            'stock_quantity' => 400,
+        ]);
+
+        // Hand count 376 units (greater than TINYINT max 255)
+        $this->submit($user, $product, 376)->assertCreated();
+
+        $row = OutSupplierProductTransaction::firstOrFail();
+        $this->assertSame(376, (int) $row->real_quantity);
+        $this->assertSame(100, (int) $row->sold_quantity);
+        $this->assertSame(500, (int) $row->deposited_quantity);
+        $this->assertSame(-24, (int) $row->differences_quantity);
+        $this->assertSame('KURANG', $row->declaration);
+    }
 }
+
