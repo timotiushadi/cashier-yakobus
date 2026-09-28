@@ -15,7 +15,15 @@ import CloseSessionCard from "./CloseSessionCard";
 import SummaryCard from "./SummaryCard";
 import TotalEachPaymentCard from "./TotalEachPaymentCard";
 
-export default function CloseSession({ session_id, user_id }) {
+export default function CloseSession({
+    session_id,
+    user_id,
+    triggerClassName,
+}: {
+    session_id: any;
+    user_id: any;
+    triggerClassName?: string;
+}) {
     const [fetchedSessions, setFetchedSessions] = useState({});
     const [loading, setLoading] = useState(false);
     const sessionData = fetchedSessions[session_id] || [];
@@ -51,10 +59,13 @@ export default function CloseSession({ session_id, user_id }) {
         <AlertDialog>
             <AlertDialogTrigger
                 onClick={() => handleFetchData(session_id, user_id)}
-                className="w-72 flex justify-center rounded-md items-center bg-red-600 text-white font-semibold gap-2 text-nowrap"
+                className={
+                    triggerClassName ||
+                    "inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 hover:text-rose-800 text-xs font-semibold shadow-2xs transition-colors cursor-pointer text-nowrap"
+                }
             >
-                Kembali ke Pilih Sesi
-                <CircleX />
+                <CircleX className="h-4 w-4 text-rose-500 shrink-0" />
+                <span>Kembali ke Pilih Sesi</span>
             </AlertDialogTrigger>
             <AlertDialogContent className=" max-h-[80%] overflow-y-auto p-4">
                 <AlertDialogHeader>

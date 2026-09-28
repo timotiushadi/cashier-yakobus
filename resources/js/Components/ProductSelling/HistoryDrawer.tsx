@@ -15,14 +15,28 @@ import SessionAccordion from "./History/SessionAccordion";
 
 HistoryDrawer.propTypes = {
     id: PropTypes.number,
+    triggerClassName: PropTypes.string,
 };
 
-export default function HistoryDrawer({ session, user_id }) {
+export default function HistoryDrawer({
+    session,
+    user_id,
+    triggerClassName,
+}: {
+    session: any;
+    user_id: any;
+    triggerClassName?: string;
+}) {
     return (
         <Drawer>
-            <DrawerTrigger className="w-72 flex justify-center rounded-md items-center bg-primary text-white font-semibold gap-2">
-                History
-                <History />
+            <DrawerTrigger
+                className={
+                    triggerClassName ||
+                    "inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                }
+            >
+                <History className="h-4 w-4 text-slate-500 shrink-0" />
+                <span>History</span>
             </DrawerTrigger>
             <DrawerContent className="px-8">
                 <DrawerHeader>
