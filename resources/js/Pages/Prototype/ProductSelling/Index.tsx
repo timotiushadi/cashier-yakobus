@@ -442,6 +442,17 @@ function SellingTerminal({
                                     </div>
 
                                     <div className="relative flex items-center gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={refocus}
+                                            className="h-11 px-3.5 border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 shrink-0 shadow-2xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                                            title="Fokus Ulang Scanner (Tombol F2)"
+                                        >
+                                            <ScanSearch className="h-4 w-4 text-slate-600" />
+                                            <span className="text-xs font-mono font-bold bg-white border border-slate-300/80 px-1 py-0.5 rounded shadow-2xs">F2</span>
+                                        </Button>
+
                                         <div className="relative flex-1">
                                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                                 <Barcode className="h-5 w-5 text-slate-400" />
@@ -466,7 +477,7 @@ function SellingTerminal({
                                                             setBarcodeInput("");
                                                             refocus();
                                                         }}
-                                                        className="text-slate-400 hover:text-slate-600 p-1"
+                                                        className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
                                                     >
                                                         ✕
                                                     </button>
@@ -480,7 +491,7 @@ function SellingTerminal({
                                         <Button
                                             type="submit"
                                             disabled={isScanning || !barcodeInput.trim()}
-                                            className="h-11 px-5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold shrink-0 shadow-xs"
+                                            className="h-11 px-5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold shrink-0 shadow-xs cursor-pointer"
                                         >
                                             {isScanning ? (
                                                 <RefreshCw className="h-4 w-4 animate-spin" />
@@ -488,17 +499,6 @@ function SellingTerminal({
                                                 <Plus className="h-4 w-4 mr-1" />
                                             )}
                                             <span>Tambah</span>
-                                        </Button>
-
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={refocus}
-                                            className="h-11 px-3 border-slate-300 text-slate-700 hover:bg-slate-100 shrink-0"
-                                            title="Fokus Ulang Scanner (F2)"
-                                        >
-                                            <ScanSearch className="h-4 w-4 text-slate-600 sm:mr-1" />
-                                            <span className="hidden sm:inline text-xs font-mono">F2</span>
                                         </Button>
                                     </div>
                                 </form>
@@ -530,7 +530,7 @@ function SellingTerminal({
                                                 logic.setCart([]);
                                                 refocus();
                                             }}
-                                            className="text-xs font-medium text-rose-600 hover:text-rose-700 flex items-center gap-1 hover:underline"
+                                            className="text-xs font-medium text-rose-600 hover:text-rose-700 flex items-center gap-1 hover:underline cursor-pointer"
                                         >
                                             <Trash2 className="h-3.5 w-3.5" />
                                             Reset Keranjang
@@ -554,117 +554,136 @@ function SellingTerminal({
                                 ) : (
                                     <div
                                         ref={cartScrollRef}
-                                        className="flex-1 overflow-y-auto max-h-[calc(100vh-22rem)] divide-y divide-slate-100 p-2 sm:p-3 space-y-2"
+                                        className="flex-1 overflow-x-auto overflow-y-auto max-h-[calc(100vh-22rem)]"
                                     >
-                                        {cart.map((product: any, index: number) => {
-                                            const isMaxStock =
-                                                product.quantity >= Number(product.stock_quantity);
+                                        <table className="w-full text-left border-collapse min-w-[620px]">
+                                            <thead className="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 sticky top-0 z-10 backdrop-blur-xs">
+                                                <tr>
+                                                    <th className="py-2.5 px-3 w-12 text-center">No</th>
+                                                    <th className="py-2.5 px-3">Produk & Barcode</th>
+                                                    <th className="py-2.5 px-3 text-right w-28">Harga Satuan</th>
+                                                    <th className="py-2.5 px-3 text-center w-36">Jumlah (Qty)</th>
+                                                    <th className="py-2.5 px-3 text-right w-32">Subtotal</th>
+                                                    <th className="py-2.5 px-3 text-center w-12">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-100 text-sm">
+                                                {cart.map((product: any, index: number) => {
+                                                    const isMaxStock =
+                                                        product.quantity >= Number(product.stock_quantity);
 
-                                            return (
-                                                <div
-                                                    key={product.id}
-                                                    className="rounded-lg border border-slate-200 bg-white p-3 hover:border-slate-300 transition-all shadow-2xs"
-                                                >
-                                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                                        {/* Product details */}
-                                                        <div className="flex items-start gap-3 min-w-0 flex-1">
-                                                            <div className="h-8 w-8 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
-                                                                {index + 1}
-                                                            </div>
-                                                            <div className="min-w-0 flex-1">
-                                                                <h4 className="font-semibold text-slate-900 text-sm leading-snug">
+                                                    return (
+                                                        <tr
+                                                            key={product.id}
+                                                            className="hover:bg-slate-50/80 transition-colors group"
+                                                        >
+                                                            {/* No */}
+                                                            <td className="py-3 px-3 text-center">
+                                                                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-slate-700 font-semibold text-xs">
+                                                                    {index + 1}
+                                                                </span>
+                                                            </td>
+
+                                                            {/* Produk & Barcode */}
+                                                            <td className="py-3 px-3">
+                                                                <div className="font-bold text-slate-900 leading-snug">
                                                                     {product.name}
-                                                                </h4>
-                                                                <div className="flex flex-wrap items-center gap-2 mt-1">
-                                                                    <span className="font-mono text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
+                                                                </div>
+                                                                <div className="flex items-center gap-2 mt-1">
+                                                                    <span className="font-mono text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200/60">
                                                                         {product.barcode}
-                                                                    </span>
-                                                                    <span className="text-xs text-slate-500">
-                                                                        @ {formatRupiah(product.selling_price)}
                                                                     </span>
                                                                     <span
                                                                         className={`text-[11px] px-1.5 py-0.5 rounded font-medium ${
                                                                             isMaxStock
                                                                                 ? "bg-amber-100 text-amber-800 font-semibold"
-                                                                                : "bg-slate-100 text-slate-500"
+                                                                                : "text-slate-400"
                                                                         }`}
                                                                     >
-                                                                        Sisa Stok: {product.stock_quantity}
+                                                                        Sisa: {product.stock_quantity}
                                                                     </span>
                                                                 </div>
-                                                            </div>
-                                                        </div>
+                                                            </td>
 
-                                                        {/* Controls: Stepper, Subtotal, Delete */}
-                                                        <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                                                            {/* Stepper */}
-                                                            <div className="inline-flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white shadow-xs">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        handleQuantityChange(
-                                                                            product.id,
-                                                                            product.quantity - 1,
-                                                                        )
-                                                                    }
-                                                                    disabled={product.quantity <= 1}
-                                                                    className="h-8 w-8 inline-flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 transition-colors"
-                                                                >
-                                                                    <Minus className="h-3.5 w-3.5" />
-                                                                </button>
-                                                                <input
-                                                                    type="number"
-                                                                    min={1}
-                                                                    max={product.stock_quantity}
-                                                                    value={product.quantity}
-                                                                    onChange={(e) =>
-                                                                        handleQuantityChange(
-                                                                            product.id,
-                                                                            e.target.value,
-                                                                        )
-                                                                    }
-                                                                    onFocus={(e) => e.target.select()}
-                                                                    className="h-8 w-12 text-center font-bold text-slate-900 border-x border-slate-300 text-sm focus:outline-none focus:bg-emerald-50/50"
-                                                                />
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        handleQuantityChange(
-                                                                            product.id,
-                                                                            product.quantity + 1,
-                                                                        )
-                                                                    }
-                                                                    disabled={isMaxStock}
-                                                                    className="h-8 w-8 inline-flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 transition-colors"
-                                                                >
-                                                                    <Plus className="h-3.5 w-3.5" />
-                                                                </button>
-                                                            </div>
+                                                            {/* Harga Satuan */}
+                                                            <td className="py-3 px-3 text-right font-mono text-xs text-slate-600 font-medium">
+                                                                {formatRupiah(product.selling_price)}
+                                                            </td>
+
+                                                            {/* Stepper Qty */}
+                                                            <td className="py-3 px-3 text-center">
+                                                                <div className="inline-flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white shadow-2xs">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            handleQuantityChange(
+                                                                                product.id,
+                                                                                product.quantity - 1,
+                                                                            )
+                                                                        }
+                                                                        disabled={product.quantity <= 1}
+                                                                        className="h-8 w-8 inline-flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 transition-colors cursor-pointer"
+                                                                        title="Kurangi 1"
+                                                                    >
+                                                                        <Minus className="h-3.5 w-3.5" />
+                                                                    </button>
+                                                                    <input
+                                                                        type="number"
+                                                                        min={1}
+                                                                        max={product.stock_quantity}
+                                                                        value={product.quantity}
+                                                                        onChange={(e) =>
+                                                                            handleQuantityChange(
+                                                                                product.id,
+                                                                                e.target.value,
+                                                                            )
+                                                                        }
+                                                                        onFocus={(e) => e.target.select()}
+                                                                        className="h-8 w-12 text-center font-bold text-slate-900 border-x border-slate-300 text-sm focus:outline-none focus:bg-emerald-50/50"
+                                                                    />
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            handleQuantityChange(
+                                                                                product.id,
+                                                                                product.quantity + 1,
+                                                                            )
+                                                                        }
+                                                                        disabled={isMaxStock}
+                                                                        className="h-8 w-8 inline-flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 transition-colors cursor-pointer"
+                                                                        title="Tambah 1"
+                                                                    >
+                                                                        <Plus className="h-3.5 w-3.5" />
+                                                                    </button>
+                                                                </div>
+                                                            </td>
 
                                                             {/* Subtotal */}
-                                                            <div className="text-right min-w-[90px]">
-                                                                <div className="text-sm font-bold text-slate-900">
+                                                            <td className="py-3 px-3 text-right">
+                                                                <span className="font-bold text-slate-900 font-mono text-sm">
                                                                     {formatRupiah(product.total_price)}
-                                                                </div>
-                                                            </div>
+                                                                </span>
+                                                            </td>
 
-                                                            {/* Delete */}
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    handleDelete(product.id);
-                                                                    refocus();
-                                                                }}
-                                                                className="h-7 w-7 inline-flex items-center justify-center rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                                                                title="Hapus produk dari keranjang"
-                                                            >
-                                                                <Trash2 className="h-4 w-4" />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
+                                                            {/* Aksi Hapus */}
+                                                            <td className="py-3 px-3 text-center">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        handleDelete(product.id);
+                                                                        refocus();
+                                                                    }}
+                                                                    className="h-7 w-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                                                    title="Hapus produk dari keranjang"
+                                                                >
+                                                                    <Trash2 className="h-4 w-4" />
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
                                     </div>
                                 )}
                             </div>
