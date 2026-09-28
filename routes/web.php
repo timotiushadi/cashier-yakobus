@@ -119,6 +119,7 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         )->name('updateIsSelling')->middleware('can:product_update');
         Route::patch('/sell-all', [ProductController::class, 'sell_all'])->name('sell-all')->middleware('can:product_sell_all');
         Route::post('/reset', [ProductController::class, 'resetProductQuantities'])->name('reset')->middleware('can:product_reset');
+        Route::get('/reset-status', [ProductController::class, 'getResetStatus'])->name('reset-status')->middleware('can:product_reset');
         Route::patch('/activate-new-period', [ProductController::class, 'activateNewPeriod'])->name('activate-new-period')->middleware('can:product_activate_period');
     });
 

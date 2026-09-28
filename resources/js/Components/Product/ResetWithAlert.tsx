@@ -1,6 +1,5 @@
 import {
     AlertDialog,
-    AlertDialogAction,
     AlertDialogCancel,
     AlertDialogContent,
     AlertDialogDescription,
@@ -9,61 +8,305 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/Components/ui/alert-dialog";
+import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
+import { Input } from "@/Components/ui/input";
+import axios from "axios";
+import React, { useState } from "react";
 
-export default function ResetWithAlert({ handleReset }) {
+interface CarryOverProduct {
+    id: number;
+    name: string;
+    stock_quantity: number;
+    initial_quantity: number;
+}
+
+interface ResetStatus {
+    status: string;
+    has_pending_out: boolean;
+    source_return_date: string | null;
+    is_already_reset: boolean;
+    last_reset: {
+        id: number;
+        source_return_date: string | null;
+        created_at: string;
+        product_count: number;
+    } | null;
+    carry_over_products: CarryOverProduct[];
+}
+
+interface ResetWithAlertProps {
+    handleReset: (payload?: {
+        force_manual?: boolean;
+        carry_over_adjustments?: Record<number, number>;
+    }) => Promise<void>;
+}
+
+export default function ResetWithAlert({ handleReset }: ResetWithAlertProps) {
+    const [open, setOpen] = useState(false);
+    const [loadingStatus, setLoadingStatus] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [status, setStatus] = useState<ResetStatus | null>(null);
+    const [adjustments, setAdjustments] = useState<Record<number, number>>({});
+
+    const fetchStatus = async () => {
+        setLoadingStatus(true);
+        try {
+            const res = await axios.get(route("backsite.product.reset-status"));
+            if (res.data?.status === "success") {
+                setStatus(res.data);
+                const initialAdjustments: Record<number, number> = {};
+                (res.data.carry_over_products || []).forEach(
+                    (p: CarryOverProduct) => {
+                        initialAdjustments[p.id] = p.stock_quantity;
+                    }
+                );
+                setAdjustments(initialAdjustments);
+            }
+        } catch (err) {
+            console.error("Failed to fetch reset status:", err);
+        } finally {
+            setLoadingStatus(false);
+        }
+    };
+
+    const handleOpenChange = (nextOpen: boolean) => {
+        setOpen(nextOpen);
+        if (nextOpen) {
+            fetchStatus();
+        }
+    };
+
+    const handleAdjustmentChange = (productId: number, val: string) => {
+        const num = val === "" ? 0 : parseInt(val, 10);
+        setAdjustments((prev) => ({
+            ...prev,
+            [productId]: isNaN(num) ? 0 : Math.max(0, num),
+        }));
+    };
+
+    const onConfirmNormal = async () => {
+        setSubmitting(true);
+        try {
+            await handleReset({ force_manual: false });
+            setOpen(false);
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const onConfirmEmergency = async () => {
+        setSubmitting(true);
+        try {
+            await handleReset({
+                force_manual: true,
+                carry_over_adjustments: adjustments,
+            });
+            setOpen(false);
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
     return (
-        <AlertDialog>
+        <AlertDialog open={open} onOpenChange={handleOpenChange}>
             <AlertDialogTrigger asChild>
                 <Button
                     variant="destructive"
                     size="sm"
-                    className="bg-red-500 hover:bg-red-300"
+                    className="bg-red-500 hover:bg-red-600"
                 >
                     Tutup Siklus
                 </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>Tutup siklus minggu ini?</AlertDialogTitle>
-                    {/*
-                     * The old copy promised "all quantities to 0", which is no
-                     * longer what happens (issue #86). Spelling out both rules
-                     * matters here: the person pressing this needs to know the
-                     * freezer stock survives, or they will not press it.
-                     */}
-                    <AlertDialogDescription asChild>
-                        <div className="space-y-2 text-sm">
-                            <p>Stok akan diatur ulang dengan aturan:</p>
-                            <ul className="list-disc space-y-1 pl-5">
-                                <li>
-                                    Produk vendor biasa &rarr; <b>0</b>, karena
-                                    barangnya dibawa pulang dan disetor ulang
-                                    minggu depan.
-                                </li>
-                                <li>
-                                    Produk bertanda{" "}
-                                    <b className="text-amber-700">MENGENDAP</b>{" "}
-                                    &rarr; <b>sisa hasil hitung</b> pengembalian,
-                                    bukan 0.
-                                </li>
-                            </ul>
-                            <p>
-                                Semua perubahan dicatat di history reset. Tidak
-                                bisa dibatalkan.
-                            </p>
-                        </div>
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>Batal</AlertDialogCancel>
-                    <AlertDialogAction
-                        className="bg-red-600 text-white hover:bg-red-700"
-                        onClick={handleReset}
-                    >
-                        Tutup Siklus
-                    </AlertDialogAction>
-                </AlertDialogFooter>
+            <AlertDialogContent className="max-w-lg">
+                {loadingStatus ? (
+                    <div className="py-8 flex flex-col items-center justify-center space-y-2">
+                        <div className="h-6 w-6 border-2 border-primary border-t-transparent animate-spin rounded-full" />
+                        <span className="text-sm text-muted-foreground">
+                            Memeriksa status siklus pengembalian...
+                        </span>
+                    </div>
+                ) : status && status.has_pending_out ? (
+                    /* --- NORMAL RESET MODE --- */
+                    <>
+                        <AlertDialogHeader>
+                            <div className="flex items-center justify-between">
+                                <AlertDialogTitle>
+                                    Tutup Siklus Minggu Ini?
+                                </AlertDialogTitle>
+                                <Badge variant="outline" className="text-xs">
+                                    Normal
+                                </Badge>
+                            </div>
+                            <AlertDialogDescription asChild>
+                                <div className="space-y-3 text-sm text-gray-600">
+                                    <div className="rounded-md bg-blue-50 border border-blue-200 p-2.5 text-blue-900 text-xs">
+                                        Data pengembalian ditemukan:{" "}
+                                        <b>{status.source_return_date}</b>.
+                                    </div>
+                                    <p>Stok akan diatur ulang dengan aturan:</p>
+                                    <ul className="list-disc space-y-1 pl-5">
+                                        <li>
+                                            Produk vendor biasa &rarr; <b>0</b>,
+                                            karena barangnya dibawa pulang dan
+                                            disetor ulang minggu depan.
+                                        </li>
+                                        <li>
+                                            Produk bertanda{" "}
+                                            <b className="text-amber-700">
+                                                MENGENDAP
+                                            </b>{" "}
+                                            &rarr; <b>sisa hasil hitung</b>{" "}
+                                            pengembalian, bukan 0.
+                                        </li>
+                                    </ul>
+                                    <p className="text-xs text-muted-foreground">
+                                        Semua perubahan dicatat di history
+                                        reset. Tidak bisa dibatalkan.
+                                    </p>
+                                </div>
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel disabled={submitting}>
+                                Batal
+                            </AlertDialogCancel>
+                            <Button
+                                disabled={submitting}
+                                className="bg-red-600 text-white hover:bg-red-700"
+                                onClick={onConfirmNormal}
+                            >
+                                {submitting ? "Memproses..." : "Tutup Siklus"}
+                            </Button>
+                        </AlertDialogFooter>
+                    </>
+                ) : (
+                    /* --- EMERGENCY / MANUAL RESET MODE --- */
+                    <>
+                        <AlertDialogHeader>
+                            <div className="flex items-center justify-between">
+                                <AlertDialogTitle className="text-amber-800">
+                                    Tutup Siklus Manual / Darurat
+                                </AlertDialogTitle>
+                                <Badge
+                                    variant="secondary"
+                                    className="bg-amber-100 text-amber-800 border-amber-300 text-xs"
+                                >
+                                    Mode Darurat
+                                </Badge>
+                            </div>
+                            <AlertDialogDescription asChild>
+                                <div className="space-y-3 text-sm">
+                                    <div className="rounded-md bg-amber-50 border border-amber-200 p-3 text-amber-900 text-xs space-y-1">
+                                        <p className="font-semibold">
+                                            Pengembalian Fisik Belum Dicatat di
+                                            Sistem
+                                        </p>
+                                        <p>
+                                            Transaksi pengembalian (
+                                            <code>/out</code>) untuk siklus ini
+                                            belum diinput di aplikasi. Anda dapat
+                                            menutup siklus secara manual agar
+                                            stok vendor bersih ke 0 untuk
+                                            jualan minggu ini.
+                                        </p>
+                                    </div>
+
+                                    <div className="space-y-1 text-xs text-gray-700">
+                                        <p>
+                                            • <b>Produk Vendor Biasa:</b> Otomatis
+                                            direset ke <b>0</b> (karena barang
+                                            sudah dibawa pulang).
+                                        </p>
+                                        <p>
+                                            •{" "}
+                                            <b className="text-amber-700">
+                                                Produk Mengendap (Freezer):
+                                            </b>{" "}
+                                            Stok dipertahankan sesuai sistem
+                                            atau koreksi fisik manual di bawah:
+                                        </p>
+                                    </div>
+
+                                    {status &&
+                                    status.carry_over_products?.length > 0 ? (
+                                        <div className="border rounded-md max-h-48 overflow-y-auto divide-y bg-gray-50/50">
+                                            <div className="grid grid-cols-12 gap-2 px-3 py-1.5 bg-gray-100 text-xs font-semibold text-gray-600">
+                                                <div className="col-span-7">
+                                                    Nama Produk Freezer
+                                                </div>
+                                                <div className="col-span-2 text-right">
+                                                    Sistem
+                                                </div>
+                                                <div className="col-span-3 text-right">
+                                                    Sisa Riil
+                                                </div>
+                                            </div>
+                                            {status.carry_over_products.map(
+                                                (item) => (
+                                                    <div
+                                                        key={item.id}
+                                                        className="grid grid-cols-12 gap-2 px-3 py-2 items-center text-xs"
+                                                    >
+                                                        <div className="col-span-7 font-medium text-gray-800 truncate">
+                                                            {item.name}
+                                                        </div>
+                                                        <div className="col-span-2 text-right text-gray-500">
+                                                            {item.stock_quantity}
+                                                        </div>
+                                                        <div className="col-span-3 flex justify-end">
+                                                            <Input
+                                                                type="number"
+                                                                min="0"
+                                                                className="h-7 w-20 text-right text-xs px-1"
+                                                                value={
+                                                                    adjustments[
+                                                                        item.id
+                                                                    ] ??
+                                                                    item.stock_quantity
+                                                                }
+                                                                onChange={(e) =>
+                                                                    handleAdjustmentChange(
+                                                                        item.id,
+                                                                        e.target.value
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                )
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <p className="text-xs text-muted-foreground italic">
+                                            Tidak ada produk carry-over aktif.
+                                        </p>
+                                    )}
+
+                                    <p className="text-[11px] text-muted-foreground">
+                                        Perubahan akan dicatat dalam history
+                                        reset sebagai <i>manual reset</i>.
+                                    </p>
+                                </div>
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel disabled={submitting}>
+                                Batal
+                            </AlertDialogCancel>
+                            <Button
+                                disabled={submitting}
+                                className="bg-amber-600 text-white hover:bg-amber-700"
+                                onClick={onConfirmEmergency}
+                            >
+                                {submitting
+                                    ? "Memproses..."
+                                    : "Tutup Siklus Darurat"}
+                            </Button>
+                        </AlertDialogFooter>
+                    </>
+                )}
             </AlertDialogContent>
         </AlertDialog>
     );

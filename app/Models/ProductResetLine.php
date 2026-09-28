@@ -33,6 +33,12 @@ class ProductResetLine extends Model
      */
     public const RULE_CARRY_OVER_NO_COUNT = 'carry_over_no_count';
 
+    /** Vendor product manual reset when no return transaction was recorded (issue #116). */
+    public const RULE_MANUAL_RESET_ZERO = 'manual_reset_zero';
+
+    /** Carry-over product manual reset retaining system stock or manual count (issue #116). */
+    public const RULE_MANUAL_CARRY_OVER = 'manual_carry_over';
+
     protected $fillable = [
         'batch_id',
         'product_id',
