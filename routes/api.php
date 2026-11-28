@@ -56,6 +56,11 @@ Route::prefix('/stats')->name('api.stats.')->group(function () {
     Route::get('/supplier-total', [StatisticController::class, 'apiGetTotalSupplier'])->name('supplier-total');
     Route::get('/lastest-sales', [StatisticController::class, 'apiGetLastestSales'])->name('latest-sales');
     Route::get('/today-sales-breakdown', [StatisticController::class, 'apiGetTodaySalesByUserAndSession'])->name('today-sales-breakdown');
+    Route::get('/consignment-financial', [StatisticController::class, 'apiGetConsignmentFinancialSummary'])->name('consignment-financial');
+    Route::get('/consignment-operational', [StatisticController::class, 'apiGetConsignmentOperationalStats'])->name('consignment-operational');
+    Route::get('/consignment-vendor-cycle', [StatisticController::class, 'apiGetVendorCycleStatus'])->name('consignment-vendor-cycle');
+    Route::get('/consignment-leaderboard', [StatisticController::class, 'apiGetConsignmentVendorLeaderboard'])->name('consignment-leaderboard');
+    Route::get('/comparisons', [StatisticController::class, 'apiGetComparisonMetrics'])->name('comparisons');
 });
 
 Route::prefix('/supplier')->name('api.supplier.')->group(function () {

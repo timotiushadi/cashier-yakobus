@@ -1,4 +1,6 @@
 import CashierSessionSection from "@/Components/Prototype/Dashboard/CashierSessionSection";
+import ComparisonMetricsSection from "@/Components/Prototype/Dashboard/ComparisonMetricsSection";
+import ConsignmentAnalyticsSection from "@/Components/Prototype/Dashboard/ConsignmentAnalyticsSection";
 import DashboardHeader from "@/Components/Prototype/Dashboard/DashboardHeader";
 import HeroKpis from "@/Components/Prototype/Dashboard/HeroKpis";
 import LeaderboardsSection from "@/Components/Prototype/Dashboard/LeaderboardsSection";
@@ -7,6 +9,10 @@ import RecentSalesSection from "@/Components/Prototype/Dashboard/RecentSalesSect
 import SalesTrendAnalytics from "@/Components/Prototype/Dashboard/SalesTrendAnalytics";
 import {
     AverageTransactionValueData,
+    ComparisonMetricsResponse,
+    ConsignmentFinancialResponse,
+    ConsignmentOperationalResponse,
+    ConsignmentVendorItem,
     LatestSalesResponse,
     PaymentMethodBreakdownRow,
     PaymentMethodMonthItem,
@@ -18,6 +24,7 @@ import {
     TopSupplierRow,
     TotalSalesData,
     TotalTransactionsData,
+    VendorCycleStatusResponse,
     YoYResponse,
 } from "@/Components/Prototype/Dashboard/types";
 import { toast } from "@/hooks/use-toast";
@@ -96,6 +103,17 @@ export default function PrototypeDashboard({ auth }: PageProps) {
         today_sales: 0,
         latest_sales: [],
     });
+    const [consignmentFinancial, setConsignmentFinancial] =
+        useState<ConsignmentFinancialResponse | null>(null);
+    const [consignmentOperational, setConsignmentOperational] =
+        useState<ConsignmentOperationalResponse | null>(null);
+    const [vendorCycle, setVendorCycle] =
+        useState<VendorCycleStatusResponse | null>(null);
+    const [consignmentLeaderboard, setConsignmentLeaderboard] = useState<
+        ConsignmentVendorItem[]
+    >([]);
+    const [comparisonData, setComparisonData] =
+        useState<ComparisonMetricsResponse | null>(null);
 
     const fetchAllData = async (isManualRefresh = false) => {
         if (isManualRefresh) {
@@ -119,6 +137,11 @@ export default function PrototypeDashboard({ auth }: PageProps) {
                 topProdRes,
                 topSuppRes,
                 recentRes,
+                conFinRes,
+                conOpsRes,
+                conCycleRes,
+                conLdrRes,
+                compRes,
             ] = await Promise.all([
                 fetch(route("api.stats.sales-total")),
                 fetch(route("api.stats.today-sales-breakdown")),
@@ -133,6 +156,11 @@ export default function PrototypeDashboard({ auth }: PageProps) {
                 fetch(route("api.stats.top-products")),
                 fetch(route("api.stats.top-suppliers")),
                 fetch(route("api.stats.latest-sales")),
+                fetch(route("api.stats.consignment-financial")),
+                fetch(route("api.stats.consignment-operational")),
+                fetch(route("api.stats.consignment-vendor-cycle")),
+                fetch(route("api.stats.consignment-leaderboard")),
+                fetch(route("api.stats.comparisons")),
             ]);
 
             if (salesRes.ok) {
@@ -229,6 +257,31 @@ export default function PrototypeDashboard({ auth }: PageProps) {
                 );
             }
 
+            if (conFinRes.ok) {
+                const json = await conFinRes.json();
+                setConsignmentFinancial(json.data || null);
+            }
+
+            if (conOpsRes.ok) {
+                const json = await conOpsRes.json();
+                setConsignmentOperational(json.data || null);
+            }
+
+            if (conCycleRes.ok) {
+                const json = await conCycleRes.json();
+                setVendorCycle(json.data || null);
+            }
+
+            if (conLdrRes.ok) {
+                const json = await conLdrRes.json();
+                setConsignmentLeaderboard(json.data || []);
+            }
+
+            if (compRes.ok) {
+                const json = await compRes.json();
+                setComparisonData(json.data || null);
+            }
+
             setLastUpdated(new Date());
 
             if (isManualRefresh) {
@@ -296,7 +349,28 @@ export default function PrototypeDashboard({ auth }: PageProps) {
                     avgTransactionValue={avgTransactionValue}
                     productCount={productCount}
                     supplierCount={supplierCount}
+                    comparisonData={comparisonData}
                 />
+
+                {/* 3. Consignment & Profit Share Section (Titip Jual) */}
+                {(activeTab === "all" || activeTab === "consignment") && (
+                    <ConsignmentAnalyticsSection
+                        loading={loading}
+                        financial={consignmentFinancial}
+                        operational={consignmentOperational}
+                        vendorCycle={vendorCycle}
+                        vendorLeaderboard={consignmentLeaderboard}
+                        comparisonData={comparisonData}
+                    />
+                )}
+
+                {/* 4. Multi-dimensional Comparison Metrics (YoY, MoM, WoW) */}
+                {(activeTab === "all" || activeTab === "comparisons") && (
+                    <ComparisonMetricsSection
+                        loading={loading}
+                        data={comparisonData}
+                    />
+                )}
 
                 {/* 3. Main Trend Analytics Section */}
                 {(activeTab === "all" || activeTab === "trends") && (

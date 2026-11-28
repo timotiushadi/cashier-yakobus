@@ -48,6 +48,8 @@ export default function DashboardHeader({
 
     const tabs = [
         { id: "all", label: "Semua Metrik" },
+        { id: "consignment", label: "Bagi Hasil & Konsinyasi" },
+        { id: "comparisons", label: "Perbandingan (YoY, MoM, WoW)" },
         { id: "trends", label: "Tren Omset & Pembayaran" },
         { id: "operations", label: "Operasional Kasir Hari Ini" },
         { id: "leaderboards", label: "Produk & Vendor" },

@@ -4,15 +4,17 @@ import {
     ArrowDownRight,
     ArrowUpRight,
     CircleDollarSign,
+    Minus,
     Package,
     Receipt,
     ShoppingBag,
     Store,
     Users,
 } from "lucide-react";
-import React from "react";
+import React, { useState } from "react";
 import {
     AverageTransactionValueData,
+    ComparisonMetricsResponse,
     ProductCountData,
     SupplierCountData,
     TodaySalesResponse,
@@ -33,6 +35,7 @@ interface HeroKpisProps {
     avgTransactionValue: AverageTransactionValueData;
     productCount: ProductCountData;
     supplierCount: SupplierCountData;
+    comparisonData?: ComparisonMetricsResponse | null;
 }
 
 export default function HeroKpis({
@@ -43,19 +46,177 @@ export default function HeroKpis({
     avgTransactionValue,
     productCount,
     supplierCount,
+    comparisonData,
 }: HeroKpisProps) {
-    const salesChange = calculatePercentageChange(
-        totalSales.this_month,
-        totalSales.last_month
+    // Independent period selection per card
+    const [salesPeriod, setSalesPeriod] = useState<"wow" | "mom" | "yoy">("mom");
+    const [trxPeriod, setTrxPeriod] = useState<"wow" | "mom" | "yoy">("mom");
+    const [atvPeriod, setAtvPeriod] = useState<"wow" | "mom" | "yoy">("mom");
+
+    const renderPillSwitcher = (
+        current: "wow" | "mom" | "yoy",
+        onChange: (val: "wow" | "mom" | "yoy") => void,
+        options: ("wow" | "mom" | "yoy")[] = ["wow", "mom", "yoy"]
+    ) => (
+        <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded border border-slate-200/80 dark:border-slate-700/80 text-[10px]">
+            {options.map((m) => (
+                <button
+                    key={m}
+                    type="button"
+                    onClick={() => onChange(m)}
+                    className={`px-1.5 py-0.5 rounded font-medium uppercase transition-colors ${
+                        current === m
+                            ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs font-bold"
+                            : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-200"
+                    }`}
+                >
+                    {m}
+                </button>
+            ))}
+        </div>
     );
-    const trxChange = calculatePercentageChange(
-        totalTransactions.this_month,
-        totalTransactions.last_month
-    );
-    const avgChange = calculatePercentageChange(
-        avgTransactionValue.this_month,
-        avgTransactionValue.last_month
-    );
+
+    const renderGrowthBadge = (pct: number | undefined) => {
+        if (pct === undefined || pct === null) return null;
+        const isUp = pct > 0;
+        const isDown = pct < 0;
+
+        return (
+            <span
+                className={`inline-flex items-center text-[11px] font-bold px-1.5 py-0.2 rounded ${
+                    isUp
+                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60"
+                        : isDown
+                        ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60"
+                        : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                }`}
+            >
+                {isUp ? (
+                    <ArrowUpRight className="h-3 w-3 mr-0.5 inline" />
+                ) : isDown ? (
+                    <ArrowDownRight className="h-3 w-3 mr-0.5 inline" />
+                ) : (
+                    <Minus className="h-3 w-3 mr-0.5 inline" />
+                )}
+                {isUp ? `+${pct}%` : `${pct}%`}
+            </span>
+        );
+    };
+
+    // Calculate dynamic card metrics based on active period
+    const salesCard = (() => {
+        if (!comparisonData) {
+            const chg = calculatePercentageChange(totalSales.this_month, totalSales.last_month);
+            return {
+                value: totalSales.this_month,
+                label: "Pendapatan Bulan Ini",
+                previousValue: totalSales.last_month,
+                previousLabel: "lalu",
+                growth: chg.percentage ?? 0,
+            };
+        }
+        if (salesPeriod === "wow") {
+            return {
+                value: comparisonData.wow.current.sales,
+                label: `Penjualan ${comparisonData.wow.current.short_label}`,
+                previousValue: comparisonData.wow.previous.sales,
+                previousLabel: comparisonData.wow.previous.short_label,
+                growth: comparisonData.wow.growth.sales_pct,
+            };
+        }
+        if (salesPeriod === "yoy") {
+            return {
+                value: comparisonData.yoy.current.sales,
+                label: `Penjualan Thn ${comparisonData.yoy.current.short_label}`,
+                previousValue: comparisonData.yoy.previous.sales,
+                previousLabel: comparisonData.yoy.previous.short_label,
+                growth: comparisonData.yoy.growth.sales_pct,
+            };
+        }
+        return {
+            value: comparisonData.mom.current.sales,
+            label: `Penjualan ${comparisonData.mom.current.short_label}`,
+            previousValue: comparisonData.mom.previous.sales,
+            previousLabel: comparisonData.mom.previous.short_label,
+            growth: comparisonData.mom.growth.sales_pct,
+        };
+    })();
+
+    const trxCard = (() => {
+        if (!comparisonData) {
+            const chg = calculatePercentageChange(totalTransactions.this_month, totalTransactions.last_month);
+            return {
+                value: totalTransactions.this_month,
+                label: "Transaksi Bulan Ini",
+                previousValue: totalTransactions.last_month,
+                previousLabel: "lalu",
+                growth: chg.percentage ?? 0,
+            };
+        }
+        if (trxPeriod === "wow") {
+            return {
+                value: comparisonData.wow.current.transactions,
+                label: `Transaksi ${comparisonData.wow.current.short_label}`,
+                previousValue: comparisonData.wow.previous.transactions,
+                previousLabel: comparisonData.wow.previous.short_label,
+                growth: comparisonData.wow.growth.transactions_pct,
+            };
+        }
+        if (trxPeriod === "yoy") {
+            return {
+                value: comparisonData.yoy.current.transactions,
+                label: `Transaksi Thn ${comparisonData.yoy.current.short_label}`,
+                previousValue: comparisonData.yoy.previous.transactions,
+                previousLabel: comparisonData.yoy.previous.short_label,
+                growth: comparisonData.yoy.growth.transactions_pct,
+            };
+        }
+        return {
+            value: comparisonData.mom.current.transactions,
+            label: `Transaksi ${comparisonData.mom.current.short_label}`,
+            previousValue: comparisonData.mom.previous.transactions,
+            previousLabel: comparisonData.mom.previous.short_label,
+            growth: comparisonData.mom.growth.transactions_pct,
+        };
+    })();
+
+    const atvCard = (() => {
+        if (!comparisonData) {
+            const chg = calculatePercentageChange(avgTransactionValue.this_month, avgTransactionValue.last_month);
+            return {
+                value: avgTransactionValue.this_month,
+                label: "Rata-rata Nilai Transaksi (ATV)",
+                previousValue: avgTransactionValue.last_month,
+                previousLabel: "lalu",
+                growth: chg.percentage ?? 0,
+            };
+        }
+        if (atvPeriod === "wow") {
+            return {
+                value: comparisonData.wow.current.avg_basket,
+                label: `ATV ${comparisonData.wow.current.short_label}`,
+                previousValue: comparisonData.wow.previous.avg_basket,
+                previousLabel: comparisonData.wow.previous.short_label,
+                growth: comparisonData.wow.growth.avg_basket_pct ?? 0,
+            };
+        }
+        if (atvPeriod === "yoy") {
+            return {
+                value: comparisonData.yoy.current.avg_basket,
+                label: `ATV Thn ${comparisonData.yoy.current.short_label}`,
+                previousValue: comparisonData.yoy.previous.avg_basket,
+                previousLabel: comparisonData.yoy.previous.short_label,
+                growth: comparisonData.yoy.growth.avg_basket_pct ?? 0,
+            };
+        }
+        return {
+            value: comparisonData.mom.current.avg_basket,
+            label: `ATV ${comparisonData.mom.current.short_label}`,
+            previousValue: comparisonData.mom.previous.avg_basket,
+            previousLabel: comparisonData.mom.previous.short_label,
+            growth: comparisonData.mom.growth.avg_basket_pct ?? 0,
+        };
+    })();
 
     if (loading) {
         return (
@@ -115,149 +276,95 @@ export default function HeroKpis({
                     </div>
                 </div>
 
-                {/* 2. Total Monthly Sales */}
-                <div className="bg-white dark:bg-slate-900 rounded-lg p-4 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                            Pendapatan Bulan Ini
-                        </span>
-                        <div className="h-8 w-8 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center justify-center border border-blue-200/60 dark:border-blue-800/60">
-                            <CircleDollarSign className="h-4 w-4" />
+                {/* 2. Total Sales with Independent [WoW | MoM | YoY] Switcher */}
+                <div className="bg-white dark:bg-slate-900 rounded-lg p-4 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                {salesCard.label}
+                            </span>
+                            {comparisonData && renderPillSwitcher(salesPeriod, setSalesPeriod)}
+                        </div>
+
+                        <div className="mt-2.5">
+                            <div className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                                {formatRupiah(salesCard.value)}
+                            </div>
                         </div>
                     </div>
 
-                    <div className="mt-2.5">
-                        <div className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                            {formatRupiah(totalSales.this_month)}
-                        </div>
-
-                        <div className="mt-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
-                            {salesChange.hasComparison ? (
-                                <div className="flex items-center gap-1.5">
-                                    <span
-                                        className={`inline-flex items-center text-[11px] font-bold px-1.5 py-0.2 rounded ${
-                                            salesChange.isUp
-                                                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60"
-                                                : salesChange.isDown
-                                                ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60"
-                                                : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                                        }`}
-                                    >
-                                        {salesChange.isUp ? (
-                                            <ArrowUpRight className="h-3 w-3 mr-0.5 inline" />
-                                        ) : salesChange.isDown ? (
-                                            <ArrowDownRight className="h-3 w-3 mr-0.5 inline" />
-                                        ) : null}
-                                        {salesChange.formatted}
-                                    </span>
-                                    <span className="text-slate-500 dark:text-slate-400 text-[11px]">
-                                        vs lalu ({formatCompactRupiah(totalSales.last_month)})
-                                    </span>
-                                </div>
-                            ) : (
-                                <span className="text-slate-500 text-[11px]">
-                                    {salesChange.formatted}
-                                </span>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                {/* 3. Total Monthly Transactions */}
-                <div className="bg-white dark:bg-slate-900 rounded-lg p-4 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                            Total Transaksi Bulan Ini
-                        </span>
-                        <div className="h-8 w-8 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center border border-indigo-200/60 dark:border-indigo-800/60">
-                            <ShoppingBag className="h-4 w-4" />
-                        </div>
-                    </div>
-
-                    <div className="mt-2.5">
-                        <div className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                            {(totalTransactions.this_month || 0).toLocaleString("id-ID")}{" "}
-                            <span className="text-sm font-normal text-slate-500">
-                                trx
+                    <div className="mt-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
+                        <div className="flex items-center gap-1.5">
+                            {renderGrowthBadge(salesCard.growth)}
+                            <span className="text-slate-500 dark:text-slate-400 text-[11px]">
+                                vs {salesCard.previousLabel} ({formatCompactRupiah(salesCard.previousValue)})
                             </span>
                         </div>
-
-                        <div className="mt-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
-                            {trxChange.hasComparison ? (
-                                <div className="flex items-center gap-1.5">
-                                    <span
-                                        className={`inline-flex items-center text-[11px] font-bold px-1.5 py-0.2 rounded ${
-                                            trxChange.isUp
-                                                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60"
-                                                : trxChange.isDown
-                                                ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60"
-                                                : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                                        }`}
-                                    >
-                                        {trxChange.isUp ? (
-                                            <ArrowUpRight className="h-3 w-3 mr-0.5 inline" />
-                                        ) : trxChange.isDown ? (
-                                            <ArrowDownRight className="h-3 w-3 mr-0.5 inline" />
-                                        ) : null}
-                                        {trxChange.formatted}
-                                    </span>
-                                    <span className="text-slate-500 dark:text-slate-400 text-[11px]">
-                                        vs lalu ({totalTransactions.last_month.toLocaleString("id-ID")} trx)
-                                    </span>
-                                </div>
-                            ) : (
-                                <span className="text-slate-500 text-[11px]">
-                                    {trxChange.formatted}
-                                </span>
-                            )}
+                        <div className="h-6 w-6 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center justify-center">
+                            <CircleDollarSign className="h-3.5 w-3.5" />
                         </div>
                     </div>
                 </div>
 
-                {/* 4. Average Transaction Value (AOV) */}
-                <div className="bg-white dark:bg-slate-900 rounded-lg p-4 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                            Rata-rata Nilai Transaksi (AOV)
-                        </span>
-                        <div className="h-8 w-8 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center border border-amber-200/60 dark:border-amber-800/60">
-                            <Receipt className="h-4 w-4" />
+                {/* 3. Total Transactions with Independent [WoW | MoM | YoY] Switcher */}
+                <div className="bg-white dark:bg-slate-900 rounded-lg p-4 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                {trxCard.label}
+                            </span>
+                            {comparisonData && renderPillSwitcher(trxPeriod, setTrxPeriod)}
+                        </div>
+
+                        <div className="mt-2.5">
+                            <div className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                                {(trxCard.value || 0).toLocaleString("id-ID")}{" "}
+                                <span className="text-sm font-normal text-slate-500">
+                                    struk
+                                </span>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="mt-2.5">
-                        <div className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                            {formatRupiah(avgTransactionValue.this_month)}
+                    <div className="mt-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
+                        <div className="flex items-center gap-1.5">
+                            {renderGrowthBadge(trxCard.growth)}
+                            <span className="text-slate-500 dark:text-slate-400 text-[11px]">
+                                vs {trxCard.previousLabel} ({trxCard.previousValue.toLocaleString("id-ID")} struk)
+                            </span>
+                        </div>
+                        <div className="h-6 w-6 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
+                            <ShoppingBag className="h-3.5 w-3.5" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* 4. Average Transaction Value (AOV) with Independent [WoW | MoM | YoY] Switcher */}
+                <div className="bg-white dark:bg-slate-900 rounded-lg p-4 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                {atvCard.label}
+                            </span>
+                            {comparisonData && renderPillSwitcher(atvPeriod, setAtvPeriod)}
                         </div>
 
-                        <div className="mt-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
-                            {avgChange.hasComparison ? (
-                                <div className="flex items-center gap-1.5">
-                                    <span
-                                        className={`inline-flex items-center text-[11px] font-bold px-1.5 py-0.2 rounded ${
-                                            avgChange.isUp
-                                                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60"
-                                                : avgChange.isDown
-                                                ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60"
-                                                : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                                        }`}
-                                    >
-                                        {avgChange.isUp ? (
-                                            <ArrowUpRight className="h-3 w-3 mr-0.5 inline" />
-                                        ) : avgChange.isDown ? (
-                                            <ArrowDownRight className="h-3 w-3 mr-0.5 inline" />
-                                        ) : null}
-                                        {avgChange.formatted}
-                                    </span>
-                                    <span className="text-slate-500 dark:text-slate-400 text-[11px]">
-                                        vs lalu ({formatCompactRupiah(avgTransactionValue.last_month)})
-                                    </span>
-                                </div>
-                            ) : (
-                                <span className="text-slate-500 text-[11px]">
-                                    {avgChange.formatted}
-                                </span>
-                            )}
+                        <div className="mt-2.5">
+                            <div className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                                {formatRupiah(atvCard.value)}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
+                        <div className="flex items-center gap-1.5">
+                            {renderGrowthBadge(atvCard.growth)}
+                            <span className="text-slate-500 dark:text-slate-400 text-[11px]">
+                                vs {atvCard.previousLabel} ({formatCompactRupiah(atvCard.previousValue)})
+                            </span>
+                        </div>
+                        <div className="h-6 w-6 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+                            <Receipt className="h-3.5 w-3.5" />
                         </div>
                     </div>
                 </div>
