@@ -7,6 +7,7 @@ use App\Models\InSupplierProductTransaction;
 use App\Models\Product;
 use App\Models\Supplier;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -219,11 +220,28 @@ class InSupplierProductTransactionController extends Controller
         ])->orderBy('created_at', 'desc')->get();
     }
 
-    public function apiGetTodayHistory()
+    public function apiGetTodayHistory(Request $request)
     {
-        return InSupplierProductTransaction::whereDate('created_at', Carbon::today())->with([
+        $range = $request->query('range', 'today');
+        $date = $request->query('date');
+
+        $query = InSupplierProductTransaction::with([
             'product:id,name',
             'supplier:id,name',
-        ])->orderBy('created_at', 'desc')->get();
+        ])->orderBy('created_at', 'desc');
+
+        if ($date && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            $query->whereDate('created_at', $date);
+        } elseif ($range === '7d') {
+            $query->where('created_at', '>=', Carbon::now()->subDays(7)->startOfDay())
+                ->limit(200);
+        } elseif ($range === '30d') {
+            $query->where('created_at', '>=', Carbon::now()->subDays(30)->startOfDay())
+                ->limit(200);
+        } else {
+            $query->whereDate('created_at', Carbon::today());
+        }
+
+        return $query->get();
     }
 }

@@ -20,9 +20,11 @@ import { Fragment, useState } from "react";
 export function HistoryRow({
     item,
     refresh,
+    showDate = false,
 }: {
     item: any;
     refresh: () => void;
+    showDate?: boolean;
 }) {
     const [reverting, setReverting] = useState(false);
 
@@ -48,10 +50,17 @@ export function HistoryRow({
         }
     };
 
-    const time = new Date(item.created_at).toLocaleTimeString("id-ID", {
+    const createdAt = new Date(item.created_at);
+    const time = createdAt.toLocaleTimeString("id-ID", {
         hour: "2-digit",
         minute: "2-digit",
     });
+    const dateLabel = showDate
+        ? createdAt.toLocaleDateString("id-ID", {
+              day: "2-digit",
+              month: "short",
+          })
+        : null;
 
     return (
         <tr className="hover:bg-muted/30 transition-colors group">
@@ -75,7 +84,7 @@ export function HistoryRow({
             </td>
             {/* Waktu */}
             <td className="px-3 py-2 whitespace-nowrap text-xs text-muted-foreground font-mono hidden sm:table-cell">
-                {time}
+                {dateLabel ? `${dateLabel} ${time}` : time}
             </td>
             {/* Aksi */}
             <td className="px-3 py-2 whitespace-nowrap">
@@ -149,14 +158,16 @@ function groupBySupplier(items: any[]) {
 export function HistoryTable({
     history,
     refresh,
+    showDate = false,
 }: {
     history: any[];
     refresh: () => void;
+    showDate?: boolean;
 }) {
     const groups = groupBySupplier(history);
 
     return (
-        <ScrollArea className="flex-1">
+        <ScrollArea className="flex-1 min-h-0">
             <table className="w-full text-sm border-collapse">
                 <thead>
                     <tr className="bg-muted/50">
@@ -200,6 +211,7 @@ export function HistoryTable({
                                         key={item.id}
                                         item={item}
                                         refresh={refresh}
+                                        showDate={showDate}
                                     />
                                 ))}
                             </Fragment>

@@ -2,6 +2,7 @@ import BarcodeCard from "@/Components/InSupplierProductTransaction/BarcodeCard";
 import ButtonWithAlert from "@/Components/InSupplierProductTransaction/ConfirmButton";
 import {
     HistoryPanel,
+    HistoryRange,
     MobileHistorySheet,
 } from "@/Components/InSupplierProductTransaction/HistoryPanel";
 import { Badge } from "@/Components/ui/badge";
@@ -48,6 +49,10 @@ export default function Index({ auth }: { auth: any }) {
     const [history, setHistory] = useState<any[]>([]);
     const [cart, setCart] = useState<any[]>([]);
     const [loadingHistory, setLoadingHistory] = useState(false);
+    const [historyRange, setHistoryRange] = useState<HistoryRange>("today");
+    const [historyDate, setHistoryDate] = useState<string>(() =>
+        new Date().toISOString().slice(0, 10),
+    );
 
     /* ─── font size ─── */
     const [fontSize, setFontSize] = useState<FontSize>(() => {
@@ -125,10 +130,17 @@ export default function Index({ auth }: { auth: any }) {
     };
 
     /* ─── API calls ─── */
-    const fetchHistory = async () => {
+    const fetchHistory = async (
+        rangeOverride: HistoryRange = historyRange,
+        dateOverride: string = historyDate,
+    ) => {
         setLoadingHistory(true);
         try {
-            const res = await axios.get(route("api.in.history"));
+            const params: Record<string, string> = { range: rangeOverride };
+            if (rangeOverride === "custom" && dateOverride) {
+                params.date = dateOverride;
+            }
+            const res = await axios.get(route("api.in.history"), { params });
             setHistory(res.data);
         } catch {
             // silent — history non-critical
@@ -136,6 +148,10 @@ export default function Index({ auth }: { auth: any }) {
             setLoadingHistory(false);
         }
     };
+
+    useEffect(() => {
+        fetchHistory(historyRange, historyDate);
+    }, [historyRange, historyDate]);
 
     const fetchProductByBarcode = async (barcode: string) => {
         try {
@@ -236,7 +252,11 @@ export default function Index({ auth }: { auth: any }) {
                     <MobileHistorySheet
                         history={history}
                         loadingHistory={loadingHistory}
-                        refresh={fetchHistory}
+                        refresh={() => fetchHistory(historyRange, historyDate)}
+                        range={historyRange}
+                        onRangeChange={setHistoryRange}
+                        customDate={historyDate}
+                        onCustomDateChange={setHistoryDate}
                     />
                 </div>
             </div>
@@ -471,11 +491,15 @@ export default function Index({ auth }: { auth: any }) {
                 {/* ════════════════════════════════════
                     RIGHT COLUMN  (history) — desktop only, mobile uses bottom sheet
                 ════════════════════════════════════ */}
-                <div className="hidden lg:flex lg:w-80 xl:w-96 shrink-0">
+                <div className="hidden lg:flex lg:w-80 xl:w-96 shrink-0 lg:h-[calc(100dvh-5.5rem)] lg:sticky lg:top-4">
                     <HistoryPanel
                         history={history}
                         loadingHistory={loadingHistory}
-                        refresh={fetchHistory}
+                        refresh={() => fetchHistory(historyRange, historyDate)}
+                        range={historyRange}
+                        onRangeChange={setHistoryRange}
+                        customDate={historyDate}
+                        onCustomDateChange={setHistoryDate}
                     />
                 </div>
             </div>
