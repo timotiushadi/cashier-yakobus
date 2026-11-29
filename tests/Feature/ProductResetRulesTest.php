@@ -420,4 +420,48 @@ class ProductResetRulesTest extends TestCase
         $this->assertFalse($res->json('has_pending_out'));
         $this->assertTrue($res->json('is_already_reset'));
     }
+
+    public function test_a_late_return_row_on_same_date_after_reset_re_enables_normal_reset(): void
+    {
+        $user = $this->actingAsAdmin();
+        $supplier = $this->makeSupplier();
+        $carryProduct = $this->makeProduct($supplier, ['is_carry_over' => true, 'stock_quantity' => 200]);
+
+        $today = now()->toDateString();
+        $this->makeReturnRow($carryProduct, 150, $today);
+        $this->reset($user)->assertOk();
+
+        // Duplicate reset without any new /out row still returns 409
+        $this->reset($user)->assertStatus(409);
+
+        // A late /out row is recorded/updated on the same return_date after the reset
+        $this->travel(5)->minutes();
+        $otherProduct = $this->makeProduct($supplier, ['is_carry_over' => true, 'stock_quantity' => 80]);
+        $this->makeReturnRow($otherProduct, 40, $today);
+
+        $statusRes = $this->actingAs($user)->get(route('backsite.product.reset-status'));
+        $statusRes->assertOk();
+        $this->assertTrue($statusRes->json('has_pending_out'));
+        $this->assertFalse($statusRes->json('is_already_reset'));
+
+        // Normal reset succeeds again and applies the new return count
+        $this->reset($user)->assertOk();
+        $this->assertSame(40, (int) $otherProduct->fresh()->stock_quantity);
+    }
+
+    public function test_get_reset_status_ignores_previous_year_return_rows(): void
+    {
+        $user = $this->actingAsAdmin();
+        $supplier = $this->makeSupplier();
+        $product = $this->makeProduct($supplier, ['is_carry_over' => true, 'stock_quantity' => 50]);
+
+        $lastYearDate = now()->subYear()->toDateString();
+        $this->makeReturnRow($product, 30, $lastYearDate);
+
+        $res = $this->actingAs($user)->get(route('backsite.product.reset-status'));
+        $res->assertOk();
+        $this->assertNull($res->json('source_return_date'));
+        $this->assertFalse($res->json('has_pending_out'));
+        $this->assertFalse($res->json('is_already_reset'));
+    }
 }
