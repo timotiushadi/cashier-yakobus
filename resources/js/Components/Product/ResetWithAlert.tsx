@@ -39,18 +39,20 @@ interface ResetWithAlertProps {
     handleReset: (payload?: {
         force_manual?: boolean;
         carry_over_adjustments?: Record<number, number>;
-    }) => Promise<void>;
+    }) => Promise<boolean>;
 }
 
 export default function ResetWithAlert({ handleReset }: ResetWithAlertProps) {
     const [open, setOpen] = useState(false);
     const [loadingStatus, setLoadingStatus] = useState(false);
+    const [fetchError, setFetchError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const [status, setStatus] = useState<ResetStatus | null>(null);
     const [adjustments, setAdjustments] = useState<Record<number, number>>({});
 
     const fetchStatus = async () => {
         setLoadingStatus(true);
+        setFetchError(null);
         try {
             const res = await axios.get(route("backsite.product.reset-status"));
             if (res.data?.status === "success") {
@@ -62,9 +64,16 @@ export default function ResetWithAlert({ handleReset }: ResetWithAlertProps) {
                     }
                 );
                 setAdjustments(initialAdjustments);
+            } else {
+                setFetchError("Respons status siklus tidak valid.");
             }
-        } catch (err) {
+        } catch (err: any) {
             console.error("Failed to fetch reset status:", err);
+            setStatus(null);
+            setFetchError(
+                err.response?.data?.message ||
+                    "Gagal memeriksa status siklus pengembalian. Silakan coba lagi."
+            );
         } finally {
             setLoadingStatus(false);
         }
@@ -88,8 +97,10 @@ export default function ResetWithAlert({ handleReset }: ResetWithAlertProps) {
     const onConfirmNormal = async () => {
         setSubmitting(true);
         try {
-            await handleReset({ force_manual: false });
-            setOpen(false);
+            const ok = await handleReset({ force_manual: false });
+            if (ok) {
+                setOpen(false);
+            }
         } finally {
             setSubmitting(false);
         }
@@ -98,11 +109,13 @@ export default function ResetWithAlert({ handleReset }: ResetWithAlertProps) {
     const onConfirmEmergency = async () => {
         setSubmitting(true);
         try {
-            await handleReset({
+            const ok = await handleReset({
                 force_manual: true,
                 carry_over_adjustments: adjustments,
             });
-            setOpen(false);
+            if (ok) {
+                setOpen(false);
+            }
         } finally {
             setSubmitting(false);
         }
@@ -127,7 +140,37 @@ export default function ResetWithAlert({ handleReset }: ResetWithAlertProps) {
                             Memeriksa status siklus pengembalian...
                         </span>
                     </div>
-                ) : status && status.has_pending_out ? (
+                ) : fetchError || !status ? (
+                    /* --- FETCH ERROR STATE --- */
+                    <>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle className="text-red-700">
+                                Gagal Memuat Status Siklus
+                            </AlertDialogTitle>
+                            <AlertDialogDescription asChild>
+                                <div className="space-y-2 text-sm text-gray-600">
+                                    <div className="rounded-md bg-red-50 border border-red-200 p-3 text-red-900 text-xs">
+                                        {fetchError ||
+                                            "Status siklus tidak dapat dimuat."}
+                                    </div>
+                                    <p className="text-xs text-muted-foreground">
+                                        Periksa koneksi atau izin akses Anda, lalu coba muat ulang status siklus.
+                                    </p>
+                                </div>
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Tutup</AlertDialogCancel>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={fetchStatus}
+                            >
+                                Coba Lagi
+                            </Button>
+                        </AlertDialogFooter>
+                    </>
+                ) : status.has_pending_out ? (
                     /* --- NORMAL RESET MODE --- */
                     <>
                         <AlertDialogHeader>
@@ -182,7 +225,7 @@ export default function ResetWithAlert({ handleReset }: ResetWithAlertProps) {
                         </AlertDialogFooter>
                     </>
                 ) : (
-                    /* --- EMERGENCY / MANUAL RESET MODE --- */
+                    /* --- EMERGENCY / MANUAL RESET MODE (No /out yet OR already reset previously) --- */
                     <>
                         <AlertDialogHeader>
                             <div className="flex items-center justify-between">
@@ -193,25 +236,37 @@ export default function ResetWithAlert({ handleReset }: ResetWithAlertProps) {
                                     variant="secondary"
                                     className="bg-amber-100 text-amber-800 border-amber-300 text-xs"
                                 >
-                                    Mode Darurat
+                                    Mode Manual
                                 </Badge>
                             </div>
                             <AlertDialogDescription asChild>
                                 <div className="space-y-3 text-sm">
-                                    <div className="rounded-md bg-amber-50 border border-amber-200 p-3 text-amber-900 text-xs space-y-1">
-                                        <p className="font-semibold">
-                                            Pengembalian Fisik Belum Dicatat di
-                                            Sistem
-                                        </p>
-                                        <p>
-                                            Transaksi pengembalian (
-                                            <code>/out</code>) untuk siklus ini
-                                            belum diinput di aplikasi. Anda dapat
-                                            menutup siklus secara manual agar
-                                            stok vendor bersih ke 0 untuk
-                                            jualan minggu ini.
-                                        </p>
-                                    </div>
+                                    {status.is_already_reset ? (
+                                        <div className="rounded-md bg-blue-50 border border-blue-200 p-3 text-blue-900 text-xs space-y-1">
+                                            <p className="font-semibold">
+                                                Siklus Terakhir ({status.source_return_date}) Sudah Pernah Direset
+                                            </p>
+                                            {status.last_reset && (
+                                                <p>
+                                                    Reset terakhir dicatat pada{" "}
+                                                    <b>{status.last_reset.created_at}</b>{" "}
+                                                    ({status.last_reset.product_count} produk).
+                                                </p>
+                                            )}
+                                            <p>
+                                                Jika pengembalian minggu terbaru dilakukan secara manual di luar sistem (<code>/out</code>) dan masih ada stok vendor yang perlu dibersihkan ke <b>0</b>, Anda tetap bisa melanjutkan dengan mode manual di bawah ini.
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <div className="rounded-md bg-amber-50 border border-amber-200 p-3 text-amber-900 text-xs space-y-1">
+                                            <p className="font-semibold">
+                                                Pengembalian Fisik Belum Dicatat di Sistem
+                                            </p>
+                                            <p>
+                                                Transaksi pengembalian (<code>/out</code>) untuk siklus ini belum diinput di aplikasi. Anda dapat menutup siklus secara manual agar stok vendor bersih ke 0 untuk jualan minggu ini.
+                                            </p>
+                                        </div>
+                                    )}
 
                                     <div className="space-y-1 text-xs text-gray-700">
                                         <p>
@@ -229,8 +284,7 @@ export default function ResetWithAlert({ handleReset }: ResetWithAlertProps) {
                                         </p>
                                     </div>
 
-                                    {status &&
-                                    status.carry_over_products?.length > 0 ? (
+                                    {status.carry_over_products?.length > 0 ? (
                                         <div className="border rounded-md max-h-48 overflow-y-auto divide-y bg-gray-50/50">
                                             <div className="grid grid-cols-12 gap-2 px-3 py-1.5 bg-gray-100 text-xs font-semibold text-gray-600">
                                                 <div className="col-span-7">
@@ -302,7 +356,7 @@ export default function ResetWithAlert({ handleReset }: ResetWithAlertProps) {
                             >
                                 {submitting
                                     ? "Memproses..."
-                                    : "Tutup Siklus Darurat"}
+                                    : "Tutup Siklus Manual"}
                             </Button>
                         </AlertDialogFooter>
                     </>

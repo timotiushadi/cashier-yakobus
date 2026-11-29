@@ -15,6 +15,7 @@ use App\Models\ProductResetBatch;
 use App\Models\ProductResetLine;
 use App\Models\Supplier;
 use App\Services\BarcodeGenerator;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -474,11 +475,50 @@ class ProductController extends Controller
      * return-cycle reset or the fallback guarded manual reset when return
      * transactions have not been recorded in the system.
      */
+    /**
+     * Resolve the current year's cycle reset state from return rows and reset batches.
+     *
+     * @return array{source_return_date: ?string, is_already_reset: bool, has_pending_out: bool}
+     */
+    private function resolveCycleResetState(int $year): array
+    {
+        $sourceReturnDate = OutSupplierProductTransaction::whereYear('return_date', $year)
+            ->max('return_date');
+
+        if ($sourceReturnDate === null) {
+            return [
+                'source_return_date' => null,
+                'is_already_reset' => false,
+                'has_pending_out' => false,
+            ];
+        }
+
+        $lastBatchForDate = ProductResetBatch::whereDate('source_return_date', $sourceReturnDate)
+            ->latest('id')
+            ->first();
+
+        $latestOutUpdatedAt = OutSupplierProductTransaction::whereDate('return_date', $sourceReturnDate)
+            ->max('updated_at');
+
+        // If a return row for this same date was added/updated after the last
+        // reset batch was created, treat it as a pending return cycle again.
+        $hasNewerOutAfterReset = $lastBatchForDate !== null
+            && $latestOutUpdatedAt !== null
+            && Carbon::parse($latestOutUpdatedAt)->gt($lastBatchForDate->created_at);
+
+        $isAlreadyReset = $lastBatchForDate !== null && ! $hasNewerOutAfterReset;
+
+        return [
+            'source_return_date' => $sourceReturnDate,
+            'is_already_reset' => $isAlreadyReset,
+            'has_pending_out' => ! $isAlreadyReset,
+        ];
+    }
+
     public function getResetStatus()
     {
         $year = now()->year;
-        $sourceReturnDate = OutSupplierProductTransaction::max('return_date');
-        $isAlreadyReset = $sourceReturnDate !== null && ProductResetBatch::whereDate('source_return_date', $sourceReturnDate)->exists();
+        $cycleState = $this->resolveCycleResetState($year);
         $lastBatch = ProductResetBatch::latest('id')->first();
 
         $carryOverProducts = Product::where('is_carry_over', true)
@@ -491,9 +531,9 @@ class ProductController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'has_pending_out' => ($sourceReturnDate !== null && ! $isAlreadyReset),
-            'source_return_date' => $sourceReturnDate,
-            'is_already_reset' => $isAlreadyReset,
+            'has_pending_out' => $cycleState['has_pending_out'],
+            'source_return_date' => $cycleState['source_return_date'],
+            'is_already_reset' => $cycleState['is_already_reset'],
             'last_reset' => $lastBatch ? [
                 'id' => $lastBatch->id,
                 'source_return_date' => $lastBatch->source_return_date?->format('Y-m-d'),
@@ -511,23 +551,19 @@ class ProductController extends Controller
 
         try {
             // The cycle the hand counts come from: the most recent return
-            // date, not "today". A reset run on Monday morning still has to
-            // read Sunday's counts.
-            $sourceReturnDate = OutSupplierProductTransaction::max('return_date');
+            // date in the active year, not "today". A reset run on Monday
+            // morning still has to read Sunday's counts.
+            $cycleState = $this->resolveCycleResetState($year);
+            $sourceReturnDate = $cycleState['source_return_date'];
 
-            if (! $isForceManual) {
-                // A second run against the same cycle would overwrite carry-over
-                // stock that has legitimately moved since (the Wednesday freezer
-                // restock), replacing a real number with a stale one.
-                // whereDate, not where: the column is cast to a date, so it is
-                // stored with a zero time component and would never match a bare
-                // Y-m-d string on equality.
-                if ($sourceReturnDate !== null && ProductResetBatch::whereDate('source_return_date', $sourceReturnDate)->exists()) {
-                    return response()->json([
-                        'status' => 'error',
-                        'message' => 'Reset untuk siklus '.$sourceReturnDate.' sudah pernah dijalankan.',
-                    ], 409);
-                }
+            if (! $isForceManual && $cycleState['is_already_reset']) {
+                // A second run against the same unchanged cycle would overwrite
+                // carry-over stock that has legitimately moved since (the
+                // Wednesday freezer restock).
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Reset untuk siklus '.$sourceReturnDate.' sudah pernah dijalankan.',
+                ], 409);
             }
 
             $carryOverAdjustments = $request->input('carry_over_adjustments', []);
