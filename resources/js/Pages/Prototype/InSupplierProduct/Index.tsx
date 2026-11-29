@@ -81,6 +81,10 @@ export default function InSupplierProductPrototype({ auth }: { auth: any }) {
     const [history, setHistory] = useState<any[]>([]);
     const [loadingHistory, setLoadingHistory] = useState(false);
     const [historySearch, setHistorySearch] = useState("");
+    const [historyRange, setHistoryRange] = useState<"today" | "7d" | "30d" | "custom">("today");
+    const [historyDate, setHistoryDate] = useState<string>(() =>
+        new Date().toISOString().slice(0, 10),
+    );
     const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
 
     // Scanner & Submission State
@@ -107,11 +111,18 @@ export default function InSupplierProductPrototype({ auth }: { auth: any }) {
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, []);
 
-    // Fetch daily history
-    const fetchHistory = async () => {
+    // Fetch history with optional period/date filter
+    const fetchHistory = async (
+        rangeOverride = historyRange,
+        dateOverride = historyDate,
+    ) => {
         setLoadingHistory(true);
         try {
-            const res = await axios.get(route("api.in.history"));
+            const params: Record<string, string> = { range: rangeOverride };
+            if (rangeOverride === "custom" && dateOverride) {
+                params.date = dateOverride;
+            }
+            const res = await axios.get(route("api.in.history"), { params });
             setHistory(res.data);
         } catch (error) {
             console.error("Gagal memuat riwayat", error);
@@ -122,8 +133,11 @@ export default function InSupplierProductPrototype({ auth }: { auth: any }) {
 
     useEffect(() => {
         refocus();
-        fetchHistory();
     }, []);
+
+    useEffect(() => {
+        fetchHistory(historyRange, historyDate);
+    }, [historyRange, historyDate]);
 
     // Auto refocus when cart becomes empty
     const prevCartLen = useRef(cart.length);
@@ -421,7 +435,38 @@ export default function InSupplierProductPrototype({ auth }: { auth: any }) {
                                                 </Badge>
                                             </SheetTitle>
                                         </SheetHeader>
-                                        <div className="p-3 border-b border-slate-200 bg-slate-50">
+                                        <div className="p-3 border-b border-slate-200 bg-slate-50 space-y-2">
+                                            <div className="grid grid-cols-4 gap-1 bg-slate-200/70 p-0.5 rounded-md">
+                                                {(
+                                                    [
+                                                        { v: "today", l: "Hari Ini" },
+                                                        { v: "7d", l: "7 Hari" },
+                                                        { v: "30d", l: "30 Hari" },
+                                                        { v: "custom", l: "Tanggal" },
+                                                    ] as const
+                                                ).map((opt) => (
+                                                    <button
+                                                        key={opt.v}
+                                                        type="button"
+                                                        onClick={() => setHistoryRange(opt.v)}
+                                                        className={`px-1.5 py-1 rounded text-[11px] font-medium transition-colors ${
+                                                            historyRange === opt.v
+                                                                ? "bg-white text-slate-900 shadow-2xs"
+                                                                : "text-slate-600 hover:text-slate-900"
+                                                        }`}
+                                                    >
+                                                        {opt.l}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            {historyRange === "custom" && (
+                                                <input
+                                                    type="date"
+                                                    value={historyDate}
+                                                    onChange={(e) => setHistoryDate(e.target.value)}
+                                                    className="w-full h-8 px-2.5 text-xs rounded-md border border-slate-300 bg-white"
+                                                />
+                                            )}
                                             <div className="relative">
                                                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                                                 <input
@@ -439,8 +484,9 @@ export default function InSupplierProductPrototype({ auth }: { auth: any }) {
                                             {renderHistoryList(
                                                 filteredHistory,
                                                 loadingHistory,
-                                                fetchHistory,
+                                                () => fetchHistory(historyRange, historyDate),
                                                 handleRevertHistory,
+                                                historyRange === "7d" || historyRange === "30d",
                                             )}
                                         </ScrollArea>
                                     </SheetContent>
@@ -855,20 +901,26 @@ export default function InSupplierProductPrototype({ auth }: { auth: any }) {
 
                         {/* RIGHT COLUMN: DESKTOP DAILY HISTORY (4 cols on lg/xl) */}
                         <div className="hidden lg:block lg:col-span-4 xl:col-span-4">
-                            <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden flex flex-col h-[calc(100vh-14rem)] sticky top-6">
+                            <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden flex flex-col h-[calc(100vh-9.5rem)] min-h-[420px] sticky top-4">
                                 {/* History Panel Header */}
-                                <div className="p-4 border-b border-slate-200 bg-slate-50/80">
-                                    <div className="flex items-center justify-between mb-2">
+                                <div className="p-4 border-b border-slate-200 bg-slate-50/80 space-y-2.5 shrink-0">
+                                    <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <History className="h-4 w-4 text-emerald-700" />
                                             <h3 className="font-bold text-sm text-slate-900">
-                                                Riwayat Setor Hari Ini
+                                                {historyRange === "today"
+                                                    ? "Riwayat Setor Hari Ini"
+                                                    : historyRange === "7d"
+                                                    ? "Riwayat 7 Hari Terakhir"
+                                                    : historyRange === "30d"
+                                                    ? "Riwayat 30 Hari Terakhir"
+                                                    : `Riwayat ${historyDate}`}
                                             </h3>
                                         </div>
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            onClick={fetchHistory}
+                                            onClick={() => fetchHistory(historyRange, historyDate)}
                                             className="h-7 w-7 text-slate-500 hover:text-slate-800"
                                             title="Perbarui Data Riwayat"
                                         >
@@ -880,10 +932,44 @@ export default function InSupplierProductPrototype({ auth }: { auth: any }) {
                                         </Button>
                                     </div>
 
-                                    <div className="flex items-center justify-between text-xs text-slate-500 mb-3">
+                                    <div className="flex items-center justify-between text-xs text-slate-500">
                                         <span>Total: <strong>{history.length}</strong> transaksi</span>
                                         <span>Fisik: <strong>{historyTotalQty}</strong> pcs</span>
                                     </div>
+
+                                    {/* Period selector */}
+                                    <div className="grid grid-cols-4 gap-1 bg-slate-200/70 p-0.5 rounded-md">
+                                        {(
+                                            [
+                                                { v: "today", l: "Hari Ini" },
+                                                { v: "7d", l: "7 Hari" },
+                                                { v: "30d", l: "30 Hari" },
+                                                { v: "custom", l: "Tanggal" },
+                                            ] as const
+                                        ).map((opt) => (
+                                            <button
+                                                key={opt.v}
+                                                type="button"
+                                                onClick={() => setHistoryRange(opt.v)}
+                                                className={`px-1.5 py-1 rounded text-[11px] font-medium transition-colors ${
+                                                    historyRange === opt.v
+                                                        ? "bg-white text-slate-900 shadow-2xs"
+                                                        : "text-slate-600 hover:text-slate-900"
+                                                }`}
+                                            >
+                                                {opt.l}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {historyRange === "custom" && (
+                                        <input
+                                            type="date"
+                                            value={historyDate}
+                                            onChange={(e) => setHistoryDate(e.target.value)}
+                                            className="w-full h-8 px-2.5 text-xs rounded-md border border-slate-300 bg-white focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                                        />
+                                    )}
 
                                     {/* Search input for history */}
                                     <div className="relative">
@@ -899,12 +985,13 @@ export default function InSupplierProductPrototype({ auth }: { auth: any }) {
                                 </div>
 
                                 {/* Scrollable History Items */}
-                                <ScrollArea className="flex-1 p-3">
+                                <ScrollArea className="flex-1 min-h-0 p-3">
                                     {renderHistoryList(
                                         filteredHistory,
                                         loadingHistory,
-                                        fetchHistory,
+                                        () => fetchHistory(historyRange, historyDate),
                                         handleRevertHistory,
+                                        historyRange === "7d" || historyRange === "30d",
                                     )}
                                 </ScrollArea>
                             </div>
@@ -924,6 +1011,7 @@ function renderHistoryList(
     loading: boolean,
     onRefresh: () => void,
     onRevert: (id: number) => void,
+    showDate = false,
 ) {
     if (loading) {
         return (
@@ -950,12 +1038,20 @@ function renderHistoryList(
     return (
         <div className="space-y-2.5">
             {items.map((item) => {
-                const time = item.created_at
-                    ? new Date(item.created_at).toLocaleTimeString("id-ID", {
+                const createdAt = item.created_at ? new Date(item.created_at) : null;
+                const time = createdAt
+                    ? createdAt.toLocaleTimeString("id-ID", {
                           hour: "2-digit",
                           minute: "2-digit",
                       })
                     : "-";
+                const dateStr =
+                    showDate && createdAt
+                        ? createdAt.toLocaleDateString("id-ID", {
+                              day: "2-digit",
+                              month: "short",
+                          })
+                        : null;
 
                 return (
                     <div
@@ -967,7 +1063,7 @@ function renderHistoryList(
                                 <div className="flex items-center gap-1.5 mb-1">
                                     <span className="inline-flex items-center gap-1 font-mono text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-medium">
                                         <Clock className="h-2.5 w-2.5" />
-                                        {time}
+                                        {dateStr ? `${dateStr} ${time}` : time}
                                     </span>
                                     <span className="text-xs font-semibold text-slate-800 truncate">
                                         {item.supplier?.name || "Vendor"}
