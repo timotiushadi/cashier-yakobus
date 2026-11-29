@@ -30,9 +30,17 @@ export default function Dashboard({ auth }: PageProps) {
         <AuthenticatedLayout
             user={auth.user}
             header={
-                <h2 className="font-semibold text-xl text-gray-800 leading-tight">
-                    Dashboard
-                </h2>
+                <div className="flex items-center justify-between">
+                    <h2 className="font-semibold text-xl text-gray-800 leading-tight">
+                        Dashboard
+                    </h2>
+                    <a
+                        href={route("prototype.dashboard")}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors cursor-pointer"
+                    >
+                        <span>Lihat Prototipe UI V2</span>
+                    </a>
+                </div>
             }
         >
             <Head title="Dashboard" />
