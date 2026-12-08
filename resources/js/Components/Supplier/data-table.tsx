@@ -110,6 +110,13 @@ export function DataTable<TData, TValue>({
                         </Link>
                     )}
                     {can("supplier_create") && (
+                        <Link href={route("backsite.supplier.bulk.index")}>
+                            <Button variant="outline">
+                                Bulk Input Vendor
+                            </Button>
+                        </Link>
+                    )}
+                    {can("supplier_create") && (
                         <Link href={route("backsite.supplier.import.index")}>
                             <Button variant="outline">
                                 Import Menu (Excel)

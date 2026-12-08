@@ -61,7 +61,16 @@ type VendorGroup = {
 
 type Category = { id: number; name: string };
 
-export default function ImportMenu({ auth }) {
+export default function ImportMenu({
+    auth,
+    currentYear = new Date().getFullYear(),
+    defaultTargetYear = new Date().getFullYear(),
+}: {
+    auth: any;
+    currentYear?: number;
+    defaultTargetYear?: number;
+}) {
+    const [targetYear, setTargetYear] = useState<number>(defaultTargetYear);
     const [file, setFile] = useState<File | null>(null);
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -86,6 +95,7 @@ export default function ImportMenu({ auth }) {
         try {
             const formData = new FormData();
             formData.append("file", file);
+            formData.append("year", String(targetYear));
 
             const response = await axios.post(
                 route("backsite.supplier.import.preview"),
@@ -250,20 +260,39 @@ export default function ImportMenu({ auth }) {
             <Head title="Import Menu" />
             <div className="my-4 mx-auto px-4 max-w-6xl">
                 <div className="bg-white overflow-hidden shadow-sm rounded-lg p-4 space-y-4">
-                    <div className="border border-blue-200 bg-blue-50 rounded-md p-3 flex items-center justify-between">
-                        <p className="text-sm text-blue-800">
+                    <div className="border border-blue-200 bg-blue-50 rounded-md p-3 flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-blue-800 flex-1 min-w-[240px]">
                             Unduh template dulu — nama vendor &amp; menu yang
-                            sudah ada di sistem otomatis terisi (tinggal ubah
-                            kolom harga), dan kolom vendor/jenis punya
+                            sudah ada di sistem pada tahun terpilih otomatis terisi, dan kolom vendor/jenis punya
                             dropdown supaya tidak salah ketik.
                         </p>
-                        <a
-                            href={route("backsite.supplier.import.template")}
-                        >
-                            <Button variant="outline" size="sm">
-                                Download Template
-                            </Button>
-                        </a>
+                        <div className="flex items-center gap-2">
+                            <Select
+                                value={String(targetYear)}
+                                onValueChange={(val) => setTargetYear(Number(val))}
+                            >
+                                <SelectTrigger className="w-36 h-9 bg-white">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value={String(currentYear)}>
+                                        {currentYear} (Tahun Ini)
+                                    </SelectItem>
+                                    <SelectItem value={String(currentYear + 1)}>
+                                        {currentYear + 1} (Tahun Depan)
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <a
+                                href={route("backsite.supplier.import.template", {
+                                    year: targetYear,
+                                })}
+                            >
+                                <Button variant="outline" size="sm">
+                                    Download Template {targetYear}
+                                </Button>
+                            </a>
+                        </div>
                     </div>
 
                     <div className="flex items-end gap-4">

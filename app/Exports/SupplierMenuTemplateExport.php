@@ -24,11 +24,17 @@ use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 class SupplierMenuTemplateExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithEvents
 {
     private const EXTRA_ROWS = 30;
+    private int $year;
+
+    public function __construct(?int $year = null)
+    {
+        $this->year = $year ?? now()->year;
+    }
 
     public function collection()
     {
         return Product::with(['supplier', 'product_category'])
-            ->whereHas('supplier', fn ($query) => $query->where('year', now()->year))
+            ->whereHas('supplier', fn ($query) => $query->where('year', $this->year))
             ->get()
             ->sortBy(fn ($product) => sprintf('%05d-%s', $product->supplier->no ?? 0, $product->name))
             ->values();
@@ -64,7 +70,7 @@ class SupplierMenuTemplateExport implements FromCollection, WithHeadings, WithMa
                 $refSheet = $spreadsheet->createSheet();
                 $refSheet->setTitle('Referensi');
 
-                $supplierNames = Supplier::where('year', now()->year)->orderBy('name')->pluck('name')->unique()->values();
+                $supplierNames = Supplier::where('year', $this->year)->orderBy('name')->pluck('name')->unique()->values();
                 $categoryNames = ProductCategory::orderBy('name')->pluck('name')->values();
 
                 foreach ($supplierNames as $i => $name) {

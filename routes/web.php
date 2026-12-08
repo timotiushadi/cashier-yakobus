@@ -4,6 +4,7 @@ use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\InSupplierProductTransactionController;
 use App\Http\Controllers\OutSupplierProductTransactionController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\ProductBulkController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductSellingTransactionController;
 use App\Http\Controllers\ProductSellingTransactionPageController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SellingSessionController;
 use App\Http\Controllers\SellingTransactionController;
+use App\Http\Controllers\SupplierBulkController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierMenuImportController;
 use App\Http\Controllers\UserController;
@@ -103,6 +105,11 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
         Route::get('/', [ProductController::class, 'index'])->name('index')->middleware('can:product_access');
         Route::get('/create', [ProductController::class, 'create'])->name('create')->middleware('can:product_access');
         Route::post('/store', [ProductController::class, 'store'])->name('store')->middleware('can:product_create');
+        Route::prefix('/bulk')->name('bulk.')->middleware('can:product_create')->group(function () {
+            Route::get('/', [ProductBulkController::class, 'index'])->name('index');
+            Route::get('/source-products', [ProductBulkController::class, 'sourceProducts'])->name('source-products');
+            Route::post('/store', [ProductBulkController::class, 'store'])->name('store');
+        });
         Route::get('/edit/{id}', [ProductController::class, 'edit'])->name('edit')->middleware('can:product_access');
         Route::patch('/update/{id}', [ProductController::class, 'update'])->name('update')->middleware('can:product_update');
         Route::delete('/delete/{id}', [ProductController::class, 'delete'])->name('delete')->middleware('can:product_delete');
@@ -175,6 +182,13 @@ Route::prefix('/backsite')->name('backsite.')->middleware(['auth', 'verified'])-
             Route::get('/template', [SupplierMenuImportController::class, 'downloadTemplate'])->name('template')->middleware('can:supplier_create');
             Route::post('/preview', [SupplierMenuImportController::class, 'preview'])->name('preview')->middleware('can:supplier_create');
             Route::post('/commit', [SupplierMenuImportController::class, 'commit'])->name('commit')->middleware('can:supplier_create');
+        });
+        Route::prefix('/bulk')->name('bulk.')->middleware('can:supplier_create')->group(function () {
+            Route::get('/', [SupplierBulkController::class, 'index'])->name('index');
+            Route::get('/source-suppliers', [SupplierBulkController::class, 'sourceSuppliers'])->name('source-suppliers');
+            Route::get('/template', [SupplierBulkController::class, 'downloadTemplate'])->name('template');
+            Route::post('/preview', [SupplierBulkController::class, 'preview'])->name('preview');
+            Route::post('/store', [SupplierBulkController::class, 'store'])->name('store');
         });
     });
 

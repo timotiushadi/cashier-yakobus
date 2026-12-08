@@ -340,6 +340,39 @@ export const columns = (
                                         Barcode (Harga Periode Depan)
                                     </DropdownMenuItem>
                                 </a>
+                                <a
+                                    className="w-full"
+                                    href={route(
+                                        "backsite.product.print.barcode.fixed",
+                                        {
+                                            id: product.id,
+                                            format: "QRCODE",
+                                            layout: "qr_square",
+                                        },
+                                    )}
+                                    target="_blank"
+                                >
+                                    <DropdownMenuItem>
+                                        QR Kotak
+                                    </DropdownMenuItem>
+                                </a>
+                                <a
+                                    className="w-full"
+                                    href={route(
+                                        "backsite.product.print.barcode.fixed",
+                                        {
+                                            id: product.id,
+                                            for_next_period: 1,
+                                            format: "QRCODE",
+                                            layout: "qr_square",
+                                        },
+                                    )}
+                                    target="_blank"
+                                >
+                                    <DropdownMenuItem>
+                                        QR Kotak (Harga Periode Depan)
+                                    </DropdownMenuItem>
+                                </a>
                                 <DropdownMenuSeparator />
                             </>
                         )}

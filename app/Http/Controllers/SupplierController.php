@@ -432,9 +432,9 @@ class SupplierController extends Controller
     public function apiAvailableNumbers(Request $request)
     {
         $year = (int) $request->query('year', now()->year);
+        $maxNo = Supplier::maxNoForYear($year);
 
-        // supplier.no ranges from 1-100, scoped per year
-        $allNumbers = range(1, 100);
+        $allNumbers = range(1, $maxNo);
 
         // Get all supplier numbers already used for the requested year
         $usedNumbers = Supplier::where('year', $year)->pluck('no')->toArray();
@@ -444,6 +444,7 @@ class SupplierController extends Controller
 
         return response()->json([
             'year' => $year,
+            'max_no' => $maxNo,
             'numbers' => $available,
         ]);
     }
