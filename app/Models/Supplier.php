@@ -30,6 +30,14 @@ class Supplier extends Model
         'is_active' => 'boolean',
     ];
 
+    /**
+     * Maximum vendor number allowed for a given year (150 starting from 2027, 100 before).
+     */
+    public static function maxNoForYear(int $year): int
+    {
+        return $year >= 2027 ? 150 : 100;
+    }
+
     protected $date = [
         'created_at',
         'updated_at'

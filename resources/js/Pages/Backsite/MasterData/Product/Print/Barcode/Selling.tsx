@@ -1,7 +1,12 @@
+import {
+    QrStickerSize,
+    SquareQrGrid,
+    SquareQrSizeSelector,
+} from "@/Components/Barcode/SquareQrSticker";
 import { saveAs } from "file-saver";
 import * as htmlToImage from "html-to-image";
 import JSZip from "jszip";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import "../../../../../../../css/custom/all-related-product.css";
 
 type Product = {
@@ -19,9 +24,20 @@ type Barcodes = {
 interface SellingProps {
     barcodes: Barcodes;
     month: string;
+    format?: string;
+    layout?: string;
 }
 
-export default function Selling({ barcodes, month }: SellingProps) {
+export default function Selling({
+    barcodes,
+    month,
+    format = "QRCODE",
+    layout = "qr_square",
+}: SellingProps) {
+    const [qrSize, setQrSize] = useState<QrStickerSize>("2");
+    const [useSquareQr, setUseSquareQr] = useState<boolean>(
+        layout === "qr_square" || format === "QRCODE",
+    );
     console.log(barcodes);
     const formatRupiah = (number) => {
         return `${parseInt(number, 10).toLocaleString("id-ID")},-`;
@@ -169,7 +185,7 @@ export default function Selling({ barcodes, month }: SellingProps) {
 
     return (
         <>
-            <div className="flex space-x-4 no-print">
+            <div className="flex flex-wrap items-center gap-3 mb-3 no-print">
                 <button
                     onClick={handlePrint}
                     className="bg-blue-500 text-white px-4 py-2 rounded-md"
@@ -194,7 +210,45 @@ export default function Selling({ barcodes, month }: SellingProps) {
                 >
                     Export All as ZIP
                 </button>
+                {format === "QRCODE" && (
+                    <button
+                        type="button"
+                        onClick={() => setUseSquareQr((v) => !v)}
+                        className="bg-slate-700 text-white px-3 py-2 rounded-md text-xs"
+                    >
+                        {useSquareQr ? "Mode Klasik" : "Mode QR Kotak"}
+                    </button>
+                )}
+                {useSquareQr && (
+                    <SquareQrSizeSelector size={qrSize} onChange={setQrSize} />
+                )}
             </div>
+            {useSquareQr ? (
+                <div className="w-full bg-white">
+                    {barcodes &&
+                        typeof barcodes === "object" &&
+                        Object.entries(barcodes).map(([supplierId, products]) => (
+                            <div key={supplierId} className="w-full">
+                                <SquareQrGrid
+                                    size={qrSize}
+                                    items={
+                                        Array.isArray(products)
+                                            ? products.map((product) => ({
+                                                  qrImage: product.barcode_image,
+                                                  price: product.selling_price,
+                                                  supplierNo:
+                                                      product.supplier_no ??
+                                                      supplierId,
+                                                  barcode: product.barcode,
+                                                  productName: product.product,
+                                              }))
+                                            : []
+                                    }
+                                />
+                            </div>
+                        ))}
+                </div>
+            ) : (
             <div
                 className="container supplier-container flex flex-col justify-start bg-white mx-auto [width:210mm] [min-height:297mm]
                         print:page-break-before-always print:page-break-after-always"
@@ -265,6 +319,7 @@ export default function Selling({ barcodes, month }: SellingProps) {
                         ),
                     )}
             </div>
+            )}
         </>
     );
 }

@@ -10,6 +10,7 @@ use App\Models\Supplier;
 use App\Services\BarcodeGenerator;
 use App\Http\Requests\SupplierMenuImportRequest;
 use App\Http\Requests\SupplierMenuImportCommitRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -20,27 +21,32 @@ class SupplierMenuImportController extends Controller
 {
     public function index()
     {
-        return Inertia::render('Backsite/MasterData/Supplier/ImportMenu');
+        return Inertia::render('Backsite/MasterData/Supplier/ImportMenu', [
+            'currentYear' => now()->year,
+            'defaultTargetYear' => now()->year,
+        ]);
     }
 
-    public function downloadTemplate()
+    public function downloadTemplate(Request $request)
     {
+        $year = (int) $request->query('year', now()->year);
+
         return Excel::download(
-            new SupplierMenuTemplateExport(),
-            'Template Import Menu.xlsx'
+            new SupplierMenuTemplateExport($year),
+            "Template Import Menu {$year}.xlsx"
         );
     }
 
     public function preview(SupplierMenuImportRequest $request)
     {
         try {
+            $year = (int) $request->input('year', now()->year);
             $sheets = Excel::toCollection(new SupplierMenuImport, $request->file('file'));
             $rows = $sheets->first() ?? collect();
 
-            // Matching is scoped to the current year's suppliers - "no" is only
-            // guaranteed unique within a year, and the template only ever
-            // offers this year's vendors.
-            $suppliers = Supplier::where('year', now()->year)->get(['id', 'no', 'name']);
+            // Matching is scoped to the selected year's suppliers - "no" is only
+            // guaranteed unique within a year.
+            $suppliers = Supplier::where('year', $year)->get(['id', 'no', 'name']);
             $categories = ProductCategory::all(['id', 'name']);
 
             $suppliersByNo = $suppliers->keyBy('no');

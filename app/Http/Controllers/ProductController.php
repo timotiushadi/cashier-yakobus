@@ -264,11 +264,16 @@ class ProductController extends Controller
                 $id->selling_price = $id->next_selling_price;
             }
 
+            $format = in_array($request->input('format'), ['QRCODE', 'C128'], true)
+                ? $request->input('format')
+                : 'C128';
+            $layout = $request->input('layout', $format === 'QRCODE' ? 'qr_square' : 'classic');
+
             $barcodes = [];
 
             try {
                 // Generate PNG once, since it's identical for every copy
-                $barcodeImage = (new DNS1D)->getBarcodePNG($id->barcode, 'C128');
+                $barcodeImage = $this->generateBarcodeImage($id->barcode, $format);
 
                 // Populate array with the same image
                 for ($i = 1; $i <= $id->barcode_quota; $i++) {
@@ -282,6 +287,8 @@ class ProductController extends Controller
             return Inertia::render('Backsite/MasterData/Product/Print/Barcode/Multi', [
                 'product' => $id,
                 'barcodes' => $barcodes,
+                'format' => $format,
+                'layout' => $layout,
             ]);
         } catch (\Throwable $e) {
             Log::error("Error in printBarcodeFixedQuantity for product ID {$id->id}: {$e->getMessage()}");
@@ -332,11 +339,14 @@ class ProductController extends Controller
                 $id->selling_price = $id->next_selling_price;
             }
 
+            $format = $validated['format'] ?? 'QRCODE';
+            $layout = $request->input('layout', $format === 'QRCODE' ? 'qr_square' : 'classic');
+
             $barcodes = [];
 
             try {
                 // Generate PNG once, since it's identical for every copy
-                $barcodeImage = $this->generateBarcodeImage($id->barcode, $validated['format'] ?? 'QRCODE');
+                $barcodeImage = $this->generateBarcodeImage($id->barcode, $format);
 
                 // Populate array with the same image
                 for ($i = 1; $i <= $validated['count']; $i++) {
@@ -350,6 +360,8 @@ class ProductController extends Controller
             return Inertia::render('Backsite/MasterData/Product/Print/Barcode/Multi', [
                 'product' => $id,
                 'barcodes' => $barcodes,
+                'format' => $format,
+                'layout' => $layout,
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             Log::warning("Validation failed for printMultiBarcode: {$e->getMessage()}");
@@ -778,9 +790,13 @@ class ProductController extends Controller
             }
         }
 
+        $layout = $request->input('layout', $format === 'QRCODE' ? 'qr_square' : 'classic');
+
         return Inertia::render('Backsite/MasterData/Product/Print/Barcode/Selling', [
             'barcodes' => $barcodes,
             'month' => $month,
+            'format' => $format,
+            'layout' => $layout,
         ]);
     }
 

@@ -330,6 +330,20 @@ export function DataTable<TData, TValue>({
             </div>
             <div className="flex justify-between mt-2 gap-2">
                 <div className="flex flex-row gap-2 items-center overflow-x-auto">
+                    {can("product_create") && (
+                        <Link href={route("backsite.product.bulk.index")}>
+                            <Button variant="outline" size="sm">
+                                Bulk Input Produk
+                            </Button>
+                        </Link>
+                    )}
+                    {can("supplier_create") && (
+                        <Link href={route("backsite.supplier.import.index")}>
+                            <Button variant="outline" size="sm">
+                                Import Menu (Excel)
+                            </Button>
+                        </Link>
+                    )}
                     {can("product_print_barcode") && <BarcodeSellingDialog />}
                     {can("product_sell_all") && (
                         <Button
