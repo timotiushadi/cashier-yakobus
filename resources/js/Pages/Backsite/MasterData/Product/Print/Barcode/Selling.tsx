@@ -36,11 +36,17 @@ const safeName = (value: string) =>
         .replace(/\s+/g, " ")
         .trim();
 
-// "<Nama Supplier>_<No>"; falls back to the id when the name is missing.
+// "JOHN  doe-shop" -> "John Doe-Shop"
+const toTitleCase = (value: string) =>
+    value
+        .toLowerCase()
+        .replace(/(^|[\s-])(\p{L})/gu, (_, sep, ch) => sep + ch.toUpperCase());
+
+// "<No>_<Nama Supplier>"; falls back to the number alone when the name is missing.
 const supplierLabel = (products: Product[], supplierId: string) => {
     const no = products[0]?.supplier_no ?? supplierId;
-    const name = safeName(products[0]?.supplier_name ?? "");
-    return name ? `${name}_${no}` : `Supplier_${no}`;
+    const name = toTitleCase(safeName(products[0]?.supplier_name ?? ""));
+    return name ? `${no}_${name}` : `${no}`;
 };
 
 // Each product repeats barcode_quota times, so names collide inside a folder.
