@@ -1,4 +1,9 @@
-import React from "react";
+import React, { useEffect } from "react";
+import {
+    getStickerFontCss,
+    STICKER_FONT_FAMILY,
+    STICKER_FONT_WEIGHT,
+} from "./stickerFont";
 
 export type QrStickerSize = "1.5" | "2" | "3" | "4";
 
@@ -10,10 +15,10 @@ export const QR_STICKER_SIZES: {
     fontPt: number;
     padMm: number;
 }[] = [
-    { value: "1.5", label: "1.5 × 1.5 cm", boxCm: 1.5, qrMm: 7.5, fontPt: 4.5, padMm: 0.5 },
-    { value: "2", label: "2 × 2 cm", boxCm: 2, qrMm: 10.5, fontPt: 5.5, padMm: 0.8 },
-    { value: "3", label: "3 × 3 cm", boxCm: 3, qrMm: 16.5, fontPt: 7, padMm: 1.2 },
-    { value: "4", label: "4 × 4 cm", boxCm: 4, qrMm: 23, fontPt: 8.5, padMm: 1.5 },
+    { value: "1.5", label: "1.5 × 1.5 cm", boxCm: 1.5, qrMm: 7.5, fontPt: 5.5, padMm: 0.5 },
+    { value: "2", label: "2 × 2 cm", boxCm: 2, qrMm: 10.5, fontPt: 7, padMm: 0.8 },
+    { value: "3", label: "3 × 3 cm", boxCm: 3, qrMm: 16.5, fontPt: 9.5, padMm: 1.2 },
+    { value: "4", label: "4 × 4 cm", boxCm: 4, qrMm: 23, fontPt: 12, padMm: 1.5 },
 ];
 
 export interface QrStickerItem {
@@ -65,10 +70,15 @@ export function SquareQrSizeSelector({ size, onChange }: SquareQrSizeSelectorPro
 interface SquareQrGridProps {
     items: QrStickerItem[];
     size: QrStickerSize;
+    registerRef?: (index: number, el: HTMLDivElement | null) => void;
 }
 
-export function SquareQrGrid({ items, size }: SquareQrGridProps) {
+export function SquareQrGrid({ items, size, registerRef }: SquareQrGridProps) {
     const cfg = QR_STICKER_SIZES.find((s) => s.value === size) ?? QR_STICKER_SIZES[1];
+
+    useEffect(() => {
+        void getStickerFontCss();
+    }, []);
 
     return (
         <div
@@ -83,12 +93,15 @@ export function SquareQrGrid({ items, size }: SquareQrGridProps) {
             {items.map((item, idx) => (
                 <div
                     key={idx}
+                    ref={(el) => registerRef?.(idx, el)}
                     style={{
                         width: `${cfg.boxCm}cm`,
                         height: `${cfg.boxCm}cm`,
                         padding: `${cfg.padMm}mm`,
+                        fontFamily: STICKER_FONT_FAMILY,
+                        color: "#000000",
                         fontSize: `${cfg.fontPt}pt`,
-                        lineHeight: 1.05,
+                        lineHeight: 1.1,
                         boxSizing: "border-box",
                         margin: 0,
                         border: "0.25pt solid #cbd5e1",
@@ -101,21 +114,40 @@ export function SquareQrGrid({ items, size }: SquareQrGridProps) {
                         breakInside: "avoid",
                     }}
                 >
-                    {/* Top corners: Harga (left) & No Vendor (right) */}
+                    {/* Top: Nama Produk (left) & No Vendor, framed (right) */}
                     <div
                         style={{
                             display: "flex",
                             justifyContent: "space-between",
                             alignItems: "flex-start",
+                            gap: "1px",
                             width: "100%",
-                            fontWeight: 700,
+                            fontWeight: STICKER_FONT_WEIGHT,
                         }}
                     >
-                        <span style={{ whiteSpace: "nowrap" }}>
-                            {formatShortPrice(item.price)}
+                        <span
+                            style={{
+                                flex: 1,
+                                minWidth: 0,
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                            }}
+                            title={item.productName}
+                        >
+                            {item.productName}
                         </span>
-                        <span style={{ whiteSpace: "nowrap" }}>
-                            No.{item.supplierNo}
+                        <span
+                            style={{
+                                flexShrink: 0,
+                                whiteSpace: "nowrap",
+                                border: "0.75pt solid #000000",
+                                borderRadius: "0.6mm",
+                                padding: `0 ${cfg.padMm}mm`,
+                                lineHeight: 1.2,
+                            }}
+                        >
+                            {item.supplierNo}
                         </span>
                     </div>
 
@@ -141,7 +173,7 @@ export function SquareQrGrid({ items, size }: SquareQrGridProps) {
                         />
                     </div>
 
-                    {/* Bottom corners: Kode Barcode (left) & Nama Produk (right) */}
+                    {/* Bottom: Kode Barcode (left) & Harga (right) */}
                     <div
                         style={{
                             display: "flex",
@@ -149,23 +181,28 @@ export function SquareQrGrid({ items, size }: SquareQrGridProps) {
                             alignItems: "flex-end",
                             gap: "1px",
                             width: "100%",
-                            fontWeight: 600,
+                            fontWeight: STICKER_FONT_WEIGHT,
                         }}
                     >
-                        <span style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
+                        <span
+                            style={{
+                                flex: 1,
+                                minWidth: 0,
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                            }}
+                        >
                             {item.barcode}
                         </span>
                         <span
                             style={{
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
+                                flexShrink: 0,
                                 whiteSpace: "nowrap",
-                                textAlign: "right",
-                                maxWidth: "60%",
+                                fontWeight: STICKER_FONT_WEIGHT,
                             }}
-                            title={item.productName}
                         >
-                            {item.productName}
+                            {formatShortPrice(item.price)}
                         </span>
                     </div>
                 </div>
