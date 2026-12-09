@@ -26,6 +26,8 @@ use Milon\Barcode\DNS2D;
 
 class ProductController extends Controller
 {
+    private const QR_MODULE_PX = 12;
+
     public function index(): Response
     {
         return Inertia::render('Backsite/MasterData/Product/Index');
@@ -316,7 +318,11 @@ class ProductController extends Controller
 
         return (new DNS2D)->getBarcodePNG(
             $barcode,
-            $qrErrorCorrection ? "QRCODE,{$qrErrorCorrection}" : 'QRCODE'
+            $qrErrorCorrection ? "QRCODE,{$qrErrorCorrection}" : 'QRCODE',
+            // Pixels per QR module (library default is 3, which looks blurry
+            // once scaled up to a 4x4 cm sticker or a 300 dpi PNG export).
+            self::QR_MODULE_PX,
+            self::QR_MODULE_PX
         );
     }
 

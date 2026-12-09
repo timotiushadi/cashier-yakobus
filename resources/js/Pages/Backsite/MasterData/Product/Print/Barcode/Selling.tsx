@@ -1,3 +1,4 @@
+import { getStickerFontCss } from "@/Components/Barcode/stickerFont";
 import {
     QrStickerSize,
     SquareQrGrid,
@@ -15,6 +16,7 @@ type Product = {
     barcode: string;
     barcode_image: string;
     supplier_no: string;
+    supplier_name?: string;
 };
 
 type Barcodes = {
@@ -27,6 +29,28 @@ interface SellingProps {
     format?: string;
     layout?: string;
 }
+
+const safeName = (value: string) =>
+    String(value ?? "")
+        .replace(/[\\/:*?"<>|]/g, "-")
+        .replace(/\s+/g, " ")
+        .trim();
+
+// "<Nama Supplier>_<No>"; falls back to the id when the name is missing.
+const supplierLabel = (products: Product[], supplierId: string) => {
+    const no = products[0]?.supplier_no ?? supplierId;
+    const name = safeName(products[0]?.supplier_name ?? "");
+    return name ? `${name}_${no}` : `Supplier_${no}`;
+};
+
+// Each product repeats barcode_quota times, so names collide inside a folder.
+// First file keeps the plain name, later ones get _2, _3, ...
+const uniqueFileName = (used: Map<string, number>, base: string) => {
+    const key = safeName(base) || "barcode";
+    const n = (used.get(key) ?? 0) + 1;
+    used.set(key, n);
+    return n === 1 ? `${key}.png` : `${key}_${n}.png`;
+};
 
 export default function Selling({
     barcodes,
@@ -50,6 +74,8 @@ export default function Selling({
     const exportBarcodesAsPng = async () => {
         if (!barcodes) return;
 
+        const fontEmbedCSS = await getStickerFontCss();
+
         for (const [supplierId, products] of Object.entries(barcodes)) {
             for (let i = 0; i < products.length; i++) {
                 const refKey = `${supplierId}-${i}`;
@@ -60,6 +86,7 @@ export default function Selling({
                     const dataUrl = await htmlToImage.toPng(node, {
                         quality: 1, // Max image quality
                         pixelRatio: 10, // 3x DPI for sharp results
+                        fontEmbedCSS,
                         backgroundColor: "#ffffff",
                         cacheBust: true,
                         skipFonts: true,
@@ -84,11 +111,13 @@ export default function Selling({
         if (!barcodes) return;
 
         await document.fonts.ready; // ensure fonts like Roboto are loaded
+        const fontEmbedCSS = await getStickerFontCss();
 
         for (const [supplierId, products] of Object.entries(barcodes)) {
             const zip = new JSZip();
-            const supplierNo = products[0]?.supplier_no ?? supplierId;
-            const folder = zip.folder(`Supplier_${supplierNo}`);
+            const label = supplierLabel(products, supplierId);
+            const folder = zip.folder(label);
+            const usedNames = new Map<string, number>();
 
             for (let i = 0; i < products.length; i++) {
                 const refKey = `${supplierId}-${i}`;
@@ -98,7 +127,8 @@ export default function Selling({
                 try {
                     const dataUrl = await htmlToImage.toPng(node, {
                         quality: 1,
-                        pixelRatio: 3,
+                        pixelRatio: 5,
+                        fontEmbedCSS,
                         backgroundColor: "#ffffff",
                         cacheBust: true,
                         skipFonts: true,
@@ -106,7 +136,7 @@ export default function Selling({
 
                     // Convert base64 to Blob and add to ZIP
                     const base64Data = dataUrl.split(",")[1];
-                    folder.file(`${products[i].product}.png`, base64Data, {
+                    folder.file(uniqueFileName(usedNames, products[i].product), base64Data, {
                         base64: true,
                     });
 
@@ -122,7 +152,7 @@ export default function Selling({
 
             // Generate and download ZIP for this supplier
             const content = await zip.generateAsync({ type: "blob" });
-            saveAs(content, `Supplier_${supplierId}_${month}.zip`);
+            saveAs(content, `${label}_${month}.zip`);
         }
     };
 
@@ -131,13 +161,14 @@ export default function Selling({
         if (!barcodes) return;
 
         await document.fonts.ready; // Wait until Roboto is loaded
+        const fontEmbedCSS = await getStickerFontCss();
 
         const zip = new JSZip();
 
         for (const [supplierId, products] of Object.entries(barcodes)) {
-            const supplierNo = products[0]?.supplier_no ?? supplierId;
-            const folder = zip.folder(`Supplier_${supplierNo}`);
-            console.log("Product:", products);
+            const label = supplierLabel(products, supplierId);
+            const folder = zip.folder(label);
+            const usedNames = new Map<string, number>();
 
             for (let i = 0; i < products.length; i++) {
                 const refKey = `${supplierId}-${i}`;
@@ -147,7 +178,8 @@ export default function Selling({
                 try {
                     const dataUrl = await htmlToImage.toPng(node, {
                         quality: 1,
-                        pixelRatio: 3,
+                        pixelRatio: 5,
+                        fontEmbedCSS,
                         backgroundColor: "#ffffff",
                         cacheBust: true,
                         skipFonts: true, // ✅ prevents Roboto CORS issue
@@ -155,7 +187,7 @@ export default function Selling({
 
                     // Convert base64 to binary and add to ZIP
                     const base64Data = dataUrl.split(",")[1];
-                    folder.file(`${products[i].product}.png`, base64Data, {
+                    folder.file(uniqueFileName(usedNames, products[i].product), base64Data, {
                         base64: true,
                     });
 
@@ -231,6 +263,11 @@ export default function Selling({
                             <div key={supplierId} className="w-full">
                                 <SquareQrGrid
                                     size={qrSize}
+                                    registerRef={(idx, el) => {
+                                        productRefs.current[
+                                            `${supplierId}-${idx}`
+                                        ] = el;
+                                    }}
                                     items={
                                         Array.isArray(products)
                                             ? products.map((product) => ({
