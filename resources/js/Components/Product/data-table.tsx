@@ -32,20 +32,24 @@ import {
     SelectValue,
 } from "../ui/select";
 import ActivateNewPeriodAlert from "./ActivateNewPeriodAlert";
+import { isSelling } from "./columns";
 import BarcodeSellingDialog from "./BarcodeSellingDialog";
 import ResetWithAlert from "./ResetWithAlert";
+import SellingHeader, { BulkSellingPayload } from "./SellingHeader";
 import YearFilterButtons from "./YearFilterButton";
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
     data: TData[];
     onRefresh: () => void;
+    onRowClick?: (row: TData) => void;
 }
 
 export function DataTable<TData, TValue>({
     columns,
     data,
     onRefresh,
+    onRowClick,
 }: DataTableProps<TData, TValue>) {
     const { can } = usePermission();
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -53,25 +57,14 @@ export function DataTable<TData, TValue>({
     const [yearFilter, setYearFilter] = useState<number | null>(null);
     const [globalFilter, setGlobalFilter] = useState("");
 
+    const getSupplierYear = (item: any) =>
+        Number(item.supplier?.year) || null;
+
     const filteredData = React.useMemo(() => {
         if (!yearFilter) return data;
 
-        return data.filter((item: any) => {
-            const barcode = item.barcode?.toString() || "";
-            const yearDigits = barcode.slice(1, 3);
-            const year = parseInt(`20${yearDigits}`, 10);
-            return year === yearFilter;
-        });
+        return data.filter((item) => getSupplierYear(item) === yearFilter);
     }, [data, yearFilter]);
-
-    const extractYearFromBarcode = (barcode: string | undefined) => {
-        if (!barcode) return null;
-
-        const yearDigits = barcode.toString().slice(1, 3);
-        const parsed = parseInt(`20${yearDigits}`, 10);
-
-        return isNaN(parsed) ? null : parsed;
-    };
 
     const globalFilterFn = (row, columnId, filterValue) => {
         const rawValue = row.getValue(columnId);
@@ -107,52 +100,53 @@ export function DataTable<TData, TValue>({
             .replace(/,00$/, ",-");
     };
 
-    const handleSellAll = async () => {
+    const handleBulkSelling = async (payload: BulkSellingPayload) => {
         setIsUpdating(true);
         try {
             const response = await axios.patch(
                 route("backsite.product.sell-all"),
+                payload,
             );
 
-            console.log(response);
-
-            if (response.data.status === "selling_true") {
-                toast({
-                    title: "Success",
-                    description: response.data.message,
-                    duration: 1000,
-                });
-            } else if (response.data.status === "selling_false") {
-                toast({
-                    title: "Success",
-                    description: response.data.message,
-                    duration: 1000,
-                });
-            } else {
-                toast({
-                    title: "Error",
-                    description: response.data.message,
-                    duration: 1000,
-                    variant: "destructive",
-                });
-            }
+            toast({
+                title: "Success",
+                description: response.data.message,
+                duration: 2000,
+            });
 
             await onRefresh(); // Re-fetch the data from server
-        } catch (error) {
-            console.error(
-                "Error updating all products to 'is_selling':",
-                error,
-            );
+        } catch (error: any) {
+            console.error("Error updating selling status:", error);
             toast({
                 title: "Error",
                 description:
+                    error.response?.data?.message ||
                     "An error occurred while updating the product status.",
                 variant: "destructive",
-                duration: 1000,
+                duration: 2000,
             });
         } finally {
             setIsUpdating(false);
         }
+    };
+
+    // Clicking a row toggles it. Controls inside the row, portal content
+    // (menus, selects) and text selection keep their own behaviour.
+    const handleRowClick = (
+        event: React.MouseEvent<HTMLTableRowElement>,
+        item: TData,
+    ) => {
+        const target = event.target as Element;
+
+        if (
+            !event.currentTarget.contains(target) ||
+            target.closest("button, a, input") ||
+            window.getSelection()?.toString()
+        ) {
+            return;
+        }
+
+        onRowClick?.(item);
     };
 
     const handleReset = async (payload: any = {}): Promise<boolean> => {
@@ -245,9 +239,7 @@ export function DataTable<TData, TValue>({
                         data={data}
                         yearFilter={yearFilter}
                         onFilterChange={setYearFilter}
-                        getYear={(item: any) =>
-                            extractYearFromBarcode(item.barcode)
-                        }
+                        getYear={getSupplierYear}
                     />
                 </div>
                 <div className="flex gap-2">
@@ -273,13 +265,30 @@ export function DataTable<TData, TValue>({
                                 {headerGroup.headers.map((header) => {
                                     return (
                                         <TableHead key={header.id}>
-                                            {header.isPlaceholder
-                                                ? null
-                                                : flexRender(
-                                                      header.column.columnDef
-                                                          .header,
-                                                      header.getContext(),
-                                                  )}
+                                            {header.column.id ===
+                                                "is_selling" &&
+                                            can("product_sell_all") ? (
+                                                <SellingHeader
+                                                    year={yearFilter}
+                                                    total={filteredData.length}
+                                                    selling={
+                                                        filteredData.filter(
+                                                            (item: any) =>
+                                                                isSelling(item),
+                                                        ).length
+                                                    }
+                                                    disabled={isUpdating}
+                                                    onConfirm={
+                                                        handleBulkSelling
+                                                    }
+                                                />
+                                            ) : header.isPlaceholder ? null : (
+                                                flexRender(
+                                                    header.column.columnDef
+                                                        .header,
+                                                    header.getContext(),
+                                                )
+                                            )}
                                         </TableHead>
                                     );
                                 })}
@@ -294,9 +303,25 @@ export function DataTable<TData, TValue>({
                                     data-state={
                                         row.getIsSelected() && "selected"
                                     }
+                                    className={
+                                        onRowClick ? "cursor-pointer" : ""
+                                    }
+                                    onClick={(event) =>
+                                        handleRowClick(event, row.original)
+                                    }
                                 >
                                     {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id}>
+                                        <TableCell
+                                            key={cell.id}
+                                            // A near miss on these controls must not toggle the row.
+                                            onClick={
+                                                ["actions", "print"].includes(
+                                                    cell.column.id,
+                                                )
+                                                    ? (e) => e.stopPropagation()
+                                                    : undefined
+                                            }
+                                        >
                                             {cell.column.columnDef.header ===
                                                 "Selling Price" ||
                                             cell.column.columnDef.header ===
@@ -345,16 +370,6 @@ export function DataTable<TData, TValue>({
                         </Link>
                     )}
                     {can("product_print_barcode") && <BarcodeSellingDialog />}
-                    {can("product_sell_all") && (
-                        <Button
-                            onClick={handleSellAll}
-                            disabled={isUpdating}
-                            variant="outline"
-                            size="sm"
-                        >
-                            {isUpdating ? "Updating..." : "Sell All"}
-                        </Button>
-                    )}
                     {can("product_reset") && (
                         <ResetWithAlert handleReset={handleReset} />
                     )}

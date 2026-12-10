@@ -21,6 +21,15 @@ import { useEffect, useState } from "react";
 export default function ProductCreate({ auth, categories, suppliers }) {
     const [selectedSupplier, setSelectedSupplier] = useState(null);
 
+    // Suppliers arrive sorted by year (newest first).
+    const years: string[] = Array.from(
+        new Set<string>(suppliers.map((sup) => String(sup.year))),
+    );
+    const currentYear = String(new Date().getFullYear());
+    const [selectedYear, setSelectedYear] = useState(
+        years.includes(currentYear) ? currentYear : (years[0] ?? currentYear),
+    );
+
     const {
         data,
         setData,
@@ -139,6 +148,37 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                                     className="mt-6 space-y-6"
                                 >
                                     <div className="flex flex-row justify-between gap-4">
+                                        <div>
+                                            <InputLabel value="Year" />
+                                            <Select
+                                                value={selectedYear}
+                                                onValueChange={(value) => {
+                                                    setSelectedYear(value);
+                                                    // Clear the supplier picked from another year.
+                                                    setData((prev) => ({
+                                                        ...prev,
+                                                        supplier_id: "",
+                                                        supplier_no: "",
+                                                        year: "",
+                                                    }));
+                                                    setSelectedSupplier(null);
+                                                }}
+                                            >
+                                                <SelectTrigger className="min-w-24">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {years.map((year) => (
+                                                        <SelectItem
+                                                            key={year}
+                                                            value={year}
+                                                        >
+                                                            {year}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
                                         <div className="flex-1">
                                             <InputLabel
                                                 htmlFor="supplier_id"
@@ -185,7 +225,15 @@ export default function ProductCreate({ auth, categories, suppliers }) {
                                                         <SelectLabel>
                                                             Supplier
                                                         </SelectLabel>
-                                                        {suppliers.map(
+                                                        {suppliers
+                                                            .filter(
+                                                                (sup) =>
+                                                                    String(
+                                                                        sup.year,
+                                                                    ) ===
+                                                                    selectedYear,
+                                                            )
+                                                            .map(
                                                             (supplier) => (
                                                                 <SelectItem
                                                                     key={

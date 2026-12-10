@@ -63,7 +63,7 @@ class ControllerActionCatalog
             'delete' => 'Menghapus permanen satu produk.',
             'printBarcodeFixedQuantity' => 'Cetak barcode satu produk sejumlah barcode_quota.',
             'printMultiBarcode' => 'Cetak QR code satu produk sejumlah yang diminta.',
-            'sell_all' => 'Toggle massal status jual SEMUA produk (nyalakan/matikan sekaligus).',
+            'sell_all' => 'Ubah status jual produk secara massal (semua tahun atau tahun tertentu).',
             'resetProductQuantities' => 'Tutup siklus mingguan: produk vendor direset ke 0, produk carry-over ke sisa hasil hitung, semuanya dicatat di history reset.',
             'activateNewPeriod' => 'Aktifkan harga periode berikutnya & buka gerbang produk pending untuk SEMUA produk.',
             'printSellingProductBarcode' => 'Cetak barcode semua produk yang sedang dijual (per supplier).',

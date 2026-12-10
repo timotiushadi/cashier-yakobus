@@ -1,6 +1,6 @@
 import usePermission from "@/hooks/use-permission";
 import React, { useEffect, useState } from "react";
-import { Product, columns } from "./columns";
+import { Product, columns, toggleSelling } from "./columns";
 import { DataTable } from "./data-table";
 interface ProductPageProps {
     auth: {
@@ -62,6 +62,11 @@ const ProductPage: React.FC<ProductPageProps> = ({ auth }) => {
                 columns={columns(setData, can)}
                 data={data}
                 onRefresh={fetchData}
+                onRowClick={
+                    can("product_update")
+                        ? (product) => toggleSelling(product, setData)
+                        : undefined
+                }
             />
         </div>
     );
