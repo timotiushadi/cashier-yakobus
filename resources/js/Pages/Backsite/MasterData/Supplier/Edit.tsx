@@ -1,5 +1,6 @@
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
+import AddProductForm from "@/Components/Supplier/AddProductForm";
 import TextInput from "@/Components/TextInput";
 import {
     Accordion,
@@ -19,9 +20,11 @@ import {
 } from "@/Components/ui/select";
 import { Separator } from "@/Components/ui/separator";
 import { toast } from "@/hooks/use-toast";
+import usePermission from "@/hooks/use-permission";
 import Authenticated from "@/Layouts/AuthenticatedLayout";
 import { Head, Link, useForm } from "@inertiajs/react";
 import axios from "axios";
+import { useEffect } from "react";
 
 export default function ProductEdit({ auth, supplier, categories }) {
     const { data, setData, patch, errors, processing, recentlySuccessful } =
@@ -50,6 +53,20 @@ export default function ProductEdit({ auth, supplier, categories }) {
                 is_selling: product.is_selling,
             })),
         });
+
+    const { can } = usePermission();
+
+    // useForm keeps its initial state, so append menus added on this page.
+    // Existing rows stay untouched to preserve unsaved edits.
+    useEffect(() => {
+        setData((prev) => {
+            const known = new Set(prev.products.map((p) => p.id));
+            const added = supplier.product.filter((p) => !known.has(p.id));
+            return added.length
+                ? { ...prev, products: [...prev.products, ...added] }
+                : prev;
+        });
+    }, [supplier.product]);
 
     const nextSupplierId = supplier.id + 1;
     const prevSupplierId = supplier.id - 1;
@@ -505,6 +522,14 @@ export default function ProductEdit({ auth, supplier, categories }) {
                                     </div>
                                 </header>
                                 <Separator className="my-4" />
+                                {can("product_create") && (
+                                    <div className="mb-4">
+                                        <AddProductForm
+                                            supplier={supplier}
+                                            categories={categories}
+                                        />
+                                    </div>
+                                )}
                                 <div>
                                     <Accordion
                                         type="single"

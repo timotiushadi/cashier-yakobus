@@ -45,6 +45,45 @@ export type Product = {
     is_carry_over?: boolean;
 };
 
+export const isSelling = (product: Product) =>
+    Number(product.is_selling) === 1;
+
+export const toggleSelling = async (
+    product: Product,
+    setData: React.Dispatch<React.SetStateAction<Product[]>>,
+) => {
+    const isSellingValue = isSelling(product) ? "0" : "1";
+
+    try {
+        await axios.patch(
+            route("backsite.product.updateIsSelling", product.id),
+            { is_selling: isSellingValue },
+        );
+
+        toast({
+            title: "Success",
+            description: `${product.name} ${isSellingValue === "1" ? "dijual" : "berhenti dijual"}.`,
+            duration: 1500,
+        });
+
+        setData((prevData) =>
+            prevData.map((item) =>
+                item.id === product.id
+                    ? { ...item, is_selling: isSellingValue }
+                    : item,
+            ),
+        );
+    } catch (error) {
+        console.error("Error updating is_selling:", error);
+        toast({
+            title: "Error",
+            description: "An error occurred while updating the product status.",
+            variant: "destructive",
+            duration: 1500,
+        });
+    }
+};
+
 export const columns = (
     setData: React.Dispatch<React.SetStateAction<Product[]>>,
     can: (permission: string) => boolean,
@@ -52,137 +91,13 @@ export const columns = (
     {
         accessorKey: "is_selling",
         header: "Selling?",
-        cell: ({ row }) => {
-            const product = row.original;
-            // console.log(product);
-            if (product.is_selling === "1" || product.is_selling === 1) {
-                return (
-                    <Checkbox
-                        id="is_selling"
-                        checked
-                        disabled={!can("product_update")}
-                        onCheckedChange={async (checked) => {
-                            const isSellingValue = checked ? "1" : "0";
-                            try {
-                                const response = await axios.patch(
-                                    route(
-                                        "backsite.product.updateIsSelling",
-                                        product.id,
-                                    ),
-                                    {
-                                        is_selling: isSellingValue,
-                                    },
-                                );
-
-                                if (response.status === 200) {
-                                    toast({
-                                        title: "Success",
-                                        description:
-                                            "Product updated successfully.",
-                                        duration: 1500,
-                                    });
-                                    // Update local data state directly
-                                    setData((prevData) =>
-                                        prevData.map((item) =>
-                                            item.id === product.id
-                                                ? {
-                                                      ...item,
-                                                      is_selling:
-                                                          isSellingValue, // Update with new numeric value
-                                                  }
-                                                : item,
-                                        ),
-                                    );
-                                } else {
-                                    toast({
-                                        title: "Error",
-                                        description:
-                                            "Failed to update product.",
-                                        duration: 1500,
-                                        variant: "destructive",
-                                    });
-                                }
-                            } catch (error) {
-                                console.error(
-                                    "Error updating is_selling:",
-                                    error,
-                                );
-                                toast({
-                                    title: "Error",
-                                    description:
-                                        "An error occurred while updating the product status.",
-                                    variant: "destructive",
-                                    duration: 1500,
-                                });
-                            }
-                        }}
-                    />
-                );
-            } else {
-                return (
-                    <Checkbox
-                        id="is_selling"
-                        checked={false}
-                        disabled={!can("product_update")}
-                        onCheckedChange={async (checked) => {
-                            const isSellingValue = checked ? "1" : "0";
-                            try {
-                                const response = await axios.patch(
-                                    route(
-                                        "backsite.product.updateIsSelling",
-                                        product.id,
-                                    ),
-                                    {
-                                        is_selling: isSellingValue,
-                                    },
-                                );
-
-                                if (response.status === 200) {
-                                    toast({
-                                        title: "Success",
-                                        description:
-                                            "Product updated successfully.",
-                                        duration: 1500,
-                                    });
-                                    // Update local data state directly
-                                    setData((prevData) =>
-                                        prevData.map((item) =>
-                                            item.id === product.id
-                                                ? {
-                                                      ...item,
-                                                      is_selling:
-                                                          isSellingValue, // Update with new numeric value
-                                                  }
-                                                : item,
-                                        ),
-                                    );
-                                } else {
-                                    toast({
-                                        title: "Error",
-                                        description:
-                                            "Failed to update product.",
-                                        duration: 1500,
-                                        variant: "destructive",
-                                    });
-                                }
-                            } catch (error) {
-                                console.error(
-                                    "Error updating is_selling:",
-                                    error,
-                                );
-                                toast({
-                                    title: "Error",
-                                    description:
-                                        "An error occurred while updating the product status.",
-                                    variant: "destructive",
-                                    duration: 1500,
-                                });
-                            }
-                        }}
-                    />
-                );
-            }
-        },
+        cell: ({ row }) => (
+            <Checkbox
+                checked={isSelling(row.original)}
+                disabled={!can("product_update")}
+                onCheckedChange={() => toggleSelling(row.original, setData)}
+            />
+        ),
     },
     {
         accessorKey: "supplier.no",

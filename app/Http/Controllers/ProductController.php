@@ -36,7 +36,7 @@ class ProductController extends Controller
     public function create()
     {
         $category = ProductCategory::all();
-        $supplier = Supplier::where('year', date('Y'))->get();
+        $supplier = Supplier::orderBy('year', 'desc')->orderBy('no')->get();
 
         return Inertia::render('Backsite/MasterData/Product/Create', [
             'categories' => $category,
@@ -384,82 +384,61 @@ class ProductController extends Controller
         }
     }
 
-    public function sell_all()
+    public function sell_all(Request $request)
     {
+        // The target status is explicit, so one selling product can no longer
+        // flip the whole catalogue off.
+        $validated = $request->validate([
+            'is_selling' => 'required|boolean',
+            'year' => 'nullable|integer',
+            'exclusive' => 'nullable|boolean',
+        ]);
+
+        $isSelling = $request->boolean('is_selling');
+        $year = $validated['year'] ?? null;
+        $exclusive = $request->boolean('exclusive') && $year && $isSelling;
+
         try {
-            // Check if any products are currently for sale
-            if (Product::where('is_selling', true)->exists()) {
-                try {
-                    // Update all products to not for sale safely
-                    DB::transaction(function () {
-                        // Because this updates all, locking everything could be heavy,
-                        // but wrapping in a transaction ensures atomic update.
-                        Product::where('is_selling', true)->update(['is_selling' => false]);
-                    });
+            $inYear = fn ($query) => $query->where('year', $year);
 
-                    Log::info('All products updated to not for sale.');
-
-                    return response()->json([
-                        'message' => 'Success: All products are now not for sale.',
-                        'status' => 'selling_false',
-                    ], 200);
-                } catch (\Throwable $e) {
-                    Log::error('Error while setting products to not for sale: '.$e->getMessage(), [
-                        'trace' => $e->getTraceAsString(),
-                    ]);
-
-                    return response()->json([
-                        'message' => 'Failed to update all products to not for sale.',
-                        'status' => 'error',
-                    ], 500);
+            $updated = DB::transaction(function () use ($isSelling, $year, $exclusive, $inYear) {
+                if ($exclusive) {
+                    Product::whereDoesntHave('supplier', $inYear)
+                        ->update(['is_selling' => false]);
                 }
+
+                return Product::when($year, fn ($query) => $query->whereHas('supplier', $inYear))
+                    ->update(['is_selling' => $isSelling]);
+            });
+
+            Log::info('Bulk selling status updated', [
+                'user_id' => auth()->id(),
+                'year' => $year,
+                'is_selling' => $isSelling,
+                'exclusive' => $exclusive,
+                'updated' => $updated,
+            ]);
+
+            $scope = $year ? "tahun {$year}" : 'semua tahun';
+            $message = $isSelling
+                ? "{$updated} produk {$scope} sekarang dijual."
+                : "{$updated} produk {$scope} berhenti dijual.";
+
+            if ($exclusive) {
+                $message .= ' Produk tahun lain berhenti dijual.';
             }
-
-            // Check if any products are not for sale but have stock available
-            if (Product::where('is_selling', false)
-                // ->where('stock_quantity', '>', 0)
-                ->exists()
-            ) {
-                try {
-                    // Update all products with stock to for sale safely
-                    DB::transaction(function () {
-                        Product::where('is_selling', false)
-                            // ->where('stock_quantity', '>', 0)
-                            ->update(['is_selling' => true]);
-                    });
-
-                    Log::info('All products with stock updated to for sale.');
-
-                    return response()->json([
-                        'message' => 'Success: All products with stock are now for sale.',
-                        'status' => 'selling_true',
-                    ], 200);
-                } catch (\Throwable $e) {
-                    Log::error('Error while setting products to for sale: '.$e->getMessage(), [
-                        'trace' => $e->getTraceAsString(),
-                    ]);
-
-                    return response()->json([
-                        'message' => 'Failed to update all products to for sale.',
-                        'status' => 'error',
-                    ], 500);
-                }
-            }
-
-            // No updates were performed
-            Log::info('No products updated. No matching conditions.');
 
             return response()->json([
-                'message' => 'No products were updated. No matching conditions.',
-                'status' => 'no_action',
+                'message' => $message,
+                'status' => 'success',
             ], 200);
         } catch (\Throwable $e) {
-            Log::error('Critical error in sell_all method: '.$e->getMessage(), [
+            Log::error('Failed to update bulk selling status: '.$e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json([
-                'message' => 'An unexpected error occurred while updating products.',
+                'message' => 'Failed to update products.',
                 'status' => 'error',
             ], 500);
         }
